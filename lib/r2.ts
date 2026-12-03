@@ -50,6 +50,10 @@ function client(): S3Client | null {
     cached = new S3Client({
       region: 'auto',
       endpoint,
+      // Sinon le SDK (≥ 3.729) glisse dans les URLs d'envoi la somme CRC32
+      // d'un corps vide : R2 refuse alors le vrai fichier, sans en-têtes CORS.
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
       credentials: { accessKeyId: accessKeyId as string, secretAccessKey: secretAccessKey as string },
     });
   }

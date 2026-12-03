@@ -39,7 +39,7 @@ function envoyer(url: string, file: File, onProgress: (n: number) => void): Prom
       else reject(new Error(`Erreur R2 ${xhr.status}`));
     };
     // Statut 0 : la requête n'a pas pu partir, presque toujours la règle CORS du bucket.
-    xhr.onerror = () => reject(new Error('Bloqué par le navigateur : règle CORS du bucket R2 ?'));
+    xhr.onerror = () => reject(new Error('Envoi refusé avant d’aboutir : règle CORS du bucket, droits du jeton R2 ou connexion coupée.'));
     xhr.send(file);
   });
 }
