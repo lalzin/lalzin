@@ -21,6 +21,7 @@ import type { PluginStats } from '@/lib/pluginRequests';
 import type { PluginConfig } from '@/lib/pluginConfig';
 import { merge, type PluginOverride } from '@/lib/pluginMerge';
 import { ALL_PLUGINS, OS_LABEL, SUITE, pluginImage, r2Key, type OS, type Plugin } from '@/lib/plugins';
+import ReleaseUpload, { type FichiersR2 } from './ReleaseUpload';
 
 type Services = {
   resend: boolean;
@@ -291,9 +292,37 @@ export default function PluginsPanel() {
     setConfig((c) => {
       if (!c) return c;
       const bySlug = { ...c.bySlug };
-      for (const slug of c.published) bySlug[slug] = { ...structuredClone(bySlug[slug] ?? {}), version };
+      for (const slug of c.published) {
+        const o: PluginOverride = { ...structuredClone(bySlug[slug] ?? {}), version };
+        // Une taille saisie pour l'ancienne version ne vaut plus pour la nouvelle.
+        for (const os of OSES) if (o.downloads?.[os]) delete o.downloads[os]!.bytes;
+        bySlug[slug] = o;
+      }
       return { ...c, bySlug };
     });
+
+  /**
+   * Après un envoi vers R2 : la version et les fichiers réellement présents
+   * passent dans le brouillon (taille exacte comprise). Rien n'est publié.
+   */
+  const reporterRelease = (slug: string, version: string, fichiers: FichiersR2) => {
+    const base = EDITABLES.find((p) => p.slug === slug);
+    if (!base) return;
+    patch(slug, (o) => {
+      o.version = version;
+      o.downloads ??= {};
+      for (const os of OSES) {
+        const d = { ...(o.downloads[os] ?? {}) };
+        delete d.file;
+        delete d.bytes;
+        // Le nom ne se saisit que s'il diffère de celui que le site déduit de la version.
+        const deduit = merge(base, { ...o, downloads: { ...o.downloads, [os]: d } }).downloads[os]?.file;
+        if (deduit !== fichiers[os].file) d.file = fichiers[os].file;
+        if (fichiers[os].bytes != null) d.bytes = fichiers[os].bytes as number;
+        o.downloads[os] = d;
+      }
+    });
+  };
 
   if (loading) {
     return (
@@ -332,6 +361,8 @@ export default function PluginsPanel() {
           togglePublished={togglePublished}
           deplacer={deplacer}
           appliquerVersion={appliquerVersion}
+          r2Actif={services?.r2 ?? false}
+          reporterRelease={reporterRelease}
         />
       )}
       {vue === 'catalogue' && !config && (
@@ -443,6 +474,8 @@ function Catalogue({
   togglePublished,
   deplacer,
   appliquerVersion,
+  r2Actif,
+  reporterRelease,
 }: {
   config: PluginConfig;
   ouvert: string | null;
@@ -452,6 +485,8 @@ function Catalogue({
   togglePublished: (slug: string) => void;
   deplacer: (slug: string, sens: -1 | 1) => void;
   appliquerVersion: (v: string) => void;
+  r2Actif: boolean;
+  reporterRelease: (slug: string, version: string, fichiers: FichiersR2) => void;
 }) {
   const [release, setRelease] = useState('');
 
@@ -488,6 +523,8 @@ function Catalogue({
 
   return (
     <div className="space-y-4">
+      <ReleaseUpload config={config} r2Actif={r2Actif} onReport={reporterRelease} />
+
       {/* Release : une version pour tout ce qui est en ligne */}
       <div className={`${CARTE} p-4`}>
         <p className={TITRE}>Nouvelle release</p>

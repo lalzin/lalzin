@@ -9,7 +9,7 @@
  *  Clés serveur uniquement (jamais NEXT_PUBLIC).
  * ════════════════════════════════════════════════════════════════════
  */
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 const accountId = process.env.R2_ACCOUNT_ID;
@@ -69,4 +69,36 @@ export async function presignDownload(key: string, filename: string): Promise<st
     ResponseContentDisposition: `attachment; filename="${filename}"`,
   });
   return getSignedUrl(s3, command, { expiresIn: PRESIGN_TTL_SEC });
+}
+
+/* ------------------------------------------------ envoi depuis l'admin */
+
+/** Durée de validité d'une URL d'envoi : large, la suite macOS pèse 250 Mo. */
+export const UPLOAD_TTL_SEC = 60 * 60;
+
+/** Type envoyé par le navigateur ; il fait partie de la signature. */
+export const UPLOAD_CONTENT_TYPE = 'application/octet-stream';
+
+/**
+ * URL présignée d'envoi (PUT) : le navigateur de l'admin dépose le fichier
+ * directement dans R2, sans passer par Vercel (limité à 4,5 Mo par requête).
+ * Demande un jeton R2 avec le droit d'écriture et une règle CORS sur le bucket.
+ */
+export async function presignUpload(key: string): Promise<string | null> {
+  const s3 = client();
+  if (!s3) return null;
+  const command = new PutObjectCommand({ Bucket: bucket as string, Key: key, ContentType: UPLOAD_CONTENT_TYPE });
+  return getSignedUrl(s3, command, { expiresIn: UPLOAD_TTL_SEC });
+}
+
+/** Taille d'un objet du bucket, ou null s'il n'existe pas (ou si R2 est injoignable). */
+export async function objectSize(key: string): Promise<number | null> {
+  const s3 = client();
+  if (!s3) return null;
+  try {
+    const head = await s3.send(new HeadObjectCommand({ Bucket: bucket as string, Key: key }));
+    return head.ContentLength ?? null;
+  } catch {
+    return null;
+  }
 }
