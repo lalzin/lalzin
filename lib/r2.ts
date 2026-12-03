@@ -9,7 +9,7 @@
  *  Clés serveur uniquement (jamais NEXT_PUBLIC).
  * ════════════════════════════════════════════════════════════════════
  */
-import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 const accountId = process.env.R2_ACCOUNT_ID;
@@ -80,6 +80,9 @@ export async function presignDownload(key: string, filename: string): Promise<st
 /** Durée de validité d'une URL d'envoi : large, la suite macOS pèse 250 Mo. */
 export const UPLOAD_TTL_SEC = 60 * 60;
 
+/** Taille maximale d'un installateur envoyé depuis l'admin. */
+export const UPLOAD_MAX_OCTETS = 600 * 1024 * 1024;
+
 /** Type envoyé par le navigateur ; il fait partie de la signature. */
 export const UPLOAD_CONTENT_TYPE = 'application/octet-stream';
 
@@ -88,11 +91,17 @@ export const UPLOAD_CONTENT_TYPE = 'application/octet-stream';
  * directement dans R2, sans passer par Vercel (limité à 4,5 Mo par requête).
  * Demande un jeton R2 avec le droit d'écriture et une règle CORS sur le bucket.
  */
-export async function presignUpload(key: string): Promise<string | null> {
+export async function presignUpload(key: string, taille: number): Promise<string | null> {
   const s3 = client();
   if (!s3) return null;
-  const command = new PutObjectCommand({ Bucket: bucket as string, Key: key, ContentType: UPLOAD_CONTENT_TYPE });
-  return getSignedUrl(s3, command, { expiresIn: UPLOAD_TTL_SEC });
+  const command = new PutObjectCommand({
+    Bucket: bucket as string,
+    Key: key,
+    ContentType: UPLOAD_CONTENT_TYPE,
+    ContentLength: taille,
+  });
+  // Taille signée : R2 refuse tout fichier d'une autre taille que celle annoncée.
+  return getSignedUrl(s3, command, { expiresIn: UPLOAD_TTL_SEC, signableHeaders: new Set(['content-length']) });
 }
 
 /** Taille d'un objet du bucket, ou null s'il n'existe pas (ou si R2 est injoignable). */
@@ -104,5 +113,32 @@ export async function objectSize(key: string): Promise<number | null> {
     return head.ContentLength ?? null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Essai d'écriture côté serveur, avant tout envoi depuis le navigateur.
+ * R2 n'ajoute pas d'en-têtes CORS à ses réponses d'erreur : le navigateur ne
+ * voit alors qu'un blocage, jamais la cause. Ici la cause exacte remonte.
+ */
+export async function testEcriture(dossier: string): Promise<{ ok: true } | { ok: false; erreur: string }> {
+  const s3 = client();
+  if (!s3) return { ok: false, erreur: 'R2 non configuré' };
+  const Key = `${dossier.replace(/\/+$/, '')}/.essai-ecriture`;
+  try {
+    await s3.send(new PutObjectCommand({ Bucket: bucket as string, Key, Body: 'ok' }));
+    await s3.send(new DeleteObjectCommand({ Bucket: bucket as string, Key })).catch(() => undefined);
+    return { ok: true };
+  } catch (e) {
+    const err = e as { name?: string; message?: string; $metadata?: { httpStatusCode?: number } };
+    const code = err.name ?? 'Erreur';
+    const statut = err.$metadata?.httpStatusCode;
+    const cause =
+      code === 'AccessDenied' || statut === 403
+        ? 'le jeton R2 n’a pas le droit d’écriture (il faut « Object Read & Write » sur ce bucket)'
+        : code === 'NoSuchBucket'
+          ? `le bucket « ${bucket} » n’existe pas pour ce compte (variable R2_BUCKET)`
+          : err.message ?? 'erreur inconnue';
+    return { ok: false, erreur: `R2 refuse l’écriture : ${cause} [${code}${statut ? ` ${statut}` : ''}]` };
   }
 }

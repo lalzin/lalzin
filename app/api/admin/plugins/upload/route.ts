@@ -21,7 +21,8 @@ import { getPluginConfig } from '@/lib/pluginConfig';
 import { merge } from '@/lib/pluginMerge';
 import { EDITABLES, prefixe, reconnaitre } from '@/lib/pluginUpload';
 import { r2Folder, type OS, type Plugin } from '@/lib/plugins';
-import { objectSize, presignUpload, r2Configured } from '@/lib/r2';
+import { UPLOAD_MAX_OCTETS, objectSize, presignUpload, r2Configured, testEcriture } from '@/lib/r2';
+import { alerter, empreinteIP, ipClient, journaliser } from '@/lib/adminSecurity';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -68,17 +69,38 @@ export async function POST(req: Request) {
   const dossier = await dossiers();
 
   if (parsed.data.action === 'preparer') {
+    // Vérifie d'abord que le jeton peut écrire : sinon le navigateur ne verrait qu'un blocage CORS.
+    const premier = parsed.data.fichiers.map((f) => reconnaitre(f.name)).find(Boolean);
+    const essai = await testEcriture(premier ? dossier(EDITABLES.find((e) => e.slug === premier.slug) as Plugin) : 'groove-knobs');
+    if (!essai.ok) return NextResponse.json({ ok: false, error: essai.erreur }, { status: 502 });
     const fichiers = await Promise.all(
       parsed.data.fichiers.map(async (f) => {
         const r = reconnaitre(f.name);
         if (!r) return { name: f.name, ok: false as const, raison: 'Nom non reconnu' };
         const p = EDITABLES.find((e) => e.slug === r.slug) as Plugin;
         const key = `${dossier(p)}/${r.version}/${f.name.trim()}`;
-        const url = await presignUpload(key);
+        if (f.size < 1024 || f.size > UPLOAD_MAX_OCTETS) {
+          return { name: f.name, ok: false as const, raison: 'Taille hors limites (1 Ko à 600 Mo)' };
+        }
+        // Garde-fou : un fichier déjà dans R2 (donc peut-être déjà téléchargé) ne se remplace
+        // pas depuis l'admin. Pour corriger un fichier, le supprimer dans Cloudflare d'abord.
+        if ((await objectSize(key)) != null) {
+          return { name: f.name, ok: false as const, raison: 'Déjà dans R2 : pas de remplacement depuis l’admin' };
+        }
+        const url = await presignUpload(key, f.size);
         if (!url) return { name: f.name, ok: false as const, raison: 'Signature impossible' };
         return { name: f.name, ok: true as const, ...r, key, url };
       }),
     );
+    const acceptes = fichiers.filter((f) => f.ok).map((f) => f.key as string);
+    if (acceptes.length) {
+      await journaliser('upload', await empreinteIP(ipClient(req)), { cles: acceptes });
+      await alerter(
+        `Envoi de ${acceptes.length} fichier${acceptes.length > 1 ? 's' : ''} vers R2`,
+        ['L’admin a ouvert l’envoi de ces fichiers dans le bucket :', ...acceptes.map((k) => `  - ${k}`)],
+        req,
+      );
+    }
     return NextResponse.json({ ok: true, fichiers });
   }
 

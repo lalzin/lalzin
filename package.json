@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "set-admin": "node scripts/set-admin.mjs",
+    "set-totp": "node scripts/set-totp.mjs",
     "hash": "node scripts/hash.mjs",
     "check-r2": "node scripts/check-r2.mjs",
     "plugin-states": "node scripts/build-plugin-states.mjs",

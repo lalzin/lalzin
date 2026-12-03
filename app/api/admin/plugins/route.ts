@@ -15,6 +15,9 @@ import { turnstileConfigured } from '@/lib/turnstile';
 import { downloadTokenConfigured } from '@/lib/downloadToken';
 import { getPluginConfig, savePluginConfig, type PluginConfig } from '@/lib/pluginConfig';
 import { supabaseConfigured } from '@/lib/supabase';
+import { empreinteIP, ipClient, journaliser } from '@/lib/adminSecurity';
+import { EDITABLES } from '@/lib/pluginUpload';
+import { merge } from '@/lib/pluginMerge';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -114,6 +117,15 @@ export async function POST(req: Request) {
   if (!result.ok) {
     return NextResponse.json({ ok: false, error: result.error ?? 'Échec' }, { status: 500 });
   }
+
+  // Journal seulement, pas d'e-mail : publier est courant. L'envoi de fichiers, lui, alerte.
+  const versions = Object.fromEntries(
+    parsed.data.published.map((slug) => {
+      const p = EDITABLES.find((e) => e.slug === slug);
+      return [slug, p ? merge(p, parsed.data.bySlug[slug]).version : null];
+    }),
+  );
+  await journaliser('publish', await empreinteIP(ipClient(req)), { versions });
 
   // Les pages publiques doivent refléter la nouvelle version tout de suite.
   revalidatePath('/plugins');

@@ -15,7 +15,7 @@
  */
 
 export const SESSION_COOKIE = 'lalzin_admin';
-const MAX_AGE_SEC = 7 * 24 * 3600; // 7 jours
+const MAX_AGE_SEC = 12 * 3600; // 12 h : une session volée ne vit pas longtemps
 const PBKDF2_ITERATIONS = 100_000;
 
 const encoder = new TextEncoder();
@@ -90,11 +90,21 @@ async function hmac(data: string): Promise<string> {
   return bytesToB64url(new Uint8Array(sig));
 }
 
-export type Session = { u: string; exp: number };
+export type Session = { u: string; exp: number; k?: string };
+
+/**
+ * Empreinte des identifiants en vigueur, glissée dans chaque session.
+ * Changer le mot de passe (ou le secret à 6 chiffres) change l'empreinte :
+ * toutes les sessions ouvertes, y compris celle d'un intrus, tombent.
+ */
+async function empreinteIdentifiants(): Promise<string> {
+  const id = `${process.env.ADMIN_PASSWORD_HASH ?? process.env.ADMIN_PASSWORD ?? ''}|${process.env.ADMIN_TOTP_SECRET ?? ''}`;
+  return (await hmac(`identifiants:${id}`)).slice(0, 16);
+}
 
 export async function signToken(username: string): Promise<string | null> {
   if (!SECRET) return null;
-  const payload: Session = { u: username, exp: Date.now() + MAX_AGE_SEC * 1000 };
+  const payload: Session = { u: username, exp: Date.now() + MAX_AGE_SEC * 1000, k: await empreinteIdentifiants() };
   const body = bytesToB64url(encoder.encode(JSON.stringify(payload)));
   return `${body}.${await hmac(body)}`;
 }
@@ -107,6 +117,7 @@ export async function verifyToken(token: string | undefined): Promise<Session | 
   try {
     const session = JSON.parse(b64urlToString(body)) as Session;
     if (!session.exp || session.exp < Date.now()) return null;
+    if (!session.k || !safeEqual(session.k, await empreinteIdentifiants())) return null;
     return session;
   } catch {
     return null;
