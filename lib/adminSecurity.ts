@@ -21,7 +21,7 @@ import { supabaseServer } from './supabase';
 import { hashIP } from './downloadToken';
 import { legal } from './legal';
 
-export type AdminEvent = 'login_ok' | 'login_fail' | 'lockout' | 'upload' | 'publish';
+export type AdminEvent = 'login_ok' | 'login_fail' | 'lockout' | 'upload' | 'publish' | 'newsletter';
 
 const TABLE = 'admin_events';
 export const ECHECS_PAR_IP = 5;
@@ -54,7 +54,7 @@ export async function journaliser(kind: AdminEvent, ipHash: string, detail?: Rec
   }
 }
 
-async function compter(kind: AdminEvent, minutes: number, ipHash?: string): Promise<number> {
+export async function compter(kind: AdminEvent, minutes: number, ipHash?: string): Promise<number> {
   const depuis = Date.now() - minutes * 60_000;
   const sb = supabaseServer();
   if (sb) {
@@ -124,7 +124,7 @@ export async function totpDejaUtilise(pas: number): Promise<boolean> {
 
 /* ------------------------------------------------------------- alertes */
 const API_KEY = process.env.RESEND_API_KEY;
-const DESTINATAIRE = process.env.ADMIN_ALERT_EMAIL || legal.editeur.email;
+export const DESTINATAIRE = process.env.ADMIN_ALERT_EMAIL || legal.editeur.email;
 
 /** E-mail d'alerte, texte brut. N'échoue jamais bruyamment. */
 export async function alerter(sujet: string, lignes: string[], req?: Request) {
