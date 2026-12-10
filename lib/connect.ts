@@ -23,7 +23,8 @@
  */
 import { unstable_noStore as noStore } from 'next/cache';
 import type { Lang } from './content';
-import { availableOS, isOSAvailable, type OS, type Plugin } from './plugins';
+import { SHA256_RE, availableOS, bundlesFile, hasBundles, isOSAvailable, type OS, type Plugin } from './plugins';
+import { signedManifest, type SignedManifest } from './connectManifest';
 import { getDownloadables, getPlugins } from './pluginConfig';
 import { supabaseServer } from './supabase';
 
@@ -192,23 +193,50 @@ export type CatalogPlugin = {
   os: Record<OS, boolean>;
   bundles: string[];
   changelog: { version: string; date: string; notes: string[] }[];
+  /**
+   * Informatif (l'app ne se fie qu'au manifeste signé) : le zip des bundles
+   * macOS, quand il est proposé, à demander par &format=bundles.
+   */
+  bundle?: { os: 'macos'; format: 'bundles'; file: string; sha256: string; size: number | null };
+  /** Informatif : SHA-256 et taille des installateurs dont l'empreinte est connue. */
+  installers?: Partial<Record<OS, { sha256: string; size: number | null }>>;
 };
 
 export type Catalog = {
   updated: string;
   connect: { version: string; macos: boolean; windows: boolean };
   plugins: CatalogPlugin[];
+  /** Manifeste signé (lib/connectManifest.ts) ; absent sans CONNECT_MANIFEST_KEY. */
+  manifest?: SignedManifest;
 };
+
+/** Champs informatifs « bundle » et « installers » d'un plugin du catalogue. */
+function fichiersSignes(p: Plugin): Pick<CatalogPlugin, 'bundle' | 'installers'> {
+  const out: Pick<CatalogPlugin, 'bundle' | 'installers'> = {};
+  const installers: Partial<Record<OS, { sha256: string; size: number | null }>> = {};
+  for (const os of ['macos', 'windows'] as OS[]) {
+    const d = p.downloads[os];
+    if (isOSAvailable(p, os) && d.sha256 && SHA256_RE.test(d.sha256)) installers[os] = { sha256: d.sha256, size: d.bytes ?? null };
+  }
+  if (Object.keys(installers).length) out.installers = installers;
+  if (hasBundles(p)) {
+    const b = p.downloads.macos.bundles!;
+    out.bundle = { os: 'macos', format: 'bundles', file: bundlesFile(p)!, sha256: b.sha256!, size: b.bytes ?? null };
+  }
+  return out;
+}
 
 export async function buildCatalog(lang: Lang): Promise<Catalog> {
   const [plugins, settings] = await Promise.all([getPlugins(), getConnectSettings()]);
   const other: Lang = lang === 'fr' ? 'en' : 'fr';
+  const listes = plugins.filter((p) => availableOS(p).length > 0);
+  const manifest = signedManifest(listes);
 
   return {
     updated: new Date().toISOString().slice(0, 10),
     connect: { version: settings.version, ...connectAvailability(settings) },
-    plugins: plugins
-      .filter((p) => availableOS(p).length > 0)
+    ...(manifest ? { manifest } : {}),
+    plugins: listes
       .map((p) => ({
         slug: p.slug,
         name: p.name,
@@ -217,6 +245,7 @@ export async function buildCatalog(lang: Lang): Promise<Catalog> {
         page: `${SITE_BASE}/plugins/${p.slug}`,
         os: { macos: isOSAvailable(p, 'macos'), windows: isOSAvailable(p, 'windows') },
         bundles: bundlesOf(p),
+        ...fichiersSignes(p),
         changelog: [...(settings.changelog[p.slug] ?? [])]
           .filter((e) => VERSION_RE.test(e.version))
           .sort((a, b) => compareVersions(b.version, a.version) || b.date.localeCompare(a.date))

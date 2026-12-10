@@ -2,8 +2,10 @@
 
 /**
  * Envoi d'une release depuis l'admin : on dépose tous les installateurs
- * (.pkg macOS et .exe Windows) d'un coup, chacun est reconnu à son nom et
- * rangé dans R2 à sa place, <dossier>/<version>/<fichier>.
+ * (.pkg macOS et .exe Windows, plus le zip des bundles macOS de Connect)
+ * d'un coup, chacun est reconnu à son nom et rangé dans R2 à sa place,
+ * <dossier>/<version>/<fichier>. Le navigateur calcule aussi le SHA-256 de
+ * chaque fichier envoyé, reporté dans le brouillon (manifeste signé de Connect).
  *
  * Les fichiers partent du navigateur directement vers R2 (URL présignée) :
  * Vercel n'accepte pas des requêtes de 250 Mo. Une fois tout envoyé, ce qui
@@ -17,7 +19,16 @@ import { merge } from '@/lib/pluginMerge';
 import { EDITABLES, reconnaitre, type Reconnu } from '@/lib/pluginUpload';
 import { OS_LABEL, formatBytes, r2Folder, type OS } from '@/lib/plugins';
 
-export type FichiersR2 = Record<OS, { file: string; bytes: number | null }>;
+export type FichiersR2 = Record<OS, { file: string; bytes: number | null }> & {
+  /** Zip des bundles macOS (Connect), absent de R2 si bytes = null. */
+  bundles?: { file: string; bytes: number | null };
+};
+
+/** SHA-256 hexadécimal d'un fichier, calculé dans le navigateur. */
+async function sha256De(file: File): Promise<string> {
+  const h = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 type Statut = 'attente' | 'envoi' | 'ok' | 'erreur';
 type Element = { file: File; info: Reconnu | null; statut: Statut; envoye: number; erreur?: string };
@@ -51,7 +62,7 @@ export default function ReleaseUpload({
 }: {
   config: PluginConfig;
   r2Actif: boolean;
-  onReport: (slug: string, version: string, fichiers: FichiersR2) => void;
+  onReport: (slug: string, version: string, fichiers: FichiersR2, empreintes: Record<string, string>) => void;
 }) {
   const [elements, setElements] = useState<Element[]>([]);
   const [enCours, setEnCours] = useState(false);
@@ -94,7 +105,8 @@ export default function ReleaseUpload({
     for (const e of elements.filter((x) => x.info)) {
       const k = `${e.info!.slug}@${e.info!.version}`;
       if (!m.has(k)) m.set(k, { nom: e.info!.nom, version: e.info!.version, os: new Set() });
-      m.get(k)!.os.add(e.info!.os);
+      // le zip de Connect ne compte pas : macOS + Windows = les deux installateurs
+      if (e.info!.format === 'installer') m.get(k)!.os.add(e.info!.os);
     }
     return [...m.values()];
   }, [elements]);
@@ -123,6 +135,7 @@ export default function ReleaseUpload({
 
       // File d'attente, PARALLELE envois à la fois.
       const file = [...data.fichiers];
+      const empreintes: Record<string, string> = {};
       const travailleur = async () => {
         for (let f = file.shift(); f; f = file.shift()) {
           const el = aEnvoyer.find((e) => e.file.name === f!.name);
@@ -134,6 +147,7 @@ export default function ReleaseUpload({
           maj(f.name, { statut: 'envoi', envoye: 0, erreur: undefined });
           try {
             await envoyer(f.url, el.file, (n) => maj(el.file.name, { envoye: n }));
+            empreintes[el.file.name] = await sha256De(el.file);
             maj(f.name, { statut: 'ok', envoye: el.file.size });
           } catch (err) {
             maj(f.name, { statut: 'erreur', erreur: (err as Error).message });
@@ -164,7 +178,7 @@ export default function ReleaseUpload({
             texte: `${nom} ${r.version} : ${manque.map((os) => OS_LABEL[os]).join(' et ') || 'fichiers'} absent de R2, version inchangée.`,
           });
         } else {
-          onReport(r.slug, r.version, r.fichiers);
+          onReport(r.slug, r.version, r.fichiers, empreintes);
           nouveaux.push({ ok: true, texte: `${nom} passe en ${r.version} dans le brouillon.` });
         }
       }
@@ -182,7 +196,7 @@ export default function ReleaseUpload({
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-gold">Envoyer une release</p>
           <p className="mt-1 text-xs text-cream/50">
-            Dépose tous les .pkg et .exe : chacun est reconnu à son nom et rangé dans R2 à sa place.
+            Dépose tous les .pkg, .exe et -macOS-bundles.zip : chacun est reconnu à son nom et rangé dans R2 à sa place ; leur SHA-256 passe dans le brouillon.
           </p>
         </div>
         {elements.length > 0 && !enCours && (
@@ -234,7 +248,7 @@ export default function ReleaseUpload({
         ref={input}
         type="file"
         multiple
-        accept=".pkg,.exe"
+        accept=".pkg,.exe,.zip"
         className="hidden"
         onChange={(e) => {
           ajouter(e.target.files);
@@ -274,14 +288,15 @@ export default function ReleaseUpload({
                 </div>
                 {e.info ? (
                   <p className="mt-0.5 truncate text-[11px] text-cream/45">
-                    {e.info.nom} · {OS_LABEL[e.info.os]} ·{' '}
+                    {e.info.nom} · {OS_LABEL[e.info.os]}
+                    {e.info.format === 'bundles' ? ' (zip Connect)' : ''} ·{' '}
                     <span className="font-mono">
                       {dossierDe(e.info.slug)}/{e.info.version}/
                     </span>
                   </p>
                 ) : (
                   <p className="mt-0.5 text-[11px] text-magenta-soft">
-                    Nom non reconnu : attendu Nom-0.1.12-macOS.pkg ou Nom-0.1.12-Windows-Setup.exe. Ignoré.
+                    Nom non reconnu : attendu Nom-0.1.12-macOS.pkg, Nom-0.1.12-macOS-bundles.zip ou Nom-0.1.12-Windows-Setup.exe. Ignoré.
                   </p>
                 )}
                 {e.erreur && <p className="mt-0.5 text-[11px] text-magenta-soft">{e.erreur}</p>}

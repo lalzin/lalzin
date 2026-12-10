@@ -71,6 +71,16 @@ const downloadSchema = z.object({
   bytes: z.number().int().positive().nullable().optional(),
   requirements: z.string().trim().max(300).optional(),
   formats: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
+  // SHA-256 de l'installateur (manifeste signé de Groove Knobs Connect)
+  sha256: z.string().trim().toLowerCase().regex(/^[0-9a-f]{64}$/).optional(),
+  // macOS : zip des bundles pour les mises à jour sans installateur de Connect
+  bundles: z
+    .object({
+      file: z.string().trim().min(1).max(200).regex(/^[A-Za-z0-9._-]+\.zip$/).optional(),
+      sha256: z.string().trim().toLowerCase().regex(/^[0-9a-f]{64}$/).optional(),
+      bytes: z.number().int().positive().nullable().optional(),
+    })
+    .optional(),
 });
 
 const configSchema = z.object({

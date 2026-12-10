@@ -10,9 +10,21 @@
  *      "connect": { "version": "0.1.0", "macos": true, "windows": false },
  *      "plugins": [ { "slug", "name", "version", "tagline", "page",
  *                     "os": { "macos", "windows" }, "bundles": [...],
- *                     "changelog": [ { "version", "date", "notes": [...] } ] } ] }
+ *                     "bundle"?: { "os": "macos", "format": "bundles",
+ *                                  "file", "sha256", "size" },
+ *                     "installers"?: { "macos"?: { "sha256", "size" }, "windows"?: … },
+ *                     "changelog": [ { "version", "date", "notes": [...] } ] } ],
+ *      "manifest"?: { "format": "gk-connect-manifest 1",
+ *                     "alg": "RSASSA-PKCS1-v1_5-SHA256",
+ *                     "text": "…", "signature": "<base64>" } }
  *
- *  Contrat partagé avec l'app (JUCE) : ne pas en changer la forme.
+ *  « bundle » et « installers » sont informatifs : l'app ne se fie qu'au
+ *  manifeste signé (lib/connectManifest.ts), absent sans CONNECT_MANIFEST_KEY.
+ *  Mise en cache 60 s seulement : le manifeste doit suivre de près les
+ *  fichiers servis par /api/connect/download (sinon l'app refuse l'empreinte).
+ *
+ *  Contrat partagé avec l'app (JUCE) : on peut ajouter des champs, jamais
+ *  changer ceux qui existent.
  * ════════════════════════════════════════════════════════════════════
  */
 import { NextResponse } from 'next/server';
@@ -27,7 +39,7 @@ export async function GET(req: Request) {
   return NextResponse.json(catalog, {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=600',
+      'Cache-Control': 'public, s-maxage=60',
     },
   });
 }

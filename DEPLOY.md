@@ -77,6 +77,7 @@ depuis le site (lien par email) ne changent pas.
 | `CONNECT_TOKEN_SECRET` | Obligatoire. Signe les défis de vérification et les jetons de l'app. Secret, jamais `NEXT_PUBLIC`. Le changer oblige chacun à revérifier son adresse. |
 | `CONNECT_R2_KEY_MACOS` | Facultatif. Clé R2 complète de l'installateur macOS de Connect. |
 | `CONNECT_R2_KEY_WINDOWS` | Facultatif. Idem pour Windows. |
+| `CONNECT_MANIFEST_KEY` | Recommandé (obligatoire pour les mises à jour sans installateur). Clé privée RSA 3072 bits (PEM, ou le PEM en base64 sur une ligne) qui signe le manifeste du catalogue. Voir « Mises à jour sans installateur » ci-dessous. |
 
    Connect réutilise `RESEND_API_KEY` (envoi des codes, audience newsletter),
    `R2_*` et `SUPABASE_*`.
@@ -93,6 +94,37 @@ depuis le site (lien par email) ne changent pas.
    `dossier/version/fichier`, sinon repli sur les variables ci-dessus,
    sinon « bientôt disponible »), et notes de version de chaque plugin
    (FR / EN), servies dans le catalogue.
+
+5. **Mises à jour sans installateur (macOS) et empreintes** — aucune table
+   ni SQL : tout vit dans la configuration des plugins (`site_content`,
+   ligne `plugins`), comme les noms de fichiers.
+   - **Clé, une seule fois** (dépôt gk-connect) :
+     `scripts/make_connect_manifest_key.sh` crée
+     `~/.config/groove-knobs/connect_manifest_key.pem` (RSA 3072, mode 600,
+     à sauvegarder, jamais dans un dépôt) et écrit la clé publique dans
+     `apps/connect/Source/ManifestKey.h` ; recompiler Connect. Coller le
+     contenu du `.pem` dans `CONNECT_MANIFEST_KEY` (Vercel, Production).
+     Changer de clé = republier Connect (les apps installées refuseraient
+     le nouveau manifeste et repasseraient par les installateurs).
+   - **Par release** : `make_installer_mac.sh` écrit, à côté du `.pkg`,
+     `<Nom>-<version>-macOS-bundles.zip` (VST3 + AU signés, notarisés,
+     agrafés) et les fichiers `.sha256` ; `make_installer_win.ps1` écrit le
+     `.sha256` de chaque `.exe`. Dans **/admin → Plugins → Envoyer une
+     release**, déposer les `.pkg`, `.exe` et `-macOS-bundles.zip` : le
+     navigateur calcule leur SHA-256 et les reporte avec les tailles dans
+     le brouillon ; vérifier puis **Publier**. À la main sinon, dans la
+     fiche du plugin : « SHA-256 de l'installateur » (macOS et Windows),
+     « Nom du zip » (vide = déduit du `.pkg`), « SHA-256 du zip »,
+     « Taille du zip en octets ».
+   - Le catalogue porte alors `manifest` (texte + signature
+     RSASSA-PKCS1-v1_5 / SHA-256, format décrit dans
+     `lib/connectManifest.ts`) ; `/api/connect/download?…&format=bundles`
+     rend le zip (mêmes jeton, limites et comptage). Le zip n'est proposé
+     que si son SHA-256 est renseigné. Le catalogue n'est plus mis en cache
+     que 60 s : publier les empreintes **avec** les fichiers.
+   - Windows : sans certificat Authenticode, une app qui embarque la clé
+     publique **refuse** un `.exe` sans SHA-256 signé : renseigner
+     l'empreinte Windows à chaque release.
 
 **Limites** (constantes de `lib/connect.ts`) :
 

@@ -2,6 +2,7 @@
  * ════════════════════════════════════════════════════════════════════
  *  GET /api/connect/download?p=<slug>&os=<macos|windows>
  *                            &kind=<install|update>&from=<version>
+ *                            [&format=bundles]
  * ════════════════════════════════════════════════════════════════════
  *  En-tête : Authorization: Bearer <jeton de l'app> (adresse vérifiée).
  *
@@ -9,6 +10,12 @@
  *  appel SQL connect_download (jeton bloqué ? quotas du jeton ? sinon +1
  *  sur ses compteurs et sur connect_counts) → 302 vers une URL R2
  *  présignée de 5 minutes (bucket privé, voir lib/r2.ts).
+ *
+ *  format=bundles (macOS, plugins seulement) : le zip des bundles signés
+ *  (<Nom>-<version>-macOS-bundles.zip, rangé à côté du .pkg) au lieu de
+ *  l'installateur, pour les mises à jour sans installateur. Proposé quand
+ *  son SHA-256 est réglé dans /admin (sinon 404) ; mêmes jeton, limites et
+ *  comptage qu'un installateur. format absent ou =installer : l'installateur.
  *
  *  p=connect télécharge l'app Connect elle-même, si son installateur est
  *  réglé (onglet Connect de /admin, ou CONNECT_R2_KEY_MACOS / _WINDOWS).
@@ -38,7 +45,7 @@ import {
   rateLimitOk,
 } from '@/lib/connect';
 import { bearer, verifyConnectToken } from '@/lib/connectToken';
-import { isOSAvailable, r2Key, type OS } from '@/lib/plugins';
+import { bundlesFile, hasBundles, isOSAvailable, r2BundlesKey, r2Key, type OS } from '@/lib/plugins';
 import { getDownloadable } from '@/lib/pluginConfig';
 import { presignDownload, r2Configured } from '@/lib/r2';
 import { clientIP } from '../../plugins/shared';
@@ -55,6 +62,7 @@ export async function GET(req: Request) {
   const os = searchParams.get('os');
   const kindParam = searchParams.get('kind');
   const from = searchParams.get('from') ?? '';
+  const formatParam = searchParams.get('format');
 
   // 1. Jeton d'abord (contrôle local, sans base) : rien n'est révélé sans lui.
   const claims = verifyConnectToken(bearer(req));
@@ -65,6 +73,9 @@ export async function GET(req: Request) {
   if (!/^[a-z0-9-]{1,60}$/.test(slug)) return json(404, 'not_found');
   const kind = kindParam === 'update' ? 'update' : kindParam === 'install' || !kindParam ? 'install' : null;
   if (!kind || (from && !VERSION_RE.test(from))) return json(400, 'invalid');
+  const bundles = formatParam === 'bundles';
+  if (formatParam && !bundles && formatParam !== 'installer') return json(400, 'invalid');
+  if (bundles && (os !== 'macos' || slug === CONNECT_SLUG)) return json(404, 'not_found');
   if (!rateLimitOk(`download:${clientIP(req) ?? '?'}`, DOWNLOADS_PER_IP_PER_HOUR)) return json(429, 'quota', { limit: 'ip' });
   if (!r2Configured) return json(503, 'unavailable');
 
@@ -81,8 +92,17 @@ export async function GET(req: Request) {
   } else {
     const plugin = await getDownloadable(slug);
     if (!plugin || !isOSAvailable(plugin, os as OS)) return json(404, 'not_found');
-    key = r2Key(plugin, os);
-    filename = plugin.downloads[os].file;
+    if (bundles) {
+      // seulement quand son empreinte est publiée : l'app la vérifie (manifeste signé)
+      const zipKey = hasBundles(plugin) ? r2BundlesKey(plugin) : null;
+      const zipName = bundlesFile(plugin);
+      if (!zipKey || !zipName) return json(404, 'not_found');
+      key = zipKey;
+      filename = zipName;
+    } else {
+      key = r2Key(plugin, os);
+      filename = plugin.downloads[os].file;
+    }
     version = plugin.version;
   }
 

@@ -37,6 +37,26 @@ export type PluginDownload = {
   url?: string;
   /** Plugins contenus dans l'installateur, quand il y en a plusieurs. */
   includes?: string[];
+  /**
+   * SHA-256 (hex minuscule) de l'installateur publié, écrit par les scripts
+   * de build à côté du fichier (<fichier>.sha256). Signé dans le manifeste
+   * de Groove Knobs Connect, qui le vérifie avant de lancer l'installateur
+   * (obligatoire sous Windows, faute de signature Authenticode).
+   */
+  sha256?: string;
+  /**
+   * macOS seulement : zip des bundles VST3 + AU signés et notarisés
+   * (<Nom>-<version>-macOS-bundles.zip), pour les mises à jour sans
+   * installateur de Connect. Proposé à l'app dès que `sha256` est renseigné.
+   */
+  bundles?: BundlesZip;
+};
+
+export type BundlesZip = {
+  /** Absent = déduit du .pkg : « -macOS.pkg » → « -macOS-bundles.zip ». */
+  file?: string;
+  sha256?: string;
+  bytes?: number | null;
 };
 
 /** Un plugin est un effet audio, sauf s'il est déclaré instrument. */
@@ -244,3 +264,28 @@ export const r2Folder = (plugin: Plugin): string =>
  */
 export const r2Key = (plugin: Plugin, os: OS): string =>
   `${r2Folder(plugin)}/${plugin.version}/${plugin.downloads[os].file}`;
+
+/* ------------------------------------------- ZIP DES BUNDLES (Connect, macOS) */
+export const SHA256_RE = /^[0-9a-f]{64}$/;
+
+/**
+ * Nom du zip des bundles macOS : celui réglé dans /admin, sinon déduit du
+ * .pkg (`KickLock-0.1.13-macOS.pkg` → `KickLock-0.1.13-macOS-bundles.zip`,
+ * le nom écrit par scripts/make_installer_mac.sh). null sans .pkg.
+ */
+export function bundlesFile(plugin: Plugin): string | null {
+  const d = plugin.downloads.macos;
+  if (d?.bundles?.file) return d.bundles.file;
+  if (!d?.file || !d.file.endsWith('-macOS.pkg')) return null;
+  return d.file.replace(/-macOS\.pkg$/, '-macOS-bundles.zip');
+}
+
+/** Le zip est proposé à Connect : nom connu et SHA-256 renseigné. */
+export const hasBundles = (plugin: Plugin): boolean =>
+  isOSAvailable(plugin, 'macos') && Boolean(bundlesFile(plugin)) && SHA256_RE.test(plugin.downloads.macos.bundles?.sha256 ?? '');
+
+/** Clé R2 du zip : à côté du .pkg, `<dossier>/<version>/<zip>`. */
+export const r2BundlesKey = (plugin: Plugin): string | null => {
+  const file = bundlesFile(plugin);
+  return file ? `${r2Folder(plugin)}/${plugin.version}/${file}` : null;
+};

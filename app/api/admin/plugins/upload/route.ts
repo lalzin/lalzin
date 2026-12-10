@@ -8,7 +8,8 @@
  *
  *  { action: 'verifier', cibles: [{ slug, version }] }
  *    → ce qui est réellement dans R2 pour cette version, OS par OS
- *      (nom du fichier attendu et taille, null s'il manque).
+ *      (nom du fichier attendu et taille, null s'il manque), plus le zip
+ *      des bundles macOS de Connect (« bundles », facultatif).
  *
  * Admin authentifié requis. Rien n'est publié ici : l'admin reporte les
  * versions dans son brouillon, et c'est le bouton Publier qui les met en ligne.
@@ -109,12 +110,17 @@ export async function POST(req: Request) {
       const p = EDITABLES.find((e) => e.slug === slug);
       const n = p && prefixe(p);
       if (!p || !n) return { slug, version, fichiers: null };
-      const fichiers = {} as Record<OS, { file: string; key: string; bytes: number | null }>;
+      const fichiers = {} as Record<OS, { file: string; key: string; bytes: number | null }> & {
+        bundles?: { file: string; key: string; bytes: number | null };
+      };
       for (const os of ['macos', 'windows'] as OS[]) {
         const file = NOM_OS[os](n, version);
         const key = `${dossier(p)}/${version}/${file}`;
         fichiers[os] = { file, key, bytes: await objectSize(key) };
       }
+      const zip = `${n}-${version}-macOS-bundles.zip`;
+      const zipKey = `${dossier(p)}/${version}/${zip}`;
+      fichiers.bundles = { file: zip, key: zipKey, bytes: await objectSize(zipKey) };
       return { slug, version, fichiers };
     }),
   );

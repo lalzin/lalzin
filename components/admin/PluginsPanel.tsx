@@ -20,7 +20,7 @@ import {
 import type { PluginStats } from '@/lib/pluginRequests';
 import type { PluginConfig } from '@/lib/pluginConfig';
 import { merge, type PluginOverride } from '@/lib/pluginMerge';
-import { ALL_PLUGINS, OS_LABEL, SUITE, pluginImage, r2Key, type OS, type Plugin } from '@/lib/plugins';
+import { ALL_PLUGINS, OS_LABEL, SHA256_RE, SUITE, bundlesFile, pluginImage, r2BundlesKey, r2Key, type OS, type Plugin } from '@/lib/plugins';
 import ReleaseUpload, { type FichiersR2 } from './ReleaseUpload';
 
 type Services = {
@@ -155,7 +155,9 @@ function aDesSurcharges(o?: PluginOverride): boolean {
   if (o.version || o.folder) return true;
   return OSES.some((os) => {
     const d = o.downloads?.[os];
-    return Boolean(d && (d.file || d.bytes != null || d.requirements || d.formats?.length));
+    return Boolean(
+      d && (d.file || d.bytes != null || d.requirements || d.formats?.length || d.sha256 || d.bundles?.file || d.bundles?.sha256 || d.bundles?.bytes != null),
+    );
   });
 }
 
@@ -294,8 +296,13 @@ export default function PluginsPanel() {
       const bySlug = { ...c.bySlug };
       for (const slug of c.published) {
         const o: PluginOverride = { ...structuredClone(bySlug[slug] ?? {}), version };
-        // Une taille saisie pour l'ancienne version ne vaut plus pour la nouvelle.
-        for (const os of OSES) if (o.downloads?.[os]) delete o.downloads[os]!.bytes;
+        // Une taille ou une empreinte saisie pour l'ancienne version ne vaut plus pour la nouvelle.
+        for (const os of OSES) {
+          if (!o.downloads?.[os]) continue;
+          delete o.downloads[os]!.bytes;
+          delete o.downloads[os]!.sha256;
+          delete o.downloads[os]!.bundles;
+        }
         bySlug[slug] = o;
       }
       return { ...c, bySlug };
@@ -305,7 +312,7 @@ export default function PluginsPanel() {
    * Après un envoi vers R2 : la version et les fichiers réellement présents
    * passent dans le brouillon (taille exacte comprise). Rien n'est publié.
    */
-  const reporterRelease = (slug: string, version: string, fichiers: FichiersR2) => {
+  const reporterRelease = (slug: string, version: string, fichiers: FichiersR2, empreintes: Record<string, string> = {}) => {
     const base = EDITABLES.find((p) => p.slug === slug);
     if (!base) return;
     patch(slug, (o) => {
@@ -315,10 +322,23 @@ export default function PluginsPanel() {
         const d = { ...(o.downloads[os] ?? {}) };
         delete d.file;
         delete d.bytes;
+        // Une empreinte saisie pour l'ancienne version ne vaut plus.
+        delete d.sha256;
+        if (os === 'macos') delete d.bundles;
         // Le nom ne se saisit que s'il diffère de celui que le site déduit de la version.
         const deduit = merge(base, { ...o, downloads: { ...o.downloads, [os]: d } }).downloads[os]?.file;
         if (deduit !== fichiers[os].file) d.file = fichiers[os].file;
         if (fichiers[os].bytes != null) d.bytes = fichiers[os].bytes as number;
+        // SHA-256 calculé par le navigateur au moment de l'envoi
+        if (empreintes[fichiers[os].file]) d.sha256 = empreintes[fichiers[os].file];
+        // Zip des bundles (Connect), présent dans R2 pour cette version
+        const z = os === 'macos' ? fichiers.bundles : undefined;
+        if (z && z.bytes != null) {
+          d.bundles = { bytes: z.bytes };
+          if (empreintes[z.file]) d.bundles.sha256 = empreintes[z.file];
+          const zipDeduit = bundlesFile(merge(base, { ...o, downloads: { ...o.downloads, macos: { ...d, bundles: undefined } } }));
+          if (zipDeduit !== z.file) d.bundles.file = z.file;
+        }
         o.downloads[os] = d;
       }
     });
@@ -486,7 +506,7 @@ function Catalogue({
   deplacer: (slug: string, sens: -1 | 1) => void;
   appliquerVersion: (v: string) => void;
   r2Actif: boolean;
-  reporterRelease: (slug: string, version: string, fichiers: FichiersR2) => void;
+  reporterRelease: (slug: string, version: string, fichiers: FichiersR2, empreintes?: Record<string, string>) => void;
 }) {
   const [release, setRelease] = useState('');
 
@@ -609,10 +629,20 @@ function LignePlugin({
   const d = o.downloads?.[os] ?? {};
   const base = effectif.downloads[os];
 
-  const setDl = (champ: 'file' | 'bytes' | 'requirements' | 'formats', valeur: unknown) =>
+  const setDl = (champ: 'file' | 'bytes' | 'requirements' | 'formats' | 'sha256', valeur: unknown) =>
     patch((e) => {
       e.downloads = { ...e.downloads, [os]: { ...e.downloads?.[os], [champ]: valeur } };
     });
+  /** Zip des bundles macOS (mises à jour sans installateur de Connect). */
+  const setZip = (champ: 'file' | 'sha256' | 'bytes', valeur: unknown) =>
+    patch((e) => {
+      const dl = { ...e.downloads?.macos };
+      const b = { ...dl.bundles, [champ]: valeur };
+      dl.bundles = b.file || b.sha256 || b.bytes != null ? b : undefined;
+      e.downloads = { ...e.downloads, macos: dl };
+    });
+  const zip = o.downloads?.macos?.bundles ?? {};
+  const shaInvalide = (v?: string) => Boolean(v) && !SHA256_RE.test(v!.trim().toLowerCase());
 
   return (
     <div>
@@ -687,6 +717,13 @@ function LignePlugin({
                   setDl('bytes', v && Number.isFinite(n) ? n : undefined);
                 }}
               />
+              <Field
+                label={shaInvalide(d.sha256) ? 'SHA-256 de l’installateur : 64 caractères hexadécimaux' : 'SHA-256 de l’installateur'}
+                value={d.sha256 ?? ''}
+                placeholder={base.sha256 ?? 'contenu du fichier .sha256'}
+                mono
+                onChange={(v) => setDl('sha256', v.trim().toLowerCase() || undefined)}
+              />
               <Field label="Configuration requise" value={d.requirements ?? ''} placeholder={base.requirements} onChange={(v) => setDl('requirements', v || undefined)} />
               <Field
                 label="Formats"
@@ -700,6 +737,43 @@ function LignePlugin({
             </div>
           </div>
 
+          {os === 'macos' && (
+            <div>
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-cream/45">
+                Zip des bundles · mises à jour sans installateur (Connect)
+              </p>
+              <p className="mb-3 text-[11px] text-cream/40">
+                Proposé à l’app dès que son SHA-256 est renseigné (fichier .sha256 écrit par make_installer_mac.sh).
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field
+                  label="Nom du zip"
+                  value={zip.file ?? ''}
+                  placeholder={bundlesFile(effectif) ?? ''}
+                  mono
+                  onChange={(v) => setZip('file', v.trim() || undefined)}
+                />
+                <Field
+                  label="Taille du zip en octets"
+                  value={zip.bytes != null ? String(zip.bytes) : ''}
+                  placeholder={effectif.downloads.macos.bundles?.bytes != null ? String(effectif.downloads.macos.bundles.bytes) : 'inconnue'}
+                  mono
+                  onChange={(v) => {
+                    const n = Number(v);
+                    setZip('bytes', v && Number.isFinite(n) ? n : undefined);
+                  }}
+                />
+                <Field
+                  label={shaInvalide(zip.sha256) ? 'SHA-256 du zip : 64 caractères hexadécimaux' : 'SHA-256 du zip'}
+                  value={zip.sha256 ?? ''}
+                  placeholder={effectif.downloads.macos.bundles?.sha256 ?? 'vide = pas proposé à Connect'}
+                  mono
+                  onChange={(v) => setZip('sha256', v.trim().toLowerCase() || undefined)}
+                />
+              </div>
+            </div>
+          )}
+
           {/* Chemins réellement demandés à R2 */}
           <div className="rounded-xl border border-cream/10 bg-night-deep/50 px-3 py-2.5">
             <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-cream/45">Chemins R2</p>
@@ -710,6 +784,13 @@ function LignePlugin({
                   {r2Key(effectif, x)}
                 </p>
               ) : null,
+            )}
+            {r2BundlesKey(effectif) && (
+              <p className="break-all font-mono text-[11px] leading-relaxed text-cream/70">
+                <span className="text-cream/35">Zip Connect </span>
+                {r2BundlesKey(effectif)}
+                {!effectif.downloads.macos.bundles?.sha256 && <span className="text-cream/35"> (pas de SHA-256 : non proposé)</span>}
+              </p>
             )}
           </div>
 
