@@ -35,7 +35,7 @@ export default function PluginsIndex({
   /** Installateur de toute la suite, s'il est publié dans /admin. */
   suiteDl: Plugin | null;
 }) {
-  const { t, ui } = useContent();
+  const { t, ui, lang } = useContent();
   const tx = ui.plugins;
   const [filtre, setFiltre] = useState<Filtre>('all');
 
@@ -167,6 +167,10 @@ export default function PluginsIndex({
           <p className="mt-12 text-center text-sm text-cream/50 sm:mt-14">
             <Link href="/plugins/installation" className="text-gold underline-offset-4 hover:underline">
               {tx.installGuide}
+            </Link>
+            {' · '}
+            <Link href="/plugins/connect" className="text-gold underline-offset-4 hover:underline">
+              {lang === 'fr' ? 'Connect : installer et mettre à jour en un clic' : 'Connect: install and update in one click'}
             </Link>
             {' · '}
             <Link href="/" className="underline-offset-4 hover:text-cream hover:underline">

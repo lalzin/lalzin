@@ -52,3 +52,32 @@ Quand `lalzin.com` est branché (Vercel → Settings → Domains), mets à jour
   valeurs par défaut de `lib/content.ts` si Supabase indisponible).
 - `/admin` (login requis) **écrit** dans Supabase via `/api/admin/content`,
   puis rafraîchit le site immédiatement (revalidation).
+
+## Groove Knobs Connect (app de bureau)
+L'app Connect installe, met à jour et désinstalle les plugins. Côté site :
+`/api/connect/catalog`, `/login`, `/verify`, `/download`, `/event`, la page
+publique `/plugins/connect` et l'onglet **Connect** de `/admin`.
+
+1. **Supabase → SQL Editor** : exécute [`supabase/connect.sql`](supabase/connect.sql)
+   (après `supabase/plugins.sql`). Idempotent. Crée `connect_accounts`,
+   `connect_devices`, `connect_codes`, `connect_events`, ajoute à
+   `plugin_downloads` les colonnes `source`, `kind`, `from_version`, et la
+   fonction de purge `purge_old_connect_data()` (cron conseillé, voir le fichier).
+2. **Vercel → Environment Variables** :
+
+| Name | Rôle |
+|---|---|
+| `CONNECT_TOKEN_SECRET` | Obligatoire. Signe les jetons de l'app (2 ans) et les codes. Secret, jamais `NEXT_PUBLIC`. |
+| `CONNECT_R2_KEY_MACOS` | Facultatif. Clé R2 complète de l'installateur macOS de Connect. |
+| `CONNECT_R2_KEY_WINDOWS` | Facultatif. Idem pour Windows. |
+
+   Connect réutilise aussi `RESEND_API_KEY` (envoi des codes), `R2_*`,
+   `SUPABASE_*` et `DOWNLOAD_TOKEN_SECRET` (sel des IP hachées).
+3. **/admin → onglet Connect** : version publiée de l'app (par défaut
+   `0.1.0`, constante `CONNECT_DEFAULT_VERSION` de `lib/connect.ts`),
+   dossier R2 et noms des installateurs (clé = `dossier/version/fichier`,
+   sinon repli sur les variables ci-dessus, sinon « bientôt disponible »),
+   et notes de version de chaque plugin (FR / EN), servies dans le catalogue.
+
+Pour couper l'accès d'un appareil :
+`update connect_devices set revoked = true where id = '…';`

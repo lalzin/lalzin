@@ -9,9 +9,10 @@ import { Area, Card, ColorPair, ImageField, LocalizedField, Select, Text, Toggle
 import PluginsPanel from '@/components/admin/PluginsPanel';
 import MinigamePanel from '@/components/admin/MinigamePanel';
 import NewsletterPanel from '@/components/admin/NewsletterPanel';
-import { ArrowUpRight, CalendarDays, ChevronDown, ChevronUp, Clapperboard, Disc3, Gamepad2, Link2, Loader2, Mail, Mic, Save, Settings, ShoppingBag, SlidersHorizontal, Trash2, type LucideIcon } from 'lucide-react';
+import ConnectPanel from '@/components/admin/ConnectPanel';
+import { ArrowUpRight, CalendarDays, ChevronDown, ChevronUp, Clapperboard, Disc3, Gamepad2, Link2, Loader2, Mail, Mic, MonitorDown, Save, Settings, ShoppingBag, SlidersHorizontal, Trash2, type LucideIcon } from 'lucide-react';
 
-type Tab = 'artist' | 'socials' | 'releases' | 'video' | 'live' | 'merch' | 'plugins' | 'newsletter' | 'minigame' | 'seo';
+type Tab = 'artist' | 'socials' | 'releases' | 'video' | 'live' | 'merch' | 'plugins' | 'connect' | 'newsletter' | 'minigame' | 'seo';
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'artist', label: 'Artiste', icon: Mic },
@@ -21,6 +22,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'live', label: 'Dates', icon: CalendarDays },
   { id: 'merch', label: 'Boutique', icon: ShoppingBag },
   { id: 'plugins', label: 'Plugins', icon: SlidersHorizontal },
+  { id: 'connect', label: 'Connect', icon: MonitorDown },
   { id: 'newsletter', label: 'Newsletter', icon: Mail },
   { id: 'minigame', label: 'Mini-jeu', icon: Gamepad2 },
   { id: 'seo', label: 'SEO', icon: Settings },
@@ -419,6 +421,7 @@ export default function AdminPage() {
         {/* SEO */}
         {/* PLUGINS — lecture seule (demandes & téléchargements) */}
         {tab === 'plugins' && <PluginsPanel />}
+        {tab === 'connect' && <ConnectPanel />}
         {tab === 'newsletter' && <NewsletterPanel />}
         {tab === 'minigame' && <MinigamePanel />}
 

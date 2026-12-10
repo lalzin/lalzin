@@ -93,6 +93,14 @@ export default function SuitePage({
             </Link>
           </div>
 
+          <p className="mt-4 text-sm text-cream/55">
+            {lang === 'fr' ? 'Pour les mises à jour, il y a ' : 'For updates, there is '}
+            <Link href="/plugins/connect" className="text-gold underline-offset-4 hover:underline">
+              {suite.name} Connect
+            </Link>
+            {lang === 'fr' ? ', l’app gratuite qui installe et met à jour les plugins.' : ', the free app that installs and updates the plug-ins.'}
+          </p>
+
           <p className="mt-5 text-xs uppercase tracking-[0.2em] text-cream/40">
             {tx.version} {suiteDl.version} · {oses.map((o) => OS_LABEL[o]).join(' · ')} ·{' '}
             {suiteDl.downloads.macos.formats.join(' · ')}

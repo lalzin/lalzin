@@ -91,3 +91,62 @@ export async function addToAudience(email: string): Promise<void> {
     /* silencieux : l'inscription newsletter ne doit pas bloquer le téléchargement */
   }
 }
+
+/* ------------------------------------------------ Groove Knobs Connect */
+const CONNECT_SUBJECT: Record<Lang, string> = {
+  fr: 'Ton code Groove Knobs Connect',
+  en: 'Your Groove Knobs Connect code',
+};
+
+const CONNECT_TEXT: Record<Lang, { intro: string; validity: string; ignore: string }> = {
+  fr: {
+    intro: 'Voici ton code pour te connecter à Groove Knobs Connect :',
+    validity: 'Il est valable 15 minutes.',
+    ignore: 'Tu n’as rien demandé ? Ignore simplement cet email : sans le code, personne ne peut se connecter.',
+  },
+  en: {
+    intro: 'Here is your code to sign in to Groove Knobs Connect:',
+    validity: 'It is valid for 15 minutes.',
+    ignore: 'Didn’t ask for it? Just ignore this email: without the code, nobody can sign in.',
+  },
+};
+
+/**
+ * Envoie le code à 6 chiffres de l'app Connect. Email volontairement
+ * simple (texte + HTML minimal) : il doit arriver vite et se lire partout.
+ */
+export async function sendConnectCode(to: string, code: string, lang: Lang): Promise<SendResult> {
+  const resend = client();
+  if (!resend) return { ok: false, reason: 'RESEND_API_KEY absente' };
+  const tx = CONNECT_TEXT[lang];
+  // Le code ne contient que des chiffres : rien à échapper.
+  const html = `<!doctype html><html lang="${lang}"><body style="margin:0;padding:32px 16px;background:#1F0E1A;font-family:Helvetica,Arial,sans-serif;color:#F5E8CF">
+<div style="max-width:440px;margin:0 auto;text-align:center">
+<p style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#E9AE3E;margin:0 0 24px">Groove Knobs Connect</p>
+<p style="font-size:16px;line-height:1.5;margin:0 0 20px">${tx.intro}</p>
+<p style="font-size:40px;font-weight:bold;letter-spacing:10px;margin:0 0 20px;color:#ffffff">${code}</p>
+<p style="font-size:14px;color:#F5E8CFaa;margin:0 0 28px">${tx.validity}</p>
+<p style="font-size:12px;line-height:1.5;color:#F5E8CF80;margin:0">${tx.ignore}</p>
+</div></body></html>`;
+  try {
+    const { error } = await resend.emails.send({
+      from: FROM,
+      to,
+      subject: CONNECT_SUBJECT[lang],
+      html,
+      text: `${tx.intro}\n\n${code}\n\n${tx.validity}\n\n${tx.ignore}\n`,
+    });
+    if (error) {
+      const reason = `${error.name ?? 'erreur'} : ${error.message ?? 'inconnue'}`;
+      lastError = { at: new Date().toISOString(), reason };
+      console.error('[connect] envoi du code échoué :', reason);
+      return { ok: false, reason };
+    }
+    return { ok: true };
+  } catch (e) {
+    const reason = e instanceof Error ? e.message : 'exception inconnue';
+    lastError = { at: new Date().toISOString(), reason };
+    console.error('[connect] envoi du code échoué :', reason);
+    return { ok: false, reason };
+  }
+}

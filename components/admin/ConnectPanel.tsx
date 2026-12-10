@@ -1,0 +1,353 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { Card } from '@/components/admin/fields';
+import { Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
+
+type Periodes = { total: number; d7: number; d30: number };
+type Stats = {
+  updates: Periodes;
+  installs: Periodes;
+  uninstalls: Periodes;
+  byPlugin: { slug: string; updates: Periodes; installs: Periodes; versions: { version: string; count: number }[] }[];
+  downloads: { connect: Periodes; site: Periodes; connectByKind: { install: number; update: number }; app: Periodes };
+  active: { total: number; macos: number; windows: number };
+  accounts: number;
+  devices: { total: number; active30: number; revoked: number };
+  error: string | null;
+};
+type Entry = { version: string; date: string; notes: { fr: string[]; en: string[] } };
+type Settings = {
+  version: string;
+  folder: string;
+  files: { macos: string; windows: string };
+  changelog: Record<string, Entry[]>;
+};
+type Data = {
+  stats: Stats | null;
+  settings: Settings;
+  keys: { macos: string | null; windows: string | null };
+  plugins: { slug: string; name: string; version: string }[];
+  services: { secret: boolean; resend: boolean; r2: boolean; supabase: boolean };
+};
+
+const CARTE = 'rounded-2xl border border-cream/12 bg-cream/[0.04]';
+const TITRE = 'text-xs font-semibold uppercase tracking-wider text-gold';
+const inputCls =
+  'w-full rounded-xl border border-cream/15 bg-night-deep/60 px-3 py-2 text-sm text-cream placeholder:text-cream/25 focus:border-gold focus:outline-none';
+
+function Label({ children }: { children: React.ReactNode }) {
+  return <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-cream/45">{children}</span>;
+}
+
+const aujourdhui = () => new Date().toISOString().slice(0, 10);
+const propres = (notes: string[]) => notes.map((l) => l.trim()).filter(Boolean);
+
+/** Retire les lignes vides des notes avant l'envoi. */
+const nettoyer = (s: Settings): Settings => ({
+  ...s,
+  changelog: Object.fromEntries(
+    Object.entries(s.changelog).map(([slug, list]) => [
+      slug,
+      list.map((e) => ({ ...e, notes: { fr: propres(e.notes.fr), en: propres(e.notes.en) } })),
+    ]),
+  ),
+});
+
+/** Onglet « Connect » : statistiques de l'app de bureau + réglages et notes de version. */
+export default function ConnectPanel() {
+  const [data, setData] = useState<Data | null>(null);
+  const [draft, setDraft] = useState<Settings | null>(null);
+  const [error, setError] = useState('');
+  const [flash, setFlash] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [slug, setSlug] = useState('');
+
+  const load = useCallback(async () => {
+    setError('');
+    try {
+      const res = await fetch('/api/admin/connect');
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) return setError(j.error || 'Lecture impossible');
+      setData(j);
+      setDraft(j.settings);
+      setSlug((s) => s || j.plugins[0]?.slug || '');
+    } catch {
+      setError('Lecture impossible');
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (error) return <Card><p className="text-sm text-coral">{error}</p></Card>;
+  if (!data || !draft) return <Card><p className="text-sm text-cream/50">Chargement…</p></Card>;
+
+  const s = data.stats;
+  const nomDe = (sl: string) => (sl === 'connect' ? 'Connect' : data.plugins.find((p) => p.slug === sl)?.name ?? sl);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(data.settings);
+  const set = (p: Partial<Settings>) => setDraft((d) => (d ? { ...d, ...p } : d));
+  const entries = draft.changelog[slug] ?? [];
+  const setEntries = (list: Entry[]) => set({ changelog: { ...draft.changelog, [slug]: list } });
+  const setEntry = (i: number, p: Partial<Entry>) => setEntries(entries.map((e, j) => (j === i ? { ...e, ...p } : e)));
+
+  const save = async () => {
+    setSaving(true);
+    setFlash('');
+    try {
+      const res = await fetch('/api/admin/connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nettoyer(draft)),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setFlash('Enregistré');
+        await load();
+      } else setFlash(j.error || 'Échec');
+    } catch {
+      setFlash('Erreur réseau');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const manquants = [
+    !data.services.secret && 'CONNECT_TOKEN_SECRET',
+    !data.services.resend && 'RESEND_API_KEY',
+    !data.services.r2 && 'R2_*',
+  ].filter(Boolean);
+
+  return (
+    <div className="space-y-4">
+      {manquants.length > 0 && (
+        <Card>
+          <p className="text-sm text-coral">
+            Connexion de l’app impossible tant que ces variables manquent sur Vercel : {manquants.join(', ')}.
+          </p>
+        </Card>
+      )}
+      {s?.error && (
+        <Card>
+          <p className="text-sm text-coral">
+            Lecture des statistiques incomplète ({s.error}). Exécute <code>supabase/connect.sql</code> dans Supabase &gt; SQL Editor.
+          </p>
+        </Card>
+      )}
+
+      {s && (
+        <>
+          {/* Totaux */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            {[
+              { label: 'Mises à jour installées', value: s.updates.total, sub: `${s.updates.d7} en 7 j · ${s.updates.d30} en 30 j` },
+              { label: 'Installations', value: s.installs.total, sub: `${s.installs.d7} en 7 j · ${s.installs.d30} en 30 j` },
+              { label: 'Connect actifs (30 j)', value: s.active.total, sub: `macOS ${s.active.macos} · Windows ${s.active.windows}` },
+              { label: 'Comptes', value: s.accounts, sub: `${s.devices.total} appareils · ${s.devices.active30} vus en 30 j` },
+            ].map((k) => (
+              <div key={k.label} className={`${CARTE} p-3 sm:p-5`}>
+                <p className="font-display text-2xl font-bold tabular-nums text-gold sm:text-3xl">{k.value}</p>
+                <p className="mt-0.5 truncate text-[10px] uppercase tracking-wider text-cream/50 sm:text-xs">{k.label}</p>
+                <p className="mt-1 text-[11px] text-cream/40">{k.sub}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Téléchargements */}
+          <div className={`${CARTE} p-5`}>
+            <p className={`${TITRE} mb-3`}>Téléchargements de plugins : Connect ou site</p>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[11px] uppercase tracking-wider text-cream/40">
+                  <th className="py-1 font-semibold">Source</th>
+                  <th className="py-1 text-right font-semibold">Total</th>
+                  <th className="py-1 text-right font-semibold">7 j</th>
+                  <th className="py-1 text-right font-semibold">30 j</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-cream/[0.07] tabular-nums">
+                {[
+                  { label: `Via Connect (${s.downloads.connectByKind.install} installations, ${s.downloads.connectByKind.update} mises à jour)`, p: s.downloads.connect },
+                  { label: 'Via le site (liens par email)', p: s.downloads.site },
+                  { label: 'App Connect elle-même', p: s.downloads.app },
+                ].map((r) => (
+                  <tr key={r.label} className="text-cream/80">
+                    <td className="py-2 pr-3">{r.label}</td>
+                    <td className="py-2 text-right font-semibold text-cream">{r.p.total}</td>
+                    <td className="py-2 text-right">{r.p.d7}</td>
+                    <td className="py-2 text-right">{r.p.d30}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-3 text-xs text-cream/40">
+              Désinstallations signalées par l’app : {s.uninstalls.total} ({s.uninstalls.d30} en 30 j). Appareils révoqués : {s.devices.revoked}.
+            </p>
+          </div>
+
+          {/* Par plugin */}
+          <div className={`${CARTE} p-5`}>
+            <p className={`${TITRE} mb-3`}>Par plugin (installé par Connect)</p>
+            {s.byPlugin.length === 0 ? (
+              <p className="text-sm text-cream/45">Aucune donnée</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-[11px] uppercase tracking-wider text-cream/40">
+                    <th className="py-1 font-semibold">Plugin</th>
+                    <th className="py-1 text-right font-semibold">Mises à jour</th>
+                    <th className="py-1 text-right font-semibold">7 j</th>
+                    <th className="py-1 text-right font-semibold">30 j</th>
+                    <th className="py-1 text-right font-semibold">Installations</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-cream/[0.07] tabular-nums">
+                  {s.byPlugin.map((p) => (
+                    <tr key={p.slug} className="align-top text-cream/80">
+                      <td className="py-2 pr-3">
+                        <span className="text-cream">{nomDe(p.slug)}</span>
+                        {p.versions.length > 0 && (
+                          <span className="mt-1 flex flex-wrap gap-1">
+                            {p.versions.map((v) => (
+                              <span key={v.version} className="rounded-full bg-cream/[0.07] px-2 py-0.5 text-[11px] text-cream/60">
+                                → {v.version} : {v.count}
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2 text-right font-semibold text-cream">{p.updates.total}</td>
+                      <td className="py-2 text-right">{p.updates.d7}</td>
+                      <td className="py-2 text-right">{p.updates.d30}</td>
+                      <td className="py-2 text-right">{p.installs.total}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <button onClick={load} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline">
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+              Actualiser
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* Réglages de l'app */}
+      <Card>
+        <p className={TITRE}>App Connect</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <Label>Version publiée</Label>
+            <input className={inputCls} value={draft.version} onChange={(e) => set({ version: e.target.value })} placeholder="0.1.0" />
+          </label>
+          <label className="block">
+            <Label>Dossier R2</Label>
+            <input className={inputCls} value={draft.folder} onChange={(e) => set({ folder: e.target.value })} placeholder="groove-knobs-connect" />
+          </label>
+          {(['macos', 'windows'] as const).map((os) => (
+            <label key={os} className="block">
+              <Label>Fichier {os === 'macos' ? 'macOS' : 'Windows'}</Label>
+              <input
+                className={inputCls}
+                value={draft.files[os]}
+                onChange={(e) => set({ files: { ...draft.files, [os]: e.target.value } })}
+                placeholder={os === 'macos' ? 'GrooveKnobsConnect-0.1.0-macOS.pkg' : 'GrooveKnobsConnect-0.1.0-Windows-Setup.exe'}
+              />
+              <span className="mt-1 block truncate text-[11px] text-cream/40">
+                {data.keys[os] ? `R2 : ${data.keys[os]}` : 'Bientôt disponible (aucun fichier réglé)'}
+              </span>
+            </label>
+          ))}
+        </div>
+        <p className="text-xs text-cream/40">
+          Clé R2 = dossier/version/fichier. Fichier vide : repli sur CONNECT_R2_KEY_MACOS / CONNECT_R2_KEY_WINDOWS (clé complète), sinon « bientôt disponible ».
+        </p>
+      </Card>
+
+      {/* Notes de version */}
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className={TITRE}>Notes de version (affichées dans Connect)</p>
+          <select
+            value={slug}
+            onChange={(e) => setSlug(e.target.value)}
+            className="rounded-xl border border-cream/15 bg-night-deep/60 px-3 py-2 text-sm text-cream"
+          >
+            {data.plugins.map((p) => (
+              <option key={p.slug} value={p.slug}>
+                {p.name} ({(draft.changelog[p.slug] ?? []).length})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {entries.length === 0 && <p className="text-sm text-cream/45">Aucune note pour ce plugin.</p>}
+        {entries.map((e, i) => (
+          <div key={i} className="space-y-2 rounded-xl border border-cream/10 p-3">
+            <div className="flex items-end gap-2">
+              <label className="block flex-1">
+                <Label>Version</Label>
+                <input className={inputCls} value={e.version} onChange={(ev) => setEntry(i, { version: ev.target.value })} />
+              </label>
+              <label className="block flex-1">
+                <Label>Date</Label>
+                <input type="date" className={inputCls} value={e.date} onChange={(ev) => setEntry(i, { date: ev.target.value })} />
+              </label>
+              <button
+                type="button"
+                onClick={() => setEntries(entries.filter((_, j) => j !== i))}
+                className="mb-1 grid h-9 w-9 flex-none place-items-center rounded-full text-cream/45 hover:bg-cream/10 hover:text-coral"
+                aria-label="Supprimer cette version"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {(['fr', 'en'] as const).map((l) => (
+                <label key={l} className="block">
+                  <Label>Notes {l.toUpperCase()} (une par ligne)</Label>
+                  <textarea
+                    rows={3}
+                    className={inputCls}
+                    value={e.notes[l].join('\n')}
+                    onChange={(ev) => setEntry(i, { notes: { ...e.notes, [l]: ev.target.value.split('\n') } })}
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() =>
+            setEntries([
+              { version: data.plugins.find((p) => p.slug === slug)?.version ?? '', date: aujourdhui(), notes: { fr: [], en: [] } },
+              ...entries,
+            ])
+          }
+          className="inline-flex items-center gap-1.5 rounded-full border border-cream/15 px-3 py-1.5 text-xs text-cream/80 hover:text-cream"
+        >
+          <Plus className="h-3.5 w-3.5" aria-hidden />
+          Ajouter une version
+        </button>
+      </Card>
+
+      <div className="flex items-center gap-3">
+        <button
+          onClick={save}
+          disabled={!dirty || saving}
+          className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition-all ${
+            dirty
+              ? 'bg-gradient-to-r from-magenta via-coral to-gold text-night shadow-lg shadow-magenta/30 hover:scale-105'
+              : 'cursor-default border border-cream/15 text-cream/40'
+          }`}
+        >
+          <Save className="h-4 w-4" aria-hidden />
+          {saving ? 'Enregistrement…' : dirty ? 'Enregistrer' : 'Enregistré'}
+        </button>
+        {flash && <span className="text-sm text-gold">{flash}</span>}
+      </div>
+    </div>
+  );
+}
