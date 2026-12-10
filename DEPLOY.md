@@ -54,30 +54,69 @@ Quand `lalzin.com` est branché (Vercel → Settings → Domains), mets à jour
   puis rafraîchit le site immédiatement (revalidation).
 
 ## Groove Knobs Connect (app de bureau)
-L'app Connect installe, met à jour et désinstalle les plugins. Côté site :
-`/api/connect/catalog`, `/login`, `/verify`, `/download`, `/event`, la page
-publique `/plugins/connect` et l'onglet **Connect** de `/admin`.
+L'app Connect installe, met à jour et désinstalle les plugins. Pas de
+compte ni de session : au premier lancement, l'app fait vérifier l'adresse
+email **une seule fois** (code à 6 chiffres) et garde un jeton signé de
+2 ans. Côté site : `/api/connect/catalog`, `/login`, `/verify`,
+`/download` (jeton requis), `/event` (anonyme), `/app`, la page publique
+`/plugins/connect` et l'onglet **Connect** de `/admin`. Les téléchargements
+depuis le site (lien par email) ne changent pas.
 
-1. **Supabase → SQL Editor** : exécute [`supabase/connect.sql`](supabase/connect.sql)
-   (après `supabase/plugins.sql`). Idempotent. Crée `connect_accounts`,
-   `connect_devices`, `connect_codes`, `connect_events`, ajoute à
-   `plugin_downloads` les colonnes `source`, `kind`, `from_version`, et la
-   fonction de purge `purge_old_connect_data()` (cron conseillé, voir le fichier).
+1. **Supabase → SQL Editor** : exécute [`supabase/connect.sql`](supabase/connect.sql).
+   Idempotent. Crée `connect_emails` (une ligne par adresse vérifiée),
+   `connect_blocked` (jetons bloqués), `connect_token_counts` (quotas par
+   jeton, purgée après 2 jours), `connect_counts` (compteurs anonymes par
+   jour × plugin × OS × type × version) et les fonctions `connect_count`
+   et `connect_download`. Supprime les tables de la première version
+   (`connect_accounts`, `connect_devices`, `connect_codes`,
+   `connect_events`) si elles existent. `plugin_downloads` n'est pas modifiée.
 2. **Vercel → Environment Variables** :
 
 | Name | Rôle |
 |---|---|
-| `CONNECT_TOKEN_SECRET` | Obligatoire. Signe les jetons de l'app (2 ans) et les codes. Secret, jamais `NEXT_PUBLIC`. |
+| `CONNECT_TOKEN_SECRET` | Obligatoire. Signe les défis de vérification et les jetons de l'app. Secret, jamais `NEXT_PUBLIC`. Le changer oblige chacun à revérifier son adresse. |
 | `CONNECT_R2_KEY_MACOS` | Facultatif. Clé R2 complète de l'installateur macOS de Connect. |
 | `CONNECT_R2_KEY_WINDOWS` | Facultatif. Idem pour Windows. |
 
-   Connect réutilise aussi `RESEND_API_KEY` (envoi des codes), `R2_*`,
-   `SUPABASE_*` et `DOWNLOAD_TOKEN_SECRET` (sel des IP hachées).
-3. **/admin → onglet Connect** : version publiée de l'app (par défaut
-   `0.1.0`, constante `CONNECT_DEFAULT_VERSION` de `lib/connect.ts`),
-   dossier R2 et noms des installateurs (clé = `dossier/version/fichier`,
-   sinon repli sur les variables ci-dessus, sinon « bientôt disponible »),
-   et notes de version de chaque plugin (FR / EN), servies dans le catalogue.
+   Connect réutilise `RESEND_API_KEY` (envoi des codes, audience newsletter),
+   `R2_*` et `SUPABASE_*`.
+3. **R2** : le bucket doit rester **privé** (pas d'accès public, pas de
+   domaine `r2.dev` ni de domaine personnalisé public). `lib/r2.ts` ne sert
+   que des URLs présignées ; pour Connect elles durent **5 minutes**
+   (15 pour les liens envoyés par email). Un bucket public rendrait tous
+   ces contrôles inutiles.
+4. **/admin → onglet Connect** : adresses vérifiées, mises à jour installées
+   par plugin et par version, installations, désinstallations,
+   téléchargements ; blocage d'un jeton (adresse ou empreinte) ; version
+   publiée de l'app (par défaut `0.1.0`, constante `CONNECT_DEFAULT_VERSION`
+   de `lib/connect.ts`), dossier R2 et noms des installateurs (clé =
+   `dossier/version/fichier`, sinon repli sur les variables ci-dessus,
+   sinon « bientôt disponible »), et notes de version de chaque plugin
+   (FR / EN), servies dans le catalogue.
 
-Pour couper l'accès d'un appareil :
-`update connect_devices set revoked = true where id = '…';`
+**Limites** (constantes de `lib/connect.ts`) :
+
+| Où | Limite | Compté |
+|---|---|---|
+| `/download`, par jeton | 5 par plugin et par jour (UTC) ; 30 par heure tous plugins | en base, `connect_download` (un appel, rien d'écrit pour un refus) |
+| `/download` et `/app`, par IP | 60 par heure | en mémoire |
+| `/event`, par IP | 120 par heure | en mémoire |
+| `/login` | 10 codes / heure / IP ; 3 / heure et 10 / jour / adresse | en mémoire |
+| `/verify` | 30 essais / heure / IP ; 5 essais par défi | en mémoire |
+
+Au-delà : `429 { ok:false, error:"quota", limit }`. Jeton bloqué : `403
+{ error:"blocked" }`. Jeton absent, faux ou expiré : `401 { error:"token" }`
+(l'app redemande l'adresse).
+
+**Limites connues** :
+- Les compteurs « en mémoire » sont du best-effort sur Vercel : chaque
+  instance a les siens, remis à zéro au démarrage à froid.
+- Le code de vérification n'est stocké nulle part : `/login` rend un défi
+  signé (empreinte HMAC de l'adresse + du code, 15 minutes) que l'app renvoie
+  à `/verify`. Un défi ne peut donc pas être « consommé » : pendant ses
+  15 minutes, seuls les limiteurs en mémoire freinent les essais (10^6 codes
+  possibles). Réussir ne donne qu'un jeton pour l'adresse qui a reçu le code.
+- Pas de Turnstile pour Connect : le widget a besoin d'un navigateur.
+- Rien de personnel n'est journalisé : le jeton ne porte que l'empreinte de
+  l'adresse, les quotas et le blocage n'utilisent que cette empreinte, les
+  événements n'ont ni adresse ni identifiant.

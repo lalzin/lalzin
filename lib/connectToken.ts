@@ -1,14 +1,26 @@
 /**
  * ════════════════════════════════════════════════════════════════════
- *  GROOVE KNOBS CONNECT — jetons et codes de connexion (HMAC-SHA256)
+ *  GROOVE KNOBS CONNECT — défi de vérification et jeton (HMAC-SHA256)
  * ════════════════════════════════════════════════════════════════════
- *  Même principe que lib/downloadToken.ts : charge utile en base64url +
- *  signature. Le jeton de l'app vit 2 ans et ne porte que deux
- *  identifiants techniques : le compte (a) et l'appareil (d). Aucun email,
- *  aucun nom : il peut être stocké sur la machine sans risque.
+ *  Vérification de l'email UNE fois, sans table de codes ni de sessions :
  *
- *  Les codes à 6 chiffres envoyés par email ne sont jamais stockés en
- *  clair : seule leur empreinte HMAC (liée à l'email) est en base.
+ *   1. /api/connect/login tire un code à 6 chiffres, l'envoie par email
+ *      et rend à l'app un « défi » signé : { h: HMAC(email + code), exp }.
+ *      Le code n'est stocké nulle part ; sans le secret, le défi ne permet
+ *      pas de retrouver le code.
+ *   2. /api/connect/verify reçoit email + code + défi : signature, date
+ *      d'expiration (15 min) et empreinte vérifiées → jeton de l'app.
+ *
+ *  Limite assumée (défi sans état) : un défi n'est pas « consommé ». Pendant
+ *  ses 15 minutes, seuls les limiteurs en mémoire (best-effort sur Vercel :
+ *  par IP et par défi) freinent les essais ; l'espace de 10^6 codes et la
+ *  courte durée font le reste. Un défi rejoué avec le bon code ne donne
+ *  qu'un jeton de plus pour la même adresse.
+ *
+ *  Le jeton (2 ans) ne porte que l'empreinte de l'email (« e », HMAC
+ *  tronqué), jamais l'adresse : il peut être stocké sur la machine sans
+ *  risque. Cette empreinte sert aux quotas de téléchargement et au blocage
+ *  (connect_blocked) ; elle est la même à chaque vérification de l'adresse.
  *
  *  Secret : CONNECT_TOKEN_SECRET (jamais préfixé NEXT_PUBLIC).
  *  Serveur uniquement (routes en runtime nodejs).
@@ -17,26 +29,23 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 
 const DAY = 24 * 3600 * 1000;
-/** Durée de vie du jeton de l'app : 2 ans. */
+/** Durée de vie du jeton de l'app : 2 ans (l'app redemande l'email après). */
 export const CONNECT_TOKEN_MAX_AGE_MS = 730 * DAY;
+/** Durée de vie d'un défi (et donc du code envoyé par email). */
+export const CHALLENGE_TTL_MS = 15 * 60 * 1000;
 
 const SECRET = process.env.CONNECT_TOKEN_SECRET;
 
 export const connectTokenConfigured = Boolean(SECRET);
 
-export type ConnectClaims = {
-  /** id du compte (connect_accounts) */
-  a: string;
-  /** id de l'appareil (connect_devices) */
-  d: string;
-  /** expiration (ms epoch) */
-  exp: number;
-};
-
 const b64url = (buf: Buffer) => buf.toString('base64url');
 
+function mac(data: string): Buffer {
+  return createHmac('sha256', SECRET as string).update(data).digest();
+}
+
 function sign(data: string): string {
-  return b64url(createHmac('sha256', SECRET as string).update(data).digest());
+  return b64url(mac(data));
 }
 
 /** Comparaison à temps constant (anti timing-attack). */
@@ -46,27 +55,49 @@ function safeEqual(a: string, b: string): boolean {
   return ba.length === bb.length && timingSafeEqual(ba, bb);
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
 
-export function signConnectToken(accountId: string, deviceId: string): string | null {
+/**
+ * Empreinte stable d'une adresse (22 caractères base64url, 128 bits).
+ * Même valeur dans le jeton, dans connect_blocked et dans les quotas.
+ */
+export function emailHash(email: string): string | null {
   if (!SECRET) return null;
-  const claims: ConnectClaims = { a: accountId, d: deviceId, exp: Date.now() + CONNECT_TOKEN_MAX_AGE_MS };
-  // Préfixe « c1 » : distingue ce jeton de ceux du site (autre secret de toute façon).
+  return b64url(mac(`email:${normalizeEmail(email)}`).subarray(0, 16));
+}
+
+/** Format d'une empreinte (contrôle des entrées admin). */
+export const EMAIL_HASH_RE = /^[A-Za-z0-9_-]{22}$/;
+
+/* ═══════════════════════════════════════════════════════════════ JETON */
+export type ConnectClaims = {
+  /** empreinte de l'email (emailHash) */
+  e: string;
+  /** expiration (ms epoch) */
+  exp: number;
+};
+
+export function signConnectToken(hash: string): string | null {
+  if (!SECRET) return null;
+  const claims: ConnectClaims = { e: hash, exp: Date.now() + CONNECT_TOKEN_MAX_AGE_MS };
+  // Préfixe « c2 » : la version avec compte (« c1 ») n'est jamais sortie.
   const body = b64url(Buffer.from(JSON.stringify(claims)));
-  return `c1.${body}.${sign(`c1.${body}`)}`;
+  return `c2.${body}.${sign(`c2.${body}`)}`;
 }
 
 /** Renvoie les claims si la signature est bonne ET le jeton non expiré. */
 export function verifyConnectToken(token: string | null | undefined): ConnectClaims | null {
-  if (!SECRET || !token || token.length > 1000) return null;
+  if (!SECRET || !token || token.length > 500) return null;
   const parts = token.split('.');
-  if (parts.length !== 3 || parts[0] !== 'c1') return null;
+  if (parts.length !== 3 || parts[0] !== 'c2') return null;
   const [prefix, body, sig] = parts;
   if (!safeEqual(sig, sign(`${prefix}.${body}`))) return null;
   try {
     const claims = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as ConnectClaims;
     if (!claims?.exp || claims.exp < Date.now()) return null;
-    if (!UUID.test(claims.a ?? '') || !UUID.test(claims.d ?? '')) return null;
+    if (!EMAIL_HASH_RE.test(claims.e ?? '')) return null;
     return claims;
   } catch {
     return null;
@@ -80,18 +111,37 @@ export function bearer(req: Request): string | null {
   return m ? m[1] : null;
 }
 
-/* --------------------------------------------------- codes à 6 chiffres */
+/* ═══════════════════════════════════════════════════════════════ DÉFI */
 /** Code aléatoire uniforme, « 000000 » à « 999999 ». */
 export function newLoginCode(): string {
   return String(randomInt(0, 1_000_000)).padStart(6, '0');
 }
 
-/** Empreinte stockée en base : HMAC(secret, email + code). */
-export function hashLoginCode(email: string, code: string): string {
-  return sign(`code:${email.toLowerCase()}:${code}`);
+function codeHash(email: string, code: string): string {
+  return sign(`code:${normalizeEmail(email)}:${code}`);
 }
 
-export function codeMatches(email: string, code: string, storedHash: string): boolean {
-  if (!SECRET) return false;
-  return safeEqual(hashLoginCode(email, code), storedHash);
+/** Défi signé à rendre à l'app : il ne contient ni l'email ni le code. */
+export function signChallenge(email: string, code: string): string | null {
+  if (!SECRET) return null;
+  const body = b64url(Buffer.from(JSON.stringify({ h: codeHash(email, code), exp: Date.now() + CHALLENGE_TTL_MS })));
+  return `k1.${body}.${sign(`k1.${body}`)}`;
+}
+
+export type ChallengeCheck = 'ok' | 'invalid' | 'expired' | 'wrong';
+
+export function checkChallenge(challenge: string, email: string, code: string): ChallengeCheck {
+  if (!SECRET || !challenge || challenge.length > 500) return 'invalid';
+  const parts = challenge.split('.');
+  if (parts.length !== 3 || parts[0] !== 'k1') return 'invalid';
+  const [prefix, body, sig] = parts;
+  if (!safeEqual(sig, sign(`${prefix}.${body}`))) return 'invalid';
+  try {
+    const c = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as { h?: string; exp?: number };
+    if (!c?.h || !c.exp) return 'invalid';
+    if (c.exp < Date.now()) return 'expired';
+    return safeEqual(codeHash(email, code), c.h) ? 'ok' : 'wrong';
+  } catch {
+    return 'invalid';
+  }
 }

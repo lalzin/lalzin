@@ -100,19 +100,19 @@ const CONNECT_SUBJECT: Record<Lang, string> = {
 
 const CONNECT_TEXT: Record<Lang, { intro: string; validity: string; ignore: string }> = {
   fr: {
-    intro: 'Voici ton code pour te connecter à Groove Knobs Connect :',
+    intro: 'Voici ton code pour vérifier ton adresse dans Groove Knobs Connect :',
     validity: 'Il est valable 15 minutes.',
-    ignore: 'Tu n’as rien demandé ? Ignore simplement cet email : sans le code, personne ne peut se connecter.',
+    ignore: 'Tu n’as rien demandé ? Ignore simplement cet email : sans le code, rien ne se passe.',
   },
   en: {
-    intro: 'Here is your code to sign in to Groove Knobs Connect:',
+    intro: 'Here is your code to verify your address in Groove Knobs Connect:',
     validity: 'It is valid for 15 minutes.',
-    ignore: 'Didn’t ask for it? Just ignore this email: without the code, nobody can sign in.',
+    ignore: 'Didn’t ask for it? Just ignore this email: without the code, nothing happens.',
   },
 };
 
 /**
- * Envoie le code à 6 chiffres de l'app Connect. Email volontairement
+ * Envoie le code à 6 chiffres de l'app Connect (vérification unique de l'adresse). Email volontairement
  * simple (texte + HTML minimal) : il doit arriver vite et se lire partout.
  */
 export async function sendConnectCode(to: string, code: string, lang: Lang): Promise<SendResult> {

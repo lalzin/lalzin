@@ -2,73 +2,75 @@
  * ════════════════════════════════════════════════════════════════════
  *  POST /api/connect/event — ce que l'app Connect a fait sur la machine
  * ════════════════════════════════════════════════════════════════════
- *  { installId, token?, slug, from, to, os, kind }
- *  kind : update_installed | install_installed | uninstalled | app_opened
+ *  { slug, from, to, os, kind }
+ *  kind : update_installed | install_installed | uninstalled
  *
- *  C'est ce qui compte les mises à jour réellement installées. L'installId
- *  est un uuid anonyme tiré par l'app ; le jeton, s'il est fourni et
- *  valide, rattache l'événement à l'appareil (jamais à un email). Un
- *  jeton invalide est ignoré, l'événement est gardé.
- *  Quotas : 60 / heure par installation, 300 / heure par IP hachée.
+ *  C'est ce qui compte les mises à jour réellement installées. Aucune
+ *  donnée personnelle, aucun identifiant d'installation : chaque
+ *  événement fait +1 sur la ligne jour × plugin × OS × type × version de
+ *  connect_counts (un seul upsert, fonction SQL connect_count). Version :
+ *  « to » (installée), ou « from » (retirée) pour une désinstallation.
+ *
+ *  Garde-fous, sans écriture en base :
+ *   - slug connu, version x.y.z publiée (pas plus récente que la version
+ *     en ligne, lue dans un cache de 5 minutes) ;
+ *   - 120 événements / heure / IP, compté en mémoire : best-effort sur
+ *     Vercel (une instance = un compteur, remis à zéro au démarrage).
  * ════════════════════════════════════════════════════════════════════
  */
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { ALL_PLUGINS, SUITE_SLUG } from '@/lib/plugins';
-import { CONNECT_SLUG, EVENT_KINDS, VERSION_RE, eventQuotaOk, insertEvent, type ConnectEventKind } from '@/lib/connect';
-import { verifyConnectToken } from '@/lib/connectToken';
-import { hashIP } from '@/lib/downloadToken';
+import {
+  EVENTS_PER_IP_PER_HOUR,
+  EVENT_KINDS,
+  VERSION_RE,
+  compareVersions,
+  countConnect,
+  publishedVersions,
+  rateLimitOk,
+} from '@/lib/connect';
 import { clientIP } from '../../plugins/shared';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/** Slugs acceptés : tous les plugins connus, la suite et l'app elle-même. */
-const SLUGS = new Set([...ALL_PLUGINS.map((p) => p.slug), SUITE_SLUG, CONNECT_SLUG]);
 const version = z.union([z.literal(''), z.string().regex(VERSION_RE)]);
 
 const schema = z
   .object({
-    installId: z.string().uuid(),
-    token: z.string().max(1000).optional(),
-    slug: z.string().max(60).refine((s) => SLUGS.has(s)),
+    slug: z.string().regex(/^[a-z0-9-]{1,60}$/),
     from: version.default(''),
     to: version,
     os: z.enum(['macos', 'windows']),
-    kind: z.enum(EVENT_KINDS as [ConnectEventKind, ...ConnectEventKind[]]),
+    kind: z.enum(EVENT_KINDS),
   })
   // Une installation (ou une mise à jour) installe forcément une version.
-  .refine((e) => !(e.kind === 'update_installed' || e.kind === 'install_installed') || e.to !== '');
+  .refine((e) => e.kind === 'uninstalled' || e.to !== '');
+
+const refus = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
 
 export async function POST(req: Request) {
+  if (!rateLimitOk(`event:${clientIP(req) ?? '?'}`, EVENTS_PER_IP_PER_HOUR)) return refus(429, 'quota');
+
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ ok: false, error: 'invalid' }, { status: 400 });
+    return refus(400, 'invalid');
   }
   const parsed = schema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ ok: false, error: 'invalid' }, { status: 400 });
+  if (!parsed.success) return refus(400, 'invalid');
   const ev = parsed.data;
-  const installId = ev.installId.toLowerCase();
 
-  const ip = clientIP(req);
-  const ipHash = ip ? await hashIP(ip) : null;
-  if (!(await eventQuotaOk(installId, ipHash))) {
-    return NextResponse.json({ ok: false, error: 'quota' }, { status: 429 });
-  }
+  // Version comptée : celle installée, ou celle retirée pour une désinstallation.
+  const v = ev.kind === 'uninstalled' ? ev.from : ev.to;
 
-  const claims = ev.token ? verifyConnectToken(ev.token) : null;
-  const saved = await insertEvent({
-    installId,
-    deviceId: claims?.d ?? null,
-    slug: ev.slug,
-    from: ev.from,
-    to: ev.to,
-    os: ev.os,
-    kind: ev.kind,
-    ipHash,
-  });
-  if (!saved) return NextResponse.json({ ok: false, error: 'unavailable' }, { status: 503 });
+  // Slug inconnu ou version « du futur » : refusé, rien n'est compté.
+  const enLigne = (await publishedVersions()).get(ev.slug);
+  if (!enLigne) return refus(400, 'invalid');
+  if (v && compareVersions(v, enLigne) > 0) return refus(400, 'invalid');
+
+  const saved = await countConnect({ slug: ev.slug, os: ev.os, kind: ev.kind, toVersion: v });
+  if (!saved) return refus(503, 'unavailable');
   return NextResponse.json({ ok: true });
 }

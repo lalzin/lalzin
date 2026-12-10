@@ -2,22 +2,30 @@
  * ════════════════════════════════════════════════════════════════════
  *  POST /api/connect/login { email, lang } — envoie un code à 6 chiffres
  * ════════════════════════════════════════════════════════════════════
- *  Validation → quotas (par IP hachée et par email, comptés en base)
- *  → code enregistré sous forme d'empreinte → email Resend (FR / EN).
+ *  Première étape de la vérification UNIQUE de l'adresse dans l'app.
+ *  Rien n'est écrit en base : le code part par email (Resend, FR / EN) et
+ *  l'app reçoit un défi signé (lib/connectToken.ts) qu'elle renverra à
+ *  /api/connect/verify avec le code.
  *
- *  Réponse identique que l'adresse ait un compte ou non ({ ok: true }) :
- *  le compte n'est créé qu'à la validation du code, rien à énumérer.
- *  Pas de Turnstile : l'app de bureau ne peut pas l'afficher ; les quotas
- *  et la limite de 5 essais par code tiennent ce rôle.
+ *  → 200 { ok: true, challenge }
+ *  → 400 invalid · 429 quota · 502 mail · 503 unavailable
+ *
+ *  Quotas en mémoire (best-effort sur Vercel, une instance = un compteur) :
+ *  10 codes / heure / IP, 3 / heure et 10 / jour / adresse.
+ *  Pas de Turnstile : le widget a besoin d'un navigateur, l'app de bureau
+ *  ne peut pas l'afficher.
  * ════════════════════════════════════════════════════════════════════
  */
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { emailConfigured, sendConnectCode } from '@/lib/email';
-import { hashIP } from '@/lib/downloadToken';
-import { checkCodeQuotas, createCode, deleteCode } from '@/lib/connect';
-import { connectTokenConfigured, hashLoginCode, newLoginCode } from '@/lib/connectToken';
-import { supabaseConfigured } from '@/lib/supabase';
+import {
+  CODES_PER_EMAIL_PER_DAY,
+  CODES_PER_EMAIL_PER_HOUR,
+  CODES_PER_IP_PER_HOUR,
+  rateLimitOk,
+} from '@/lib/connect';
+import { connectTokenConfigured, emailHash, newLoginCode, signChallenge } from '@/lib/connectToken';
 import { clientIP } from '../../plugins/shared';
 
 export const dynamic = 'force-dynamic';
@@ -28,36 +36,38 @@ const schema = z.object({
   lang: z.enum(['fr', 'en']).default('fr'),
 });
 
+const refus = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
+
 export async function POST(req: Request) {
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ ok: false, error: 'invalid' }, { status: 400 });
+    return refus(400, 'invalid');
   }
   const parsed = schema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ ok: false, error: 'invalid' }, { status: 400 });
+  if (!parsed.success) return refus(400, 'invalid');
   const { email, lang } = parsed.data;
 
-  // Sans base, sans secret ou sans Resend, aucun code ne pourrait être validé.
-  if (!supabaseConfigured || !connectTokenConfigured || !emailConfigured) {
-    return NextResponse.json({ ok: false, error: 'unavailable' }, { status: 503 });
-  }
+  if (!connectTokenConfigured || !emailConfigured) return refus(503, 'unavailable');
 
-  const ip = clientIP(req);
-  const ipHash = ip ? await hashIP(ip) : null;
-  const quota = await checkCodeQuotas(email, ipHash);
-  if (!quota.ok) return NextResponse.json({ ok: false, error: 'quota' }, { status: 429 });
+  // Clés du limiteur : IP et empreinte de l'adresse (jamais l'adresse en clair).
+  const ip = clientIP(req) ?? '?';
+  const h = emailHash(email) as string;
+  if (
+    !rateLimitOk(`login-ip:${ip}`, CODES_PER_IP_PER_HOUR) ||
+    !rateLimitOk(`login-mail-h:${h}`, CODES_PER_EMAIL_PER_HOUR) ||
+    !rateLimitOk(`login-mail-d:${h}`, CODES_PER_EMAIL_PER_DAY, 24 * 3600_000)
+  ) {
+    return refus(429, 'quota');
+  }
 
   const code = newLoginCode();
-  const id = await createCode({ email, codeHash: hashLoginCode(email, code), lang, ipHash });
-  if (!id) return NextResponse.json({ ok: false, error: 'unavailable' }, { status: 503 });
+  const challenge = signChallenge(email, code);
+  if (!challenge) return refus(503, 'unavailable');
 
   const sent = await sendConnectCode(email, code, lang);
-  if (!sent.ok) {
-    await deleteCode(id); // une panne de notre côté ne coûte pas de quota
-    return NextResponse.json({ ok: false, error: 'mail' }, { status: 502 });
-  }
+  if (!sent.ok) return refus(502, 'mail');
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, challenge });
 }

@@ -9,11 +9,15 @@ type Stats = {
   updates: Periodes;
   installs: Periodes;
   uninstalls: Periodes;
-  byPlugin: { slug: string; updates: Periodes; installs: Periodes; versions: { version: string; count: number }[] }[];
-  downloads: { connect: Periodes; site: Periodes; connectByKind: { install: number; update: number }; app: Periodes };
-  active: { total: number; macos: number; windows: number };
-  accounts: number;
-  devices: { total: number; active30: number; revoked: number };
+  byPlugin: {
+    slug: string;
+    updates: Periodes;
+    installs: Periodes;
+    uninstalls: number;
+    versions: { version: string; count: number }[];
+  }[];
+  downloads: { install: Periodes; update: Periodes; app: Periodes };
+  emails: { total: number; d30: number; newsletter: number };
   error: string | null;
 };
 type Entry = { version: string; date: string; notes: { fr: string[]; en: string[] } };
@@ -28,6 +32,8 @@ type Data = {
   settings: Settings;
   keys: { macos: string | null; windows: string | null };
   plugins: { slug: string; name: string; version: string }[];
+  blocked: { token_hash: string; note: string | null; created_at: string }[];
+  limits: { pluginDay: number; hour: number };
   services: { secret: boolean; resend: boolean; r2: boolean; supabase: boolean };
 };
 
@@ -62,6 +68,9 @@ export default function ConnectPanel() {
   const [flash, setFlash] = useState('');
   const [saving, setSaving] = useState(false);
   const [slug, setSlug] = useState('');
+  const [blockValue, setBlockValue] = useState('');
+  const [blockNote, setBlockNote] = useState('');
+  const [blockMsg, setBlockMsg] = useState('');
 
   const load = useCallback(async () => {
     setError('');
@@ -112,6 +121,25 @@ export default function ConnectPanel() {
     }
   };
 
+  const bloquer = async (value: string, blocked: boolean, note = '') => {
+    setBlockMsg('');
+    try {
+      const res = await fetch('/api/admin/connect/block', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value, blocked, note: note || undefined }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) return setBlockMsg(j.error || 'Échec');
+      setBlockMsg(blocked ? `Bloqué (${j.hash})` : 'Débloqué');
+      setBlockValue('');
+      setBlockNote('');
+      await load();
+    } catch {
+      setBlockMsg('Erreur réseau');
+    }
+  };
+
   const manquants = [
     !data.services.secret && 'CONNECT_TOKEN_SECRET',
     !data.services.resend && 'RESEND_API_KEY',
@@ -123,7 +151,8 @@ export default function ConnectPanel() {
       {manquants.length > 0 && (
         <Card>
           <p className="text-sm text-coral">
-            Connexion de l’app impossible tant que ces variables manquent sur Vercel : {manquants.join(', ')}.
+            Vérification des adresses ou téléchargements via Connect impossibles tant que ces variables manquent sur
+            Vercel : {manquants.join(', ')}.
           </p>
         </Card>
       )}
@@ -138,12 +167,13 @@ export default function ConnectPanel() {
       {s && (
         <>
           {/* Totaux */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
             {[
               { label: 'Mises à jour installées', value: s.updates.total, sub: `${s.updates.d7} en 7 j · ${s.updates.d30} en 30 j` },
               { label: 'Installations', value: s.installs.total, sub: `${s.installs.d7} en 7 j · ${s.installs.d30} en 30 j` },
-              { label: 'Connect actifs (30 j)', value: s.active.total, sub: `macOS ${s.active.macos} · Windows ${s.active.windows}` },
-              { label: 'Comptes', value: s.accounts, sub: `${s.devices.total} appareils · ${s.devices.active30} vus en 30 j` },
+              { label: 'Désinstallations', value: s.uninstalls.total, sub: `${s.uninstalls.d7} en 7 j · ${s.uninstalls.d30} en 30 j` },
+              { label: 'App Connect téléchargée', value: s.downloads.app.total, sub: `${s.downloads.app.d7} en 7 j · ${s.downloads.app.d30} en 30 j` },
+              { label: 'Adresses vérifiées', value: s.emails.total, sub: `${s.emails.d30} en 30 j · ${s.emails.newsletter} newsletter` },
             ].map((k) => (
               <div key={k.label} className={`${CARTE} p-3 sm:p-5`}>
                 <p className="font-display text-2xl font-bold tabular-nums text-gold sm:text-3xl">{k.value}</p>
@@ -155,11 +185,11 @@ export default function ConnectPanel() {
 
           {/* Téléchargements */}
           <div className={`${CARTE} p-5`}>
-            <p className={`${TITRE} mb-3`}>Téléchargements de plugins : Connect ou site</p>
+            <p className={`${TITRE} mb-3`}>Téléchargements de plugins via Connect</p>
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-wider text-cream/40">
-                  <th className="py-1 font-semibold">Source</th>
+                  <th className="py-1 font-semibold">Type</th>
                   <th className="py-1 text-right font-semibold">Total</th>
                   <th className="py-1 text-right font-semibold">7 j</th>
                   <th className="py-1 text-right font-semibold">30 j</th>
@@ -167,9 +197,8 @@ export default function ConnectPanel() {
               </thead>
               <tbody className="divide-y divide-cream/[0.07] tabular-nums">
                 {[
-                  { label: `Via Connect (${s.downloads.connectByKind.install} installations, ${s.downloads.connectByKind.update} mises à jour)`, p: s.downloads.connect },
-                  { label: 'Via le site (liens par email)', p: s.downloads.site },
-                  { label: 'App Connect elle-même', p: s.downloads.app },
+                  { label: 'Installations', p: s.downloads.install },
+                  { label: 'Mises à jour', p: s.downloads.update },
                 ].map((r) => (
                   <tr key={r.label} className="text-cream/80">
                     <td className="py-2 pr-3">{r.label}</td>
@@ -181,7 +210,9 @@ export default function ConnectPanel() {
               </tbody>
             </table>
             <p className="mt-3 text-xs text-cream/40">
-              Désinstallations signalées par l’app : {s.uninstalls.total} ({s.uninstalls.d30} en 30 j). Appareils révoqués : {s.devices.revoked}.
+              Fichiers servis par l’app (adresse vérifiée requise). Les totaux du haut comptent ce que l’app a
+              réellement installé. Événements anonymes, compteurs agrégés par jour. Limites par jeton :{' '}
+              {data.limits.pluginDay} par plugin et par jour, {data.limits.hour} par heure.
             </p>
           </div>
 
@@ -199,6 +230,7 @@ export default function ConnectPanel() {
                     <th className="py-1 text-right font-semibold">7 j</th>
                     <th className="py-1 text-right font-semibold">30 j</th>
                     <th className="py-1 text-right font-semibold">Installations</th>
+                    <th className="py-1 text-right font-semibold">Désinst.</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cream/[0.07] tabular-nums">
@@ -220,6 +252,7 @@ export default function ConnectPanel() {
                       <td className="py-2 text-right">{p.updates.d7}</td>
                       <td className="py-2 text-right">{p.updates.d30}</td>
                       <td className="py-2 text-right">{p.installs.total}</td>
+                      <td className="py-2 text-right">{p.uninstalls}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -232,6 +265,57 @@ export default function ConnectPanel() {
           </div>
         </>
       )}
+
+      {/* Blocage */}
+      <Card>
+        <p className={TITRE}>Bloquer un jeton</p>
+        <p className="text-xs text-cream/45">
+          Adresse email ou empreinte de jeton (22 caractères). Un jeton bloqué ne télécharge plus rien via Connect ;
+          bloquer une adresse bloque tous ses jetons. Seule l’empreinte est enregistrée.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <input
+            className={`${inputCls} flex-[2]`}
+            value={blockValue}
+            onChange={(e) => setBlockValue(e.target.value)}
+            placeholder="adresse@exemple.com ou empreinte"
+          />
+          <input
+            className={`${inputCls} flex-1`}
+            value={blockNote}
+            onChange={(e) => setBlockNote(e.target.value)}
+            placeholder="Note (sans l’adresse)"
+          />
+          <button
+            type="button"
+            disabled={!blockValue.trim()}
+            onClick={() => bloquer(blockValue.trim(), true, blockNote.trim())}
+            className="rounded-full border border-coral/50 px-4 py-2 text-sm font-semibold text-coral hover:bg-coral/10 disabled:opacity-40"
+          >
+            Bloquer
+          </button>
+        </div>
+        {blockMsg && <p className="text-xs text-gold">{blockMsg}</p>}
+        {data.blocked.length > 0 && (
+          <ul className="divide-y divide-cream/[0.07] text-sm">
+            {data.blocked.map((b) => (
+              <li key={b.token_hash} className="flex items-center justify-between gap-3 py-2">
+                <span className="min-w-0 truncate font-mono text-xs text-cream/80">
+                  {b.token_hash}
+                  {b.note && <span className="ml-2 font-sans text-cream/45">{b.note}</span>}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => bloquer(b.token_hash, false)}
+                  className="flex-none text-xs font-semibold text-gold hover:underline"
+                >
+                  Débloquer
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       {/* Réglages de l'app */}
       <Card>

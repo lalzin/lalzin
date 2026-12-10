@@ -8,25 +8,29 @@
  *     site_content, ligne « connect ») : version de l'app, fichiers
  *     d'installation dans R2, notes de version des plugins ;
  *   - le catalogue lu par l'app (/api/connect/catalog) ;
- *   - les comptes, appareils, codes et événements (supabase/connect.sql).
+ *   - les adresses vérifiées une fois (connect_emails), les quotas de
+ *     téléchargement par jeton (connect_token_counts), les jetons bloqués
+ *     (connect_blocked) et les compteurs agrégés (connect_counts).
  *
- *  Tables : RLS activée, aucune policy publique : seule la clé
- *  service_role utilisée ici y accède. Quotas comptés en base, comme
- *  pour les demandes de plugins (fiables sur Vercel).
+ *  Pas de compte ni de session : l'app vérifie l'email UNE fois et garde
+ *  un jeton signé (lib/connectToken.ts). Les événements sont anonymes :
+ *  chaque mise à jour, installation, désinstallation ou téléchargement
+ *  incrémente UNE ligne par jour × plugin × OS × type × version (fonction
+ *  SQL connect_count) au lieu d'insérer une ligne par événement.
+ *  Tables : RLS activée, aucune policy publique ; seule la clé
+ *  service_role utilisée ici y accède. SQL : supabase/connect.sql.
  * ════════════════════════════════════════════════════════════════════
  */
 import { unstable_noStore as noStore } from 'next/cache';
 import type { Lang } from './content';
 import { availableOS, isOSAvailable, type OS, type Plugin } from './plugins';
-import { getPlugins } from './pluginConfig';
+import { getDownloadables, getPlugins } from './pluginConfig';
 import { supabaseServer } from './supabase';
 
 /* ------------------------------------------------------------ TABLES */
-export const ACCOUNTS_TABLE = 'connect_accounts';
-export const DEVICES_TABLE = 'connect_devices';
-export const CODES_TABLE = 'connect_codes';
-export const EVENTS_TABLE = 'connect_events';
-const DOWNLOADS_TABLE = 'plugin_downloads';
+export const COUNTS_TABLE = 'connect_counts';
+export const EMAILS_TABLE = 'connect_emails';
+export const BLOCKED_TABLE = 'connect_blocked';
 
 /** Slug réservé à l'app elle-même (téléchargements et événements). */
 export const CONNECT_SLUG = 'connect';
@@ -35,16 +39,32 @@ export const CONNECT_SLUG = 'connect';
 export const SITE_BASE = 'https://www.lalzin.com';
 
 /* ------------------------------------------------------------ QUOTAS */
-/** Codes de connexion : durée de validité et nombre d'essais. */
-export const CODE_TTL_MS = 15 * 60 * 1000;
-export const CODE_MAX_TRIES = 5;
-/** Envois de codes : 10 / heure / IP, 3 / heure et 10 / jour / email. */
+/**
+ * Limites par IP, comptées EN MÉMOIRE (aucune écriture en base) :
+ * best-effort sur Vercel, chaque instance a son propre compteur et le
+ * repart de zéro à chaque démarrage à froid. Suffisant pour freiner un
+ * script qui martèle l'API ; la vraie protection reste la validation
+ * stricte (slug connu, version publiée, OS, type).
+ */
+export const EVENTS_PER_IP_PER_HOUR = 120;
+export const DOWNLOADS_PER_IP_PER_HOUR = 60;
+/** Envoi de codes : 10 / heure / IP ; 3 / heure et 10 / jour / adresse. */
 export const CODES_PER_IP_PER_HOUR = 10;
 export const CODES_PER_EMAIL_PER_HOUR = 3;
 export const CODES_PER_EMAIL_PER_DAY = 10;
-/** Événements : 60 / heure / installation, 300 / heure / IP. */
-export const EVENTS_PER_INSTALL_PER_HOUR = 60;
-export const EVENTS_PER_IP_PER_HOUR = 300;
+/** Validation : 30 essais / heure / IP, 5 essais par défi (sur ses 15 min). */
+export const VERIFY_PER_IP_PER_HOUR = 30;
+export const TRIES_PER_CHALLENGE = 5;
+
+/**
+ * Quotas de téléchargement par jeton, comptés EN BASE (fiables) par la
+ * fonction SQL connect_download : un upsert par téléchargement accordé,
+ * rien d'écrit pour un refus.
+ */
+export const DOWNLOADS_PER_PLUGIN_PER_TOKEN_PER_DAY = 5;
+export const DOWNLOADS_PER_TOKEN_PER_HOUR = 30;
+/** Durée de l'URL R2 présignée rendue à l'app (secondes). */
+export const CONNECT_PRESIGN_TTL_SEC = 5 * 60;
 
 export const VERSION_RE = /^\d+\.\d+\.\d+$/;
 
@@ -210,223 +230,152 @@ export async function buildCatalog(lang: Lang): Promise<Catalog> {
   };
 }
 
-/* ═════════════════════════════════════════════════ CODES DE CONNEXION */
-export type CodeQuota = { ok: true } | { ok: false };
+/* ═══════════════════════════════════════════ LIMITEUR EN MÉMOIRE */
+const fenetres = new Map<string, { debut: number; n: number }>();
 
-export async function checkCodeQuotas(email: string, ipHash: string | null): Promise<CodeQuota> {
-  const sb = supabaseServer();
-  if (!sb) return { ok: true };
+/**
+ * true si `cle` (ex. « event:<ip> ») reste sous `max` appels par heure.
+ * Best-effort : mémoire de l'instance Vercel uniquement (voir QUOTAS).
+ */
+export function rateLimitOk(cle: string, max: number, fenetreMs = 3600_000): boolean {
   const now = Date.now();
-  const hourAgo = new Date(now - 3600_000).toISOString();
-  const dayAgo = new Date(now - 24 * 3600_000).toISOString();
-
-  const compte = async (col: 'ip_hash' | 'email', value: string, since: string) => {
-    const { count } = await sb
-      .from(CODES_TABLE)
-      .select('id', { count: 'exact', head: true })
-      .eq(col, value)
-      .gte('created_at', since);
-    return count ?? 0;
-  };
-
-  if (ipHash && (await compte('ip_hash', ipHash, hourAgo)) >= CODES_PER_IP_PER_HOUR) return { ok: false };
-  if ((await compte('email', email, hourAgo)) >= CODES_PER_EMAIL_PER_HOUR) return { ok: false };
-  if ((await compte('email', email, dayAgo)) >= CODES_PER_EMAIL_PER_DAY) return { ok: false };
-  return { ok: true };
-}
-
-export async function createCode(params: {
-  email: string;
-  codeHash: string;
-  lang: Lang;
-  ipHash: string | null;
-}): Promise<string | null> {
-  const sb = supabaseServer();
-  if (!sb) return null;
-  const { data, error } = await sb
-    .from(CODES_TABLE)
-    .insert({
-      email: params.email,
-      code_hash: params.codeHash,
-      lang: params.lang,
-      ip_hash: params.ipHash,
-      expires_at: new Date(Date.now() + CODE_TTL_MS).toISOString(),
-    })
-    .select('id')
-    .single();
-  if (error || !data) return null;
-  return (data as { id: string }).id;
-}
-
-/** Un email qui n'a pas pu partir ne doit pas consommer de quota. */
-export async function deleteCode(id: string): Promise<void> {
-  const sb = supabaseServer();
-  if (!sb) return;
-  await sb.from(CODES_TABLE).delete().eq('id', id);
-}
-
-type CodeRow = { id: string; code_hash: string; attempts: number };
-
-/** Dernier code encore utilisable pour cet email (non utilisé, non expiré). */
-export async function latestCode(email: string): Promise<CodeRow | null> {
-  const sb = supabaseServer();
-  if (!sb) return null;
-  const { data, error } = await sb
-    .from(CODES_TABLE)
-    .select('id, code_hash, attempts')
-    .eq('email', email)
-    .is('used_at', null)
-    .gt('expires_at', new Date().toISOString())
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error || !data) return null;
-  return data as CodeRow;
-}
-
-/**
- * Compte un essai. Mise à jour conditionnelle (attempts = valeur lue) :
- * deux essais simultanés ne peuvent pas se partager le même compteur.
- * Renvoie false si l'essai n'a pas pu être compté (on refuse alors).
- */
-export async function countAttempt(row: CodeRow): Promise<boolean> {
-  const sb = supabaseServer();
-  if (!sb) return false;
-  const { data, error } = await sb
-    .from(CODES_TABLE)
-    .update({ attempts: row.attempts + 1 })
-    .eq('id', row.id)
-    .eq('attempts', row.attempts)
-    .select('id');
-  return !error && Array.isArray(data) && data.length === 1;
-}
-
-/** Code accepté : il ne resservira pas, ni aucun autre code en attente. */
-export async function consumeCodes(email: string): Promise<void> {
-  const sb = supabaseServer();
-  if (!sb) return;
-  await sb.from(CODES_TABLE).update({ used_at: new Date().toISOString() }).eq('email', email).is('used_at', null);
-}
-
-/* ═══════════════════════════════════════════════ COMPTES ET APPAREILS */
-/** Crée le compte au premier code validé (jamais avant : rien à énumérer). */
-export async function upsertAccount(email: string): Promise<string | null> {
-  const sb = supabaseServer();
-  if (!sb) return null;
-  const { data, error } = await sb
-    .from(ACCOUNTS_TABLE)
-    .upsert({ email, last_seen_at: new Date().toISOString() }, { onConflict: 'email' })
-    .select('id')
-    .single();
-  if (error || !data) return null;
-  return (data as { id: string }).id;
-}
-
-export async function createDevice(accountId: string, os: OS, name: string | null): Promise<string | null> {
-  const sb = supabaseServer();
-  if (!sb) return null;
-  const { data, error } = await sb
-    .from(DEVICES_TABLE)
-    .insert({ account_id: accountId, os, name, last_seen_at: new Date().toISOString() })
-    .select('id')
-    .single();
-  if (error || !data) return null;
-  return (data as { id: string }).id;
-}
-
-/**
- * L'appareil existe-t-il, appartient-il au compte du jeton, et n'est-il
- * pas révoqué ? Met à jour « vu pour la dernière fois » au passage.
- */
-export async function deviceActive(accountId: string, deviceId: string): Promise<boolean> {
-  const sb = supabaseServer();
-  if (!sb) return false;
-  const { data, error } = await sb
-    .from(DEVICES_TABLE)
-    .select('id, revoked')
-    .eq('id', deviceId)
-    .eq('account_id', accountId)
-    .maybeSingle();
-  if (error || !data || (data as { revoked: boolean }).revoked) return false;
-  const now = new Date().toISOString();
-  await Promise.all([
-    sb.from(DEVICES_TABLE).update({ last_seen_at: now }).eq('id', deviceId),
-    sb.from(ACCOUNTS_TABLE).update({ last_seen_at: now }).eq('id', accountId),
-  ]).catch(() => undefined);
-  return true;
-}
-
-/* ═══════════════════════════════════════════════════ TÉLÉCHARGEMENTS */
-/**
- * Une ligne dans plugin_downloads, comme pour le site, avec en plus la
- * source (« connect » ou « site »), le type (install / update) et la
- * version de départ. Sans les colonnes de supabase/connect.sql, on
- * retombe sur une ligne simple : le compteur ne doit jamais bloquer.
- */
-export async function logConnectDownload(params: {
-  plugin: string;
-  os: OS;
-  version: string;
-  source: 'connect' | 'site';
-  kind: 'install' | 'update' | null;
-  fromVersion: string | null;
-}): Promise<void> {
-  const sb = supabaseServer();
-  if (!sb) return;
-  const base = { request_id: null, plugin: params.plugin, os: params.os, version: params.version };
-  const { error } = await sb
-    .from(DOWNLOADS_TABLE)
-    .insert({ ...base, source: params.source, kind: params.kind, from_version: params.fromVersion });
-  if (error) await sb.from(DOWNLOADS_TABLE).insert(base);
-}
-
-/* ═════════════════════════════════════════════════════════ ÉVÉNEMENTS */
-export type ConnectEventKind = 'update_installed' | 'install_installed' | 'uninstalled' | 'app_opened';
-export const EVENT_KINDS: ConnectEventKind[] = ['update_installed', 'install_installed', 'uninstalled', 'app_opened'];
-
-export async function eventQuotaOk(installId: string, ipHash: string | null): Promise<boolean> {
-  const sb = supabaseServer();
-  if (!sb) return true;
-  const hourAgo = new Date(Date.now() - 3600_000).toISOString();
-  const { count } = await sb
-    .from(EVENTS_TABLE)
-    .select('id', { count: 'exact', head: true })
-    .eq('install_id', installId)
-    .gte('created_at', hourAgo);
-  if ((count ?? 0) >= EVENTS_PER_INSTALL_PER_HOUR) return false;
-  if (ipHash) {
-    const { count: parIP } = await sb
-      .from(EVENTS_TABLE)
-      .select('id', { count: 'exact', head: true })
-      .eq('ip_hash', ipHash)
-      .gte('created_at', hourAgo);
-    if ((parIP ?? 0) >= EVENTS_PER_IP_PER_HOUR) return false;
+  // Ménage : la table ne doit pas grossir sans fin sur une instance chaude.
+  if (fenetres.size > 5000) {
+    for (const [k, v] of fenetres) if (now - v.debut >= fenetreMs) fenetres.delete(k);
+    if (fenetres.size > 5000) fenetres.clear();
   }
-  return true;
+  const f = fenetres.get(cle);
+  if (!f || now - f.debut >= fenetreMs) {
+    fenetres.set(cle, { debut: now, n: 1 });
+    return true;
+  }
+  f.n++;
+  return f.n <= max;
 }
 
-export async function insertEvent(ev: {
-  installId: string;
-  deviceId: string | null;
-  slug: string;
-  from: string;
-  to: string;
-  os: OS;
-  kind: ConnectEventKind;
-  ipHash: string | null;
-}): Promise<boolean> {
+/* ═══════════════════════════════════════════ VERSIONS PUBLIÉES (cache) */
+/**
+ * Version publiée de chaque slug (plugins, suite, app Connect), gardée
+ * 5 minutes en mémoire : l'endpoint d'événements valide les versions
+ * reçues sans relire Supabase à chaque appel.
+ */
+let versionsCache: { at: number; map: Map<string, string> } | null = null;
+
+export async function publishedVersions(): Promise<Map<string, string>> {
+  if (versionsCache && Date.now() - versionsCache.at < 5 * 60_000) return versionsCache.map;
+  const [plugins, settings] = await Promise.all([getDownloadables(), getConnectSettings()]);
+  const map = new Map<string, string>(plugins.map((p) => [p.slug, p.version]));
+  map.set(CONNECT_SLUG, settings.version);
+  versionsCache = { at: Date.now(), map };
+  return map;
+}
+
+/* ═════════════════════════════════════════════════════════ COMPTEURS */
+export type ConnectCountKind =
+  | 'update_installed'
+  | 'install_installed'
+  | 'uninstalled'
+  | 'download_install'
+  | 'download_update';
+
+/** Types envoyés par l'app (POST /api/connect/event). */
+export const EVENT_KINDS = ['update_installed', 'install_installed', 'uninstalled'] as const;
+export type ConnectEventKind = (typeof EVENT_KINDS)[number];
+
+/**
+ * +1 sur la ligne du jour (UTC) : un seul upsert via la fonction SQL
+ * connect_count. Ne bloque jamais : un compteur raté est simplement perdu.
+ */
+export async function countConnect(c: { slug: string; os: OS; kind: ConnectCountKind; toVersion: string }): Promise<boolean> {
   const sb = supabaseServer();
   if (!sb) return true;
-  const { error } = await sb.from(EVENTS_TABLE).insert({
-    install_id: ev.installId,
-    device_id: ev.deviceId,
-    slug: ev.slug,
-    from_version: ev.from || null,
-    to_version: ev.to || null,
-    os: ev.os,
-    kind: ev.kind,
-    ip_hash: ev.ipHash,
-  });
+  try {
+    const { error } = await sb.rpc('connect_count', {
+      p_slug: c.slug,
+      p_os: c.os,
+      p_kind: c.kind,
+      p_to_version: c.toVersion,
+    });
+    if (error) console.error('[connect] compteur :', error.message);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/* ═══════════════════════════════════════════════ ADRESSES VÉRIFIÉES */
+/**
+ * Une ligne par adresse vérifiée (upsert) : date de vérification, langue,
+ * accord newsletter. Rien d'autre (ni IP, ni appareil, ni historique).
+ */
+export async function upsertVerifiedEmail(email: string, lang: Lang, newsletter: boolean): Promise<boolean> {
+  const sb = supabaseServer();
+  if (!sb) return false;
+  const { error } = await sb
+    .from(EMAILS_TABLE)
+    .upsert({ email, verified_at: new Date().toISOString(), lang, newsletter }, { onConflict: 'email' });
+  if (error) console.error('[connect] adresse vérifiée :', error.message);
+  return !error;
+}
+
+/* ═══════════════════════════════════════════════ TÉLÉCHARGEMENTS */
+export type DownloadGate = 'ok' | 'blocked' | 'plugin_day' | 'hour' | 'error';
+
+/**
+ * Un seul appel SQL (connect_download) : jeton bloqué ? quotas du jeton
+ * (par plugin et par jour, toutes confondues par heure) ? Si tout va bien,
+ * +1 sur le compteur du jeton ET sur connect_counts (download_install /
+ * download_update). Un refus n'écrit rien.
+ */
+export async function gateDownload(p: {
+  tokenHash: string;
+  slug: string;
+  os: OS;
+  kind: 'install' | 'update';
+  version: string;
+}): Promise<DownloadGate> {
+  const sb = supabaseServer();
+  if (!sb) return 'error';
+  try {
+    const { data, error } = await sb.rpc('connect_download', {
+      p_token_hash: p.tokenHash,
+      p_slug: p.slug,
+      p_os: p.os,
+      p_kind: p.kind === 'update' ? 'download_update' : 'download_install',
+      p_version: p.version,
+      p_max_plugin_day: DOWNLOADS_PER_PLUGIN_PER_TOKEN_PER_DAY,
+      p_max_hour: DOWNLOADS_PER_TOKEN_PER_HOUR,
+    });
+    if (error) {
+      console.error('[connect] quota de téléchargement :', error.message);
+      return 'error';
+    }
+    return data === 'ok' || data === 'blocked' || data === 'plugin_day' || data === 'hour' ? data : 'error';
+  } catch {
+    return 'error';
+  }
+}
+
+/* ═══════════════════════════════════════════════ JETONS BLOQUÉS */
+export type BlockedRow = { token_hash: string; note: string | null; created_at: string };
+
+export async function listBlocked(): Promise<BlockedRow[]> {
+  const sb = supabaseServer();
+  if (!sb) return [];
+  const { data } = await sb
+    .from(BLOCKED_TABLE)
+    .select('token_hash, note, created_at')
+    .order('created_at', { ascending: false })
+    .limit(200);
+  return (data as BlockedRow[] | null) ?? [];
+}
+
+export async function setBlocked(tokenHash: string, blocked: boolean, note: string | null): Promise<boolean> {
+  const sb = supabaseServer();
+  if (!sb) return false;
+  const { error } = blocked
+    ? await sb.from(BLOCKED_TABLE).upsert({ token_hash: tokenHash, note }, { onConflict: 'token_hash' })
+    : await sb.from(BLOCKED_TABLE).delete().eq('token_hash', tokenHash);
   return !error;
 }
 
@@ -438,40 +387,25 @@ export type ConnectStats = {
   installs: Periodes;
   uninstalls: Periodes;
   /** Par plugin : mises à jour et installations faites par Connect. */
-  byPlugin: { slug: string; updates: Periodes; installs: Periodes; versions: { version: string; count: number }[] }[];
+  byPlugin: {
+    slug: string;
+    updates: Periodes;
+    installs: Periodes;
+    uninstalls: number;
+    versions: { version: string; count: number }[];
+  }[];
   downloads: {
-    connect: Periodes;
-    site: Periodes;
-    connectByKind: { install: number; update: number };
-    /** Téléchargements de l'app Connect elle-même (page /plugins/connect ou p=connect). */
+    /** Plugins téléchargés par l'app, par type. */
+    install: Periodes;
+    update: Periodes;
+    /** L'app Connect elle-même (page /plugins/connect ou p=connect). */
     app: Periodes;
   };
-  /** Installations de Connect actives (un événement dans les 30 derniers jours). */
-  active: { total: number; macos: number; windows: number };
-  accounts: number;
-  devices: { total: number; active30: number; revoked: number };
-  /** Message SQL quand une table ou une colonne manque (connect.sql pas lancé). */
+  /** Adresses vérifiées dans l'app, dont accord newsletter. */
+  emails: { total: number; d30: number; newsletter: number };
+  /** Message SQL quand la table manque (connect.sql pas lancé). */
   error: string | null;
 };
-
-async function selectAll<T>(table: string, columns: string): Promise<{ rows: T[]; error: string | null }> {
-  const sb = supabaseServer();
-  if (!sb) return { rows: [], error: null };
-  const PAGE = 1000;
-  const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await sb
-      .from(table)
-      .select(columns)
-      .order('created_at', { ascending: false })
-      .range(from, from + PAGE - 1);
-    if (error) return { rows, error: `${table} : ${error.message}` };
-    if (!data) break;
-    rows.push(...(data as T[]));
-    if (data.length < PAGE) break;
-  }
-  return { rows, error: null };
-}
 
 const vide = (): Periodes => ({ total: 0, d7: 0, d30: 0 });
 
@@ -479,61 +413,79 @@ export async function getConnectStats(): Promise<ConnectStats | null> {
   const sb = supabaseServer();
   if (!sb) return null;
 
-  const now = Date.now();
-  const t7 = now - 7 * 24 * 3600_000;
-  const t30 = now - 30 * 24 * 3600_000;
-  const ajoute = (p: Periodes, iso: string) => {
-    const t = new Date(iso).getTime();
-    p.total++;
-    if (t >= t30) p.d30++;
-    if (t >= t7) p.d7++;
+  // Jours au format AAAA-MM-JJ (UTC, comme la colonne « day »).
+  const jour = (msAgo: number) => new Date(Date.now() - msAgo).toISOString().slice(0, 10);
+  const j7 = jour(6 * 24 * 3600_000); // aujourd'hui + 6 jours = 7 jours
+  const j30 = jour(29 * 24 * 3600_000);
+  const ajoute = (p: Periodes, day: string, n: number) => {
+    p.total += n;
+    if (day >= j30) p.d30 += n;
+    if (day >= j7) p.d7 += n;
   };
 
-  type Ev = { install_id: string; slug: string; kind: string; to_version: string | null; os: string; created_at: string };
-  type Dl = { plugin: string; source: string | null; kind: string | null; created_at: string };
-  type Dev = { revoked: boolean; last_seen_at: string | null; created_at: string };
+  type Row = { day: string; slug: string; os: string; kind: string; to_version: string; count: number };
+  const rows: Row[] = [];
+  let error: string | null = null;
+  // Une ligne par jour × plugin × OS × type × version : quelques milliers au plus.
+  const PAGE = 1000;
+  for (let from = 0; ; from += PAGE) {
+    const { data, error: e } = await sb
+      .from(COUNTS_TABLE)
+      .select('day, slug, os, kind, to_version, count')
+      .order('day', { ascending: false })
+      .range(from, from + PAGE - 1);
+    if (e) {
+      error = `${COUNTS_TABLE} : ${e.message}`;
+      break;
+    }
+    if (!data) break;
+    rows.push(...(data as Row[]));
+    if (data.length < PAGE) break;
+  }
 
-  const [events, downloads, devices, accountsRes] = await Promise.all([
-    selectAll<Ev>(EVENTS_TABLE, 'install_id, slug, kind, to_version, os, created_at'),
-    selectAll<Dl>(DOWNLOADS_TABLE, 'plugin, source, kind, created_at'),
-    selectAll<Dev>(DEVICES_TABLE, 'revoked, last_seen_at, created_at'),
-    sb.from(ACCOUNTS_TABLE).select('id', { count: 'exact', head: true }),
+  // Adresses : trois comptages (head), aucune adresse lue.
+  const depuis30 = new Date(Date.now() - 30 * 24 * 3600_000).toISOString();
+  const [tous, recents, nl] = await Promise.all([
+    sb.from(EMAILS_TABLE).select('email', { count: 'exact', head: true }),
+    sb.from(EMAILS_TABLE).select('email', { count: 'exact', head: true }).gte('verified_at', depuis30),
+    sb.from(EMAILS_TABLE).select('email', { count: 'exact', head: true }).eq('newsletter', true),
   ]);
+  if (!error && tous.error) error = `${EMAILS_TABLE} : ${tous.error.message}`;
 
   const stats: ConnectStats = {
     updates: vide(),
     installs: vide(),
     uninstalls: vide(),
     byPlugin: [],
-    downloads: { connect: vide(), site: vide(), connectByKind: { install: 0, update: 0 }, app: vide() },
-    active: { total: 0, macos: 0, windows: 0 },
-    accounts: accountsRes.count ?? 0,
-    devices: { total: 0, active30: 0, revoked: 0 },
-    error: events.error ?? downloads.error ?? devices.error ?? accountsRes.error?.message ?? null,
+    downloads: { install: vide(), update: vide(), app: vide() },
+    emails: { total: tous.count ?? 0, d30: recents.count ?? 0, newsletter: nl.count ?? 0 },
+    error,
   };
 
-  const parPlugin = new Map<string, { updates: Periodes; installs: Periodes; versions: Map<string, number> }>();
+  const parPlugin = new Map<string, { updates: Periodes; installs: Periodes; uninstalls: number; versions: Map<string, number> }>();
   const plugin = (slug: string) => {
     let p = parPlugin.get(slug);
-    if (!p) parPlugin.set(slug, (p = { updates: vide(), installs: vide(), versions: new Map() }));
+    if (!p) parPlugin.set(slug, (p = { updates: vide(), installs: vide(), uninstalls: 0, versions: new Map() }));
     return p;
   };
-  // Lignes triées de la plus récente à la plus ancienne : le premier OS vu est le dernier connu.
-  const actifs = new Map<string, string>();
 
-  for (const e of events.rows) {
-    if (new Date(e.created_at).getTime() >= t30 && !actifs.has(e.install_id)) actifs.set(e.install_id, e.os);
-    if (e.kind === 'update_installed') {
-      ajoute(stats.updates, e.created_at);
-      const p = plugin(e.slug);
-      ajoute(p.updates, e.created_at);
-      const v = e.to_version || '?';
-      p.versions.set(v, (p.versions.get(v) ?? 0) + 1);
-    } else if (e.kind === 'install_installed') {
-      ajoute(stats.installs, e.created_at);
-      ajoute(plugin(e.slug).installs, e.created_at);
-    } else if (e.kind === 'uninstalled') {
-      ajoute(stats.uninstalls, e.created_at);
+  for (const r of rows) {
+    const n = Number(r.count) || 0;
+    if (r.kind === 'download_install' || r.kind === 'download_update') {
+      if (r.slug === CONNECT_SLUG) ajoute(stats.downloads.app, r.day, n);
+      else ajoute(r.kind === 'download_install' ? stats.downloads.install : stats.downloads.update, r.day, n);
+    } else if (r.kind === 'update_installed') {
+      ajoute(stats.updates, r.day, n);
+      const p = plugin(r.slug);
+      ajoute(p.updates, r.day, n);
+      const v = r.to_version || '?';
+      p.versions.set(v, (p.versions.get(v) ?? 0) + n);
+    } else if (r.kind === 'install_installed') {
+      ajoute(stats.installs, r.day, n);
+      ajoute(plugin(r.slug).installs, r.day, n);
+    } else if (r.kind === 'uninstalled') {
+      ajoute(stats.uninstalls, r.day, n);
+      plugin(r.slug).uninstalls += n;
     }
   }
 
@@ -542,35 +494,12 @@ export async function getConnectStats(): Promise<ConnectStats | null> {
       slug,
       updates: p.updates,
       installs: p.installs,
+      uninstalls: p.uninstalls,
       versions: [...p.versions.entries()]
         .map(([version, count]) => ({ version, count }))
         .sort((a, b) => (VERSION_RE.test(a.version) && VERSION_RE.test(b.version) ? compareVersions(b.version, a.version) : 0)),
     }))
     .sort((a, b) => b.updates.total + b.installs.total - (a.updates.total + a.installs.total));
-
-  for (const os of actifs.values()) {
-    stats.active.total++;
-    if (os === 'macos') stats.active.macos++;
-    else if (os === 'windows') stats.active.windows++;
-  }
-
-  for (const d of downloads.rows) {
-    if (d.plugin === CONNECT_SLUG) {
-      ajoute(stats.downloads.app, d.created_at);
-    } else if (d.source === 'connect') {
-      ajoute(stats.downloads.connect, d.created_at);
-      if (d.kind === 'install') stats.downloads.connectByKind.install++;
-      if (d.kind === 'update') stats.downloads.connectByKind.update++;
-    } else {
-      ajoute(stats.downloads.site, d.created_at);
-    }
-  }
-
-  for (const d of devices.rows) {
-    stats.devices.total++;
-    if (d.revoked) stats.devices.revoked++;
-    else if (d.last_seen_at && new Date(d.last_seen_at).getTime() >= t30) stats.devices.active30++;
-  }
 
   return stats;
 }

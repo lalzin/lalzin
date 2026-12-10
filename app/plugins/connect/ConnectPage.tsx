@@ -25,7 +25,7 @@ const TX = {
     soonText: 'Connect arrive très vite. En attendant, chaque plugin se télécharge depuis sa page.',
     version: 'Version',
     account:
-      'Au premier lancement, Connect te demande ton email et t’envoie un code à 6 chiffres. Ni mot de passe, ni newsletter sans ton accord.',
+      'Au premier lancement, Connect te demande ton email une seule fois et t’envoie un code à 6 chiffres. Pas de compte, pas de mot de passe, pas de newsletter sans ton accord.',
     free: 'Gratuit',
   },
   en: {
@@ -44,7 +44,7 @@ const TX = {
     soonText: 'Connect is almost here. Meanwhile, every plug-in can be downloaded from its own page.',
     version: 'Version',
     account:
-      'On first launch, Connect asks for your email and sends you a 6-digit code. No password, and no newsletter unless you say so.',
+      'On first launch, Connect asks for your email once and sends you a 6-digit code. No account, no password, and no newsletter unless you say so.',
     free: 'Free',
   },
 } as const;

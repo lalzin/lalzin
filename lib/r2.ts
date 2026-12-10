@@ -61,10 +61,14 @@ function client(): S3Client | null {
 }
 
 /**
- * URL présignée (15 min) pour une clé du bucket.
+ * URL présignée (15 min par défaut ; 5 min pour l'app Connect) pour une clé du bucket.
  * `filename` force un nom de fichier propre côté navigateur.
  */
-export async function presignDownload(key: string, filename: string): Promise<string | null> {
+export async function presignDownload(
+  key: string,
+  filename: string,
+  expiresIn: number = PRESIGN_TTL_SEC,
+): Promise<string | null> {
   const s3 = client();
   if (!s3) return null;
   const command = new GetObjectCommand({
@@ -72,7 +76,7 @@ export async function presignDownload(key: string, filename: string): Promise<st
     Key: key,
     ResponseContentDisposition: `attachment; filename="${filename}"`,
   });
-  return getSignedUrl(s3, command, { expiresIn: PRESIGN_TTL_SEC });
+  return getSignedUrl(s3, command, { expiresIn });
 }
 
 /* ------------------------------------------------ envoi depuis l'admin */

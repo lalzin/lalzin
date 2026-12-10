@@ -9,7 +9,17 @@ import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { SESSION_COOKIE, verifyToken } from '@/lib/auth';
-import { CONNECT_DEFAULT_FOLDER, VERSION_RE, connectFile, getConnectSettings, getConnectStats, saveConnectSettings } from '@/lib/connect';
+import {
+  CONNECT_DEFAULT_FOLDER,
+  DOWNLOADS_PER_PLUGIN_PER_TOKEN_PER_DAY,
+  DOWNLOADS_PER_TOKEN_PER_HOUR,
+  VERSION_RE,
+  connectFile,
+  getConnectSettings,
+  getConnectStats,
+  listBlocked,
+  saveConnectSettings,
+} from '@/lib/connect';
 import { connectTokenConfigured } from '@/lib/connectToken';
 import { emailConfigured } from '@/lib/email';
 import { ALL_PLUGINS } from '@/lib/plugins';
@@ -26,11 +36,13 @@ export async function GET() {
   if (!(await verifyToken(cookies().get(SESSION_COOKIE)?.value))) return unauthorized();
   if (!supabaseConfigured) return NextResponse.json({ ok: false, error: 'Supabase non configuré' }, { status: 503 });
 
-  const [stats, settings] = await Promise.all([getConnectStats(), getConnectSettings()]);
+  const [stats, settings, blocked] = await Promise.all([getConnectStats(), getConnectSettings(), listBlocked()]);
   return NextResponse.json({
     ok: true,
     stats,
     settings,
+    blocked,
+    limits: { pluginDay: DOWNLOADS_PER_PLUGIN_PER_TOKEN_PER_DAY, hour: DOWNLOADS_PER_TOKEN_PER_HOUR },
     // Clés R2 effectivement servies (réglage admin ou variable d'env).
     keys: { macos: connectFile(settings, 'macos')?.key ?? null, windows: connectFile(settings, 'windows')?.key ?? null },
     plugins: ALL_PLUGINS.map((p) => ({ slug: p.slug, name: p.name, version: p.version })),
