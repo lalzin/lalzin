@@ -38,7 +38,7 @@ const PARALLELE = 2;
 const ordre = (slug: string) => EDITABLES.findIndex((p) => p.slug === slug);
 
 /** PUT direct vers R2 avec progression. */
-function envoyer(url: string, file: File, onProgress: (n: number) => void): Promise<void> {
+export function envoyer(url: string, file: File, onProgress: (n: number) => void): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url);
@@ -293,6 +293,10 @@ export default function ReleaseUpload({
                     <span className="font-mono">
                       {dossierDe(e.info.slug)}/{e.info.version}/
                     </span>
+                  </p>
+                ) : e.file.name.startsWith('GrooveKnobsConnect-') ? (
+                  <p className="mt-0.5 text-[11px] text-magenta-soft">
+                    Installateur de l’app Connect : à déposer dans l’onglet Connect. Ignoré ici.
                   </p>
                 ) : (
                   <p className="mt-0.5 text-[11px] text-magenta-soft">

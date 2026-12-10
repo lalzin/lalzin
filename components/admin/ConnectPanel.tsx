@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Card } from '@/components/admin/fields';
+import ConnectUpload from '@/components/admin/ConnectUpload';
 import { Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 
 type Periodes = { total: number; d7: number; d30: number };
@@ -320,6 +321,10 @@ export default function ConnectPanel() {
       {/* Réglages de l'app */}
       <Card>
         <p className={TITRE}>App Connect</p>
+        <ConnectUpload
+          dossier={draft.folder || 'groove-knobs-connect'}
+          onReport={(version, files) => set({ version, files })}
+        />
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
             <Label>Version publiée</Label>

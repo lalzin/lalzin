@@ -316,15 +316,21 @@ export default function PluginsPanel() {
     const base = EDITABLES.find((p) => p.slug === slug);
     if (!base) return;
     patch(slug, (o) => {
+      // Même version qu'au brouillon (ex. zip des bundles envoyé après les installateurs) :
+      // on garde les empreintes déjà connues des fichiers qui n'ont pas été renvoyés.
+      const memeVersion = merge(base, o).version === version;
       o.version = version;
       o.downloads ??= {};
       for (const os of OSES) {
         const d = { ...(o.downloads[os] ?? {}) };
+        const ancienSha = memeVersion ? d.sha256 : undefined;
+        const ancienZip = memeVersion && os === 'macos' ? d.bundles : undefined;
         delete d.file;
         delete d.bytes;
         // Une empreinte saisie pour l'ancienne version ne vaut plus.
         delete d.sha256;
         if (os === 'macos') delete d.bundles;
+        if (ancienSha) d.sha256 = ancienSha;
         // Le nom ne se saisit que s'il diffère de celui que le site déduit de la version.
         const deduit = merge(base, { ...o, downloads: { ...o.downloads, [os]: d } }).downloads[os]?.file;
         if (deduit !== fichiers[os].file) d.file = fichiers[os].file;
@@ -336,6 +342,7 @@ export default function PluginsPanel() {
         if (z && z.bytes != null) {
           d.bundles = { bytes: z.bytes };
           if (empreintes[z.file]) d.bundles.sha256 = empreintes[z.file];
+          else if (ancienZip?.sha256) d.bundles.sha256 = ancienZip.sha256;
           const zipDeduit = bundlesFile(merge(base, { ...o, downloads: { ...o.downloads, macos: { ...d, bundles: undefined } } }));
           if (zipDeduit !== z.file) d.bundles.file = z.file;
         }
@@ -594,7 +601,7 @@ function Catalogue({
             <p className="text-xs text-cream/50">
               {connectEnLigne
                 ? 'En ligne : page /plugins/connect, liens et API de l’app actifs.'
-                : 'Hors ligne : pas de page, pas de lien, l’API de l’app répond 404. Réglages dans l’onglet Connect.'}
+                : 'Hors ligne : pas de page, pas de lien, l’API de l’app répond 404. Installateurs, version et notes : onglet Connect.'}
             </p>
           </div>
           <button
