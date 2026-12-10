@@ -12,6 +12,7 @@
  * ════════════════════════════════════════════════════════════════════
  */
 import { NextResponse } from 'next/server';
+import { isConnectEnabled } from '@/lib/pluginConfig';
 import { CONNECT_PRESIGN_TTL_SEC, CONNECT_SLUG, DOWNLOADS_PER_IP_PER_HOUR, connectFile, countConnect, getConnectSettings, rateLimitOk } from '@/lib/connect';
 import { presignDownload, r2Configured } from '@/lib/r2';
 import { clientIP } from '../../plugins/shared';
@@ -20,6 +21,9 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
+  if (!(await isConnectEnabled())) {
+    return NextResponse.json({ ok: false, error: 'disabled' }, { status: 404 });
+  }
   const os = new URL(req.url).searchParams.get('os');
   const retour = () => NextResponse.redirect(new URL('/plugins/connect', req.url), 302);
   if (os !== 'macos' && os !== 'windows') return retour();

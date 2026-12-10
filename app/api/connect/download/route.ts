@@ -34,6 +34,7 @@
  * ════════════════════════════════════════════════════════════════════
  */
 import { NextResponse } from 'next/server';
+import { isConnectEnabled } from '@/lib/pluginConfig';
 import {
   CONNECT_PRESIGN_TTL_SEC,
   CONNECT_SLUG,
@@ -57,6 +58,9 @@ const json = (status: number, error: string, extra?: Record<string, string>) =>
   NextResponse.json({ ok: false, error, ...extra }, { status });
 
 export async function GET(req: Request) {
+  if (!(await isConnectEnabled())) {
+    return NextResponse.json({ ok: false, error: 'disabled' }, { status: 404 });
+  }
   const { searchParams } = new URL(req.url);
   const slug = searchParams.get('p') ?? '';
   const os = searchParams.get('os');

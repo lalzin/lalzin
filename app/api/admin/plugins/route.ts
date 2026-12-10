@@ -140,6 +140,8 @@ export async function POST(req: Request) {
   // Les pages publiques doivent refléter la nouvelle version tout de suite.
   revalidatePath('/plugins');
   revalidatePath('/plugins/[slug]', 'page');
+  revalidatePath('/plugins/suite');
+  revalidatePath('/plugins/connect');
   revalidatePath('/');
   return NextResponse.json({ ok: true });
 }

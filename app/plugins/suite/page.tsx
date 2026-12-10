@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { defaultContent } from '@/lib/content';
 import { ALL_PLUGINS, suite, suiteImage } from '@/lib/plugins';
-import { getPublishedSlugs, getSuite } from '@/lib/pluginConfig';
+import { getPublishedSlugs, getSuite, isConnectEnabled } from '@/lib/pluginConfig';
 import { turnstileSiteKey } from '@/lib/publicConfig';
 import SuitePage from './SuitePage';
 
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 /** La page n'existe que si l'installateur de la suite est publié dans /admin. */
 export default async function Page({ searchParams }: { searchParams: { expire?: string } }) {
-  const [suiteDl, publies] = await Promise.all([getSuite(), getPublishedSlugs()]);
+  const [suiteDl, publies, connect] = await Promise.all([getSuite(), getPublishedSlugs(), isConnectEnabled()]);
   if (!suiteDl) notFound();
 
   return (
@@ -39,6 +39,7 @@ export default async function Page({ searchParams }: { searchParams: { expire?: 
       publies={publies}
       expired={searchParams?.expire === '1'}
       turnstileSiteKey={turnstileSiteKey}
+      connect={connect}
     />
   );
 }

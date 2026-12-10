@@ -20,7 +20,7 @@ import {
 import type { PluginStats } from '@/lib/pluginRequests';
 import type { PluginConfig } from '@/lib/pluginConfig';
 import { merge, type PluginOverride } from '@/lib/pluginMerge';
-import { ALL_PLUGINS, OS_LABEL, SHA256_RE, SUITE, bundlesFile, pluginImage, r2BundlesKey, r2Key, type OS, type Plugin } from '@/lib/plugins';
+import { ALL_PLUGINS, CONNECT_PUBLISH_SLUG, OS_LABEL, SHA256_RE, SUITE, bundlesFile, pluginImage, r2BundlesKey, r2Key, type OS, type Plugin } from '@/lib/plugins';
 import ReleaseUpload, { type FichiersR2 } from './ReleaseUpload';
 
 type Services = {
@@ -280,12 +280,12 @@ export default function PluginsPanel() {
   const deplacer = (slug: string, sens: -1 | 1) =>
     setConfig((c) => {
       if (!c) return c;
-      const ordre = c.published.filter((s) => s !== SUITE?.slug);
+      const ordre = c.published.filter((s) => s !== SUITE?.slug && s !== CONNECT_PUBLISH_SLUG);
       const i = ordre.indexOf(slug);
       const j = i + sens;
       if (i < 0 || j < 0 || j >= ordre.length) return c;
       [ordre[i], ordre[j]] = [ordre[j], ordre[i]];
-      const suite = c.published.filter((s) => s === SUITE?.slug);
+      const suite = c.published.filter((s) => s === SUITE?.slug || s === CONNECT_PUBLISH_SLUG);
       return { ...c, published: [...ordre, ...suite] };
     });
 
@@ -294,7 +294,7 @@ export default function PluginsPanel() {
     setConfig((c) => {
       if (!c) return c;
       const bySlug = { ...c.bySlug };
-      for (const slug of c.published) {
+      for (const slug of c.published.filter((s) => s !== CONNECT_PUBLISH_SLUG)) {
         const o: PluginOverride = { ...structuredClone(bySlug[slug] ?? {}), version };
         // Une taille ou une empreinte saisie pour l'ancienne version ne vaut plus pour la nouvelle.
         for (const os of OSES) {
@@ -522,7 +522,9 @@ function Catalogue({
     };
   }, [config.published]);
 
-  const nbEnLigne = config.published.length;
+  // (l'app Connect a son propre interrupteur : elle ne compte pas dans une release de plugins)
+  const nbEnLigne = config.published.filter((s) => s !== CONNECT_PUBLISH_SLUG).length;
+  const connectEnLigne = config.published.includes(CONNECT_PUBLISH_SLUG);
   const versionValide = /^\d+\.\d+\.\d+$/.test(release.trim());
 
   const ligne = (p: Plugin, position?: { i: number; n: number }) => (
@@ -584,6 +586,28 @@ function Catalogue({
       </Groupe>
 
       {suite && <Groupe titre="Installateur complet">{ligne(suite)}</Groupe>}
+
+      <Groupe titre="Application">
+        <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <div className="min-w-0">
+            <p className="font-semibold text-cream">Groove Knobs Connect</p>
+            <p className="text-xs text-cream/50">
+              {connectEnLigne
+                ? 'En ligne : page /plugins/connect, liens et API de l’app actifs.'
+                : 'Hors ligne : pas de page, pas de lien, l’API de l’app répond 404. Réglages dans l’onglet Connect.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => togglePublished(CONNECT_PUBLISH_SLUG)}
+            className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
+              connectEnLigne ? 'border-gold/60 text-gold hover:bg-gold/10' : 'border-cream/20 text-cream/60 hover:border-cream/40'
+            }`}
+          >
+            {connectEnLigne ? 'En ligne' : 'Mettre en ligne'}
+          </button>
+        </div>
+      </Groupe>
 
       {horsLigne.length > 0 && <Groupe titre={`Hors ligne · ${horsLigne.length}`}>{horsLigne.map((p) => ligne(p))}</Groupe>}
     </div>

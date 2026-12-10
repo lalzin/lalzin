@@ -30,10 +30,13 @@ const typeOf = (p: Plugin) => (p.type === 'instrument' ? 'instrument' : 'effect'
 export default function PluginsIndex({
   plugins,
   suiteDl,
+  connect = false,
 }: {
   plugins: Plugin[];
   /** Installateur de toute la suite, s'il est publié dans /admin. */
   suiteDl: Plugin | null;
+  /** Groove Knobs Connect activé dans /admin : le lien vers sa page. */
+  connect?: boolean;
 }) {
   const { t, ui, lang } = useContent();
   const tx = ui.plugins;
@@ -168,10 +171,14 @@ export default function PluginsIndex({
             <Link href="/plugins/installation" className="text-gold underline-offset-4 hover:underline">
               {tx.installGuide}
             </Link>
-            {' · '}
-            <Link href="/plugins/connect" className="text-gold underline-offset-4 hover:underline">
-              {lang === 'fr' ? 'Connect : installer et mettre à jour en un clic' : 'Connect: install and update in one click'}
-            </Link>
+            {connect && (
+              <>
+                {' · '}
+                <Link href="/plugins/connect" className="text-gold underline-offset-4 hover:underline">
+                  {lang === 'fr' ? 'Connect : installer et mettre à jour en un clic' : 'Connect: install and update in one click'}
+                </Link>
+              </>
+            )}
             {' · '}
             <Link href="/" className="underline-offset-4 hover:text-cream hover:underline">
               {ui.links.back}

@@ -28,12 +28,16 @@
  * ════════════════════════════════════════════════════════════════════
  */
 import { NextResponse } from 'next/server';
+import { isConnectEnabled } from '@/lib/pluginConfig';
 import { buildCatalog } from '@/lib/connect';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
+  if (!(await isConnectEnabled())) {
+    return NextResponse.json({ ok: false, error: 'disabled' }, { status: 404 });
+  }
   const lang = new URL(req.url).searchParams.get('lang') === 'en' ? 'en' : 'fr';
   const catalog = await buildCatalog(lang);
   return NextResponse.json(catalog, {

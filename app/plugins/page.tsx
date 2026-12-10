@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { defaultContent } from '@/lib/content';
 import { suite, suiteImage } from '@/lib/plugins';
-import { getPlugins, getSuite } from '@/lib/pluginConfig';
+import { getPlugins, getSuite, isConnectEnabled } from '@/lib/pluginConfig';
 import PluginsIndex from './PluginsIndex';
 
 const { site, artist } = defaultContent;
@@ -26,6 +26,6 @@ export const metadata: Metadata = {
 };
 
 export default async function PluginsPage() {
-  const [plugins, suiteDl] = await Promise.all([getPlugins(), getSuite()]);
-  return <PluginsIndex plugins={plugins} suiteDl={suiteDl} />;
+  const [plugins, suiteDl, connect] = await Promise.all([getPlugins(), getSuite(), isConnectEnabled()]);
+  return <PluginsIndex plugins={plugins} suiteDl={suiteDl} connect={connect} />;
 }

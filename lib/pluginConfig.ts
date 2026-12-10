@@ -14,7 +14,7 @@
  */
 import { unstable_noStore as noStore } from 'next/cache';
 import { supabaseServer } from './supabase';
-import { ALL_PLUGINS, DEFAULT_PUBLISHED, SUITE, type Plugin } from './plugins';
+import { ALL_PLUGINS, CONNECT_PUBLISH_SLUG, DEFAULT_PUBLISHED, SUITE, type Plugin } from './plugins';
 import { merge, type PluginOverride } from './pluginMerge';
 
 const TABLE = 'site_content';
@@ -111,4 +111,15 @@ export async function savePluginConfig(config: PluginConfig): Promise<{ ok: bool
     .from(TABLE)
     .upsert({ id: ROW_ID, data: config, updated_at: new Date().toISOString() });
   return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+/* ----------------------------------------------------- GROOVE KNOBS CONNECT */
+
+/**
+ * Connect est-il en ligne ? Activé dans /admin → Plugins, comme un plugin.
+ * Désactivé : la page /plugins/connect n'existe pas, les liens disparaissent
+ * et toute l'API /api/connect/* répond 404 (l'admin reste accessible).
+ */
+export async function isConnectEnabled(): Promise<boolean> {
+  return (await getPluginConfig()).published.includes(CONNECT_PUBLISH_SLUG);
 }

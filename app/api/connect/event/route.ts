@@ -19,6 +19,7 @@
  * ════════════════════════════════════════════════════════════════════
  */
 import { NextResponse } from 'next/server';
+import { isConnectEnabled } from '@/lib/pluginConfig';
 import { z } from 'zod';
 import {
   EVENTS_PER_IP_PER_HOUR,
@@ -50,6 +51,9 @@ const schema = z
 const refus = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
 
 export async function POST(req: Request) {
+  if (!(await isConnectEnabled())) {
+    return NextResponse.json({ ok: false, error: 'disabled' }, { status: 404 });
+  }
   if (!rateLimitOk(`event:${clientIP(req) ?? '?'}`, EVENTS_PER_IP_PER_HOUR)) return refus(429, 'quota');
 
   let body: unknown;

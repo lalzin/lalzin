@@ -17,6 +17,7 @@
  * ════════════════════════════════════════════════════════════════════
  */
 import { NextResponse } from 'next/server';
+import { isConnectEnabled } from '@/lib/pluginConfig';
 import { z } from 'zod';
 import { emailConfigured, sendConnectCode } from '@/lib/email';
 import {
@@ -39,6 +40,9 @@ const schema = z.object({
 const refus = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
 
 export async function POST(req: Request) {
+  if (!(await isConnectEnabled())) {
+    return NextResponse.json({ ok: false, error: 'disabled' }, { status: 404 });
+  }
   let body: unknown;
   try {
     body = await req.json();

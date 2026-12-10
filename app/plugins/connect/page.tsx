@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { isConnectEnabled } from '@/lib/pluginConfig';
 import { defaultContent } from '@/lib/content';
 import { suite, suiteImage } from '@/lib/plugins';
 import { connectAvailability, getConnectSettings } from '@/lib/connect';
@@ -21,11 +23,13 @@ export const metadata: Metadata = {
 };
 
 /**
- * Page de l'app Connect. Elle doit toujours exister : les plugins y
- * renvoient (https://www.lalzin.com/plugins/connect) quand Connect n'est
- * pas installé. Sans installateur réglé, elle annonce « bientôt disponible ».
+ * Page de l'app Connect : les plugins y renvoient
+ * (https://www.lalzin.com/plugins/connect) quand Connect n'est pas installé.
+ * Elle n'existe que si Connect est activé dans /admin → Plugins. Sans
+ * installateur réglé, elle annonce « bientôt disponible ».
  */
 export default async function Page() {
+  if (!(await isConnectEnabled())) notFound();
   const settings = await getConnectSettings();
   return <ConnectPage version={settings.version} available={connectAvailability(settings)} />;
 }

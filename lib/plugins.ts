@@ -121,6 +121,8 @@ export const ALL_PLUGINS = data.plugins as Plugin[];
  * plugins, sous le slug « suite ».
  */
 export const SUITE_SLUG = 'suite';
+/** L'app Groove Knobs Connect dans la liste `published` de /admin (son interrupteur). */
+export const CONNECT_PUBLISH_SLUG = 'connect';
 export const SUITE_R2_FOLDER = 'groove-knobs';
 
 export const SUITE: Plugin | null =
