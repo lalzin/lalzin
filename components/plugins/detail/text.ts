@@ -17,16 +17,11 @@ type Cles =
   | 'madeFor'
   | 'madeForNote'
   | 'noAax'
-  | 'firstMinute'
-  | 'firstMinuteEyebrow'
-  | 'step1Title'
-  | 'step1Effect'
-  | 'step1Instrument'
-  | 'step2Effect'
-  | 'step2Instrument'
-  | 'step3Title'
-  | 'step3StylesTitle'
-  | 'step3Body'
+  | 'session'
+  | 'sessionEyebrow'
+  | 'sessionParam'
+  | 'sessionPoint'
+  | 'sessionHint'
   | 'chainEyebrow'
   | 'chainPause'
   | 'chainPlay'
@@ -56,16 +51,11 @@ export const DETAIL_TEXT: Record<'fr' | 'en', DetailText> = {
     madeFor: 'Fait pour ton DAW',
     madeForNote: 'Tout DAW qui charge du VST3 ou de l’AU.',
     noAax: 'Pas de version Pro Tools (AAX).',
-    firstMinute: 'Ta première minute',
-    firstMinuteEyebrow: 'Prise en main',
-    step1Title: 'Charge-le',
-    step1Effect: 'Ouvre {name} en insert sur une piste ou un bus de ton DAW.',
-    step1Instrument: 'Ouvre {name} sur une piste MIDI de ton DAW.',
-    step2Effect: 'Tourne le knob',
-    step2Instrument: 'Joue',
-    step3Title: 'Choisis un preset',
-    step3StylesTitle: 'Choisis un style',
-    step3Body: '{n} au choix, dont « {a} » et « {b} ».',
+    session: 'Dans ta session',
+    sessionEyebrow: 'Automation',
+    sessionParam: 'Knob principal',
+    sessionPoint: 'Point d’automation {n}',
+    sessionHint: 'Tire les points · clique sur les pistes',
     chainEyebrow: 'Ce qu’il fait',
     chainPause: 'Mettre le défilement en pause',
     chainPlay: 'Reprendre le défilement',
@@ -92,16 +82,11 @@ export const DETAIL_TEXT: Record<'fr' | 'en', DetailText> = {
     madeFor: 'Made for your DAW',
     madeForNote: 'Any DAW that loads VST3 or AU.',
     noAax: 'No Pro Tools (AAX) version.',
-    firstMinute: 'Your first minute',
-    firstMinuteEyebrow: 'Getting started',
-    step1Title: 'Load it',
-    step1Effect: 'Open {name} as an insert on a track or bus in your DAW.',
-    step1Instrument: 'Open {name} on a MIDI track in your DAW.',
-    step2Effect: 'Turn the knob',
-    step2Instrument: 'Play',
-    step3Title: 'Pick a preset',
-    step3StylesTitle: 'Pick a style',
-    step3Body: '{n} to choose from, including “{a}” and “{b}”.',
+    session: 'In your session',
+    sessionEyebrow: 'Automation',
+    sessionParam: 'Main knob',
+    sessionPoint: 'Automation point {n}',
+    sessionHint: 'Drag the points · click the tracks',
     chainEyebrow: 'What it does',
     chainPause: 'Pause the slideshow',
     chainPlay: 'Resume the slideshow',
