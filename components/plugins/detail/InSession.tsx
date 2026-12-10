@@ -28,25 +28,59 @@ const MESURES = 8;
 const CW = 1200;
 const CH = 240;
 const SEGMENTS = 72;
-/** Largeur d'onde montrée dans le clip : une demi-largeur, étirée, pour une onde lisible. */
-const CX = 600;
 
-/** Nom de la piste qui porte le plugin (un instrument : son propre nom). */
-const PISTE: Record<string, string> = {
-  'french-filter': 'Disco loop',
-  'kick-lock': 'Bass',
-  backwash: 'Vox',
-  crackle: 'Keys',
-  'sing-it-back': 'Vox',
-  'head-spin': 'Synth',
-  ballroom: 'Vox',
-  'daft-chunk': 'Pad',
+/**
+ * Ce que montre la session pour chaque plugin :
+ *  - `piste` : nom de la piste qui porte le plugin ;
+ *  - `param` : nom du paramètre du knob tel que le DAW l'affiche
+ *    (cfg.amountParamName dans le code des plugins, « Amount » par défaut) ;
+ *  - `points` : automation de départ (7 points sur 8 mesures), qui raconte
+ *    l'usage du plugin (montée, drop, sidechain tenu…) ;
+ *  - `cx` : largeur d'onde du clip, choisie pour que les motifs périodiques
+ *    tombent sur la grille (800 : une période de 50 = une blanche) ;
+ *  - `midi` : la piste reçoit des notes (instrument) ;
+ *  - `kicks` : « blanche » quand le kick doit tomber sur les creux du clip.
+ */
+type Profil = {
+  piste: string;
+  param: string;
+  points: number[];
+  cx?: number;
+  midi?: boolean;
+  kicks?: 'noire' | 'blanche';
+  /** Nom de la piste voisine (« Bass » par défaut). */
+  voisine?: string;
 };
 
-/** Automation de départ : 7 points répartis sur les 8 mesures. */
-function pointsDeDepart(bipolaire: boolean): number[] {
-  return bipolaire ? [0.5, 0.24, 0.08, 0.3, 0.72, 0.94, 0.5] : [0.08, 0.2, 0.42, 0.68, 0.95, 0.22, 0.08];
+const MONTEE = [0.08, 0.2, 0.42, 0.68, 0.95, 0.22, 0.08];
+
+const PROFILS: Record<string, Profil> = {
+  'french-filter': { piste: 'Disco loop', param: 'Amount', points: [0.5, 0.24, 0.08, 0.3, 0.72, 0.94, 0.5] },
+  'boogie-trio': { piste: 'Strings', param: 'Amount', points: [0.2, 0.35, 0.55, 0.75, 0.9, 0.9, 0.35] },
+  backwash: { piste: 'Vox', param: 'Amount', points: [0.05, 0.1, 0.25, 0.55, 0.9, 1, 0.1], cx: 800 },
+  'pew-pew': { piste: 'Pew Pew', param: 'Amount', points: [0.25, 0.45, 0.7, 0.9, 1, 0.55, 0.3], cx: 800, midi: true },
+  'sing-it-back': { piste: 'Vox', param: 'Crowd', points: [0.1, 0.2, 0.5, 0.8, 1, 0.9, 0.3] },
+  'kick-lock': { piste: 'Bass', param: 'Mix', points: [0.35, 0.7, 0.95, 0.95, 0.95, 0.95, 0.6], cx: 800, kicks: 'blanche', voisine: 'Keys' },
+  slapper: { piste: 'Slapper', param: 'Funk', points: [0.3, 0.5, 0.75, 0.95, 0.6, 0.85, 0.4], cx: 800, midi: true, voisine: 'Keys' },
+  crackle: { piste: 'Keys', param: 'Grain', points: [0.1, 0.3, 0.6, 0.85, 0.5, 0.2, 0.1] },
+  'head-spin': { piste: 'Synth', param: 'Mix', points: [0.15, 0.4, 0.7, 0.95, 0.95, 0.5, 0.2] },
+  ballroom: { piste: 'Vox', param: 'Space', points: [0.1, 0.25, 0.5, 0.8, 0.95, 0.4, 0.15], cx: 800 },
+  'daft-chunk': { piste: 'Sample', param: 'Chop', points: [0, 0.3, 0.6, 1, 1, 0.5, 0.2], cx: 800 },
+};
+
+function profilDe(plugin: Plugin, bipolaire: boolean): Profil {
+  return (
+    PROFILS[plugin.slug] ?? {
+      piste: plugin.type === 'instrument' ? plugin.name : 'Audio',
+      param: 'Amount',
+      points: bipolaire ? [0.5, 0.24, 0.08, 0.3, 0.72, 0.94, 0.5] : MONTEE,
+      midi: plugin.type === 'instrument',
+    }
+  );
 }
+
+/** Notes MIDI d'un instrument : une par blanche, hauteurs (0 = grave) répétées. */
+const HAUTEURS = [0.2, 0.55, 0.35, 0.8, 0.2, 0.65, 0.45, 0.9];
 
 /** Valeur de l'automation à la position t (0..1), lissée entre les points. */
 function valeurA(points: number[], t: number): number {
@@ -77,13 +111,14 @@ export default function InSession({ plugin, dx }: { plugin: Plugin; dx: DetailTe
   const spec = KNOBS[plugin.slug];
   const bipolaire = Boolean(spec?.bipolar);
   const forme = FORME[plugin.slug] ?? 'generic';
-  const instrument = plugin.type === 'instrument';
-  const piste = instrument ? plugin.name : PISTE[plugin.slug] ?? 'Audio';
+  const profil = profilDe(plugin, bipolaire);
+  const CX = profil.cx ?? 600;
+  const piste = profil.piste;
   const icone = hasImage(plugin.slug, 'icon-512.webp');
   const mascotte = hasImage(plugin.slug, 'mascot.webp');
   const [mW, mH] = imageSize(plugin.slug, 'mascot.webp');
 
-  const [points, setPoints] = useState(() => pointsDeDepart(bipolaire));
+  const [points, setPoints] = useState(() => profil.points);
   const pointsRef = useRef(points);
   pointsRef.current = points;
 
@@ -151,7 +186,7 @@ export default function InSession({ plugin, dx }: { plugin: Plugin; dx: DetailTe
       opacite: Math.max(...morceaux.map((m) => m[k].opacite)),
       epaisseur: morceaux[0][k].epaisseur,
     }));
-  }, [points, forme]);
+  }, [points, forme, CX]);
 
   const courbe = useMemo(() => {
     let d = '';
@@ -211,7 +246,7 @@ export default function InSession({ plugin, dx }: { plugin: Plugin; dx: DetailTe
     changer(i, points[i] + pas[e.key]);
   };
 
-  const nomParam = fill(dx.sessionParam, { name: plugin.name });
+  const nomParam = profil.param;
 
   return (
     <div ref={scene} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
@@ -237,7 +272,7 @@ export default function InSession({ plugin, dx }: { plugin: Plugin; dx: DetailTe
           <div className="border-r border-cream/10 text-[11px] font-semibold text-cream/60 sm:text-xs">
             <div className="h-7 border-b border-cream/10" />
             <div className="flex h-14 items-center border-b border-cream/10 px-2.5 sm:px-3">Drums</div>
-            <div className="flex h-14 items-center border-b border-cream/10 px-2.5 sm:px-3">Bass</div>
+            <div className="flex h-14 items-center border-b border-cream/10 px-2.5 sm:px-3">{profil.voisine ?? 'Bass'}</div>
             <div
               className="flex h-24 flex-col justify-center gap-1.5 border-b border-cream/10 px-2.5 sm:px-3"
               style={{ background: `${accent}14` }}
@@ -288,10 +323,10 @@ export default function InSession({ plugin, dx }: { plugin: Plugin; dx: DetailTe
                 <rect width={CW} height="100" rx="6" fill="rgba(245,232,207,0.06)" />
                 {Array.from({ length: MESURES * 8 }, (_, k) => {
                   const x = (k * CW) / (MESURES * 8);
-                  const kick = k % 2 === 0;
+                  const kick = k % (profil.kicks === 'blanche' ? 4 : 2) === 0;
                   const h = kick ? 78 : 30;
                   return (
-                    <rect key={k} x={x + 4} y={(100 - h) / 2} width={kick ? 7 : 4} height={h} rx="2" fill="rgba(245,232,207,0.32)" />
+                    <rect key={k} x={x + 4} y={(100 - h) / 2} width={kick ? 7 : 4} height={h} rx="2" fill={kick && profil.kicks === 'blanche' ? accent : 'rgba(245,232,207,0.32)'} />
                   );
                 })}
               </svg>
@@ -319,6 +354,18 @@ export default function InSession({ plugin, dx }: { plugin: Plugin; dx: DetailTe
                 </defs>
                 <rect width={CX} height={CH} rx="7" fill={background} stroke={`${accent}55`} strokeWidth="1" vectorEffect="non-scaling-stroke" />
                 <g clipPath={`url(#${id}-c)`}>
+                  {profil.midi &&
+                    Array.from({ length: Math.round(CX / 50) }, (_, k) => (
+                      <rect
+                        key={`n${k}`}
+                        x={k * 50 + 2}
+                        y={14 + (1 - HAUTEURS[k % HAUTEURS.length]) * 34}
+                        width={k % 3 === 2 ? 34 : 20}
+                        height={9}
+                        rx={3}
+                        fill="rgba(245,232,207,0.28)"
+                      />
+                    ))}
                   {clip.map((l, k) => (
                     <path
                       key={k}

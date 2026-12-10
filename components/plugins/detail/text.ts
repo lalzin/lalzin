@@ -19,7 +19,6 @@ type Cles =
   | 'noAax'
   | 'session'
   | 'sessionEyebrow'
-  | 'sessionParam'
   | 'sessionPoint'
   | 'sessionHint'
   | 'chainEyebrow'
@@ -53,7 +52,6 @@ export const DETAIL_TEXT: Record<'fr' | 'en', DetailText> = {
     noAax: 'Pas de version Pro Tools (AAX).',
     session: 'Dans ta session',
     sessionEyebrow: 'Automation',
-    sessionParam: 'Knob principal',
     sessionPoint: 'Point d’automation {n}',
     sessionHint: 'Tire les points · clique sur les pistes',
     chainEyebrow: 'Ce qu’il fait',
@@ -84,7 +82,6 @@ export const DETAIL_TEXT: Record<'fr' | 'en', DetailText> = {
     noAax: 'No Pro Tools (AAX) version.',
     session: 'In your session',
     sessionEyebrow: 'Automation',
-    sessionParam: 'Main knob',
     sessionPoint: 'Automation point {n}',
     sessionHint: 'Drag the points · click the tracks',
     chainEyebrow: 'What it does',
