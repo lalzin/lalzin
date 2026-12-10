@@ -1,6 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useContent } from '@/components/providers/ContentProvider';
 import Navbar from '@/components/Navbar';
 import Reveal from '@/components/ui/Reveal';
@@ -27,6 +30,8 @@ const TX = {
     account:
       'Au premier lancement, Connect te demande ton email une seule fois et t’envoie un code à 6 chiffres. Pas de compte, pas de mot de passe, pas de newsletter sans ton accord.',
     free: 'Gratuit',
+    screens: ['Mes plugins', 'Mises à jour', 'Détails et nouveautés', 'Installation'],
+    shotAlt: 'Capture de l’app Groove Knobs Connect',
   },
   en: {
     title: 'Connect',
@@ -46,8 +51,106 @@ const TX = {
     account:
       'On first launch, Connect asks for your email once and sends you a 6-digit code. No account, no password, and no newsletter unless you say so.',
     free: 'Free',
+    screens: ['My plug-ins', 'Updates', 'Details and what’s new', 'Installing'],
+    shotAlt: 'Screenshot of the Groove Knobs Connect app',
   },
 } as const;
+
+/** Écrans de l'app (captures réelles de Connect), dans l'ordre des onglets. */
+const ECRANS = ['main', 'updates', 'detail', 'installing'] as const;
+/** Mascottes qui entourent l'app : chacune flotte à son rythme. */
+const MASCOTTES = [
+  { slug: 'french-filter', cls: 'left-[-4%] top-[8%] w-[17%] -rotate-6' },
+  { slug: 'kick-lock', cls: 'right-[-5%] top-[2%] w-[16%] rotate-6' },
+  { slug: 'sing-it-back', cls: 'left-[-6%] bottom-[2%] w-[15%] rotate-3' },
+  { slug: 'crackle', cls: 'right-[-4%] bottom-[6%] w-[15%] -rotate-3' },
+];
+
+/** Fenêtre de l'app : les écrans défilent tout seuls, ou au choix par les onglets. */
+function Vitrine({ labels, alt }: { labels: readonly string[]; alt: string }) {
+  const reduced = useReducedMotion();
+  const [i, setI] = useState(0);
+  const [pause, setPause] = useState(false);
+  useEffect(() => {
+    if (reduced || pause) return;
+    const t = setInterval(() => setI((n) => (n + 1) % ECRANS.length), 4200);
+    return () => clearInterval(t);
+  }, [reduced, pause]);
+
+  return (
+    <div className="relative mx-auto mt-14 max-w-4xl px-[6%]">
+      <div className="pointer-events-none absolute inset-x-[10%] top-[10%] -z-0 h-[80%] rounded-full bg-gradient-to-r from-magenta/40 via-coral/30 to-teal/40 blur-3xl" />
+      {MASCOTTES.map((m, k) => (
+        <motion.div
+          key={m.slug}
+          className={`pointer-events-none absolute z-20 hidden sm:block ${m.cls}`}
+          animate={reduced ? undefined : { y: [0, -10, 0] }}
+          transition={{ duration: 3.2 + k * 0.5, repeat: Infinity, ease: 'easeInOut', delay: k * 0.4 }}
+        >
+          <Image
+            src={`/images/plugins/${m.slug}/mascot.webp`}
+            alt=""
+            width={240}
+            height={240}
+            className="h-auto w-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]"
+          />
+        </motion.div>
+      ))}
+
+      <div
+        className="relative z-10 overflow-hidden rounded-2xl border border-cream/15 bg-night-deep shadow-2xl shadow-black/60"
+        onMouseEnter={() => setPause(true)}
+        onMouseLeave={() => setPause(false)}
+      >
+        <div className="flex items-center gap-1.5 border-b border-cream/10 bg-cream/[0.04] px-4 py-2.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+          <span className="ml-3 truncate text-[11px] font-semibold text-cream/45">Groove Knobs Connect · {labels[i]}</span>
+        </div>
+        <div className="relative aspect-[2160/1400]">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={ECRANS[i]}
+              className="absolute inset-0"
+              initial={reduced ? false : { opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduced ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <Image
+                src={`/images/plugins/connect/app-${ECRANS[i]}.webp`}
+                alt={`${alt} : ${labels[i]}`}
+                fill
+                sizes="(min-width: 1024px) 860px, 92vw"
+                priority={i === 0}
+                className="object-cover"
+              />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+
+      <div className="relative z-10 mt-5 flex flex-wrap justify-center gap-2">
+        {labels.map((l, k) => (
+          <button
+            key={l}
+            type="button"
+            onClick={() => {
+              setI(k);
+              setPause(true);
+            }}
+            className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
+              k === i ? 'border-gold/60 bg-gold/10 text-gold' : 'border-cream/15 text-cream/55 hover:border-cream/35 hover:text-cream'
+            }`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const ICONES: LucideIcon[] = [Download, RefreshCw, FileText, Trash2];
 
@@ -106,6 +209,8 @@ export default function ConnectPage({ version, available }: { version: string; a
             </p>
           )}
         </div>
+
+        <Vitrine labels={tx.screens} alt={tx.shotAlt} />
 
         <div className="mt-16 grid gap-4 sm:grid-cols-2">
           {tx.features.map((f, i) => {
