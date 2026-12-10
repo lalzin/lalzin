@@ -162,7 +162,10 @@ export const suiteImage = (file: string) => `${BASE}/${file}`;
  * Visuels recensés au build par scripts/build-plugin-states.mjs :
  * écrans de galerie et dimensions réelles de chaque image.
  */
-type Manifeste = Record<string, { states: string[]; images: Record<string, number[]> }>;
+type Manifeste = Record<
+  string,
+  { states: string[]; images: Record<string, number[]>; poses?: (string | number)[][] }
+>;
 const VISUELS = states as Manifeste;
 
 /**
@@ -182,6 +185,22 @@ export function heroIsLandscape(slug: string): boolean {
   const [w, h] = imageSize(slug, 'ui-hero.webp');
   return w > h;
 }
+
+/** Le visuel existe dans public/images/plugins/<slug>/ (recensé au build). */
+export const hasImage = (slug: string, file: string): boolean => Boolean(VISUELS[slug]?.images?.[file]);
+
+export type MascotPose = { file: string; width: number; height: number };
+
+/**
+ * Poses de la mascotte (poses/<n>.webp), recensées au build, dans l'ordre
+ * numérique. Liste vide si le plugin n'en a pas.
+ */
+export const mascotPoses = (slug: string): MascotPose[] =>
+  (VISUELS[slug]?.poses ?? []).map(([f, w, h]) => ({
+    file: `poses/${f}`,
+    width: Number(w),
+    height: Number(h),
+  }));
 
 /** Libellés particuliers ; les autres sont dérivés du nom de fichier. */
 const STATE_LABELS: Record<string, L> = {

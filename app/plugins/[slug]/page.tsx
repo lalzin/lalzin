@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { defaultContent } from '@/lib/content';
-import { availableOS, pluginImage, OS_LABEL } from '@/lib/plugins';
+import { availableOS, hasImage, mascotPoses, pluginImage, OS_LABEL } from '@/lib/plugins';
 import { getPlugin, getPlugins, getPublishedSlugs } from '@/lib/pluginConfig';
 import { turnstileSiteKey } from '@/lib/publicConfig';
 import PluginDetail from './PluginDetail';
@@ -78,6 +78,13 @@ export default async function PluginPage({
         expired={searchParams?.expire === '1'}
         turnstileSiteKey={turnstileSiteKey}
         others={(await getPlugins()).filter((p) => p.slug !== plugin.slug)}
+        assets={{
+          // Visuels recensés au build (lib/pluginStates.json) : la page se
+          // passe de ce qui manque au lieu d'afficher une image cassée.
+          hero: hasImage(plugin.slug, 'ui-hero.webp'),
+          mascot: hasImage(plugin.slug, 'mascot.webp'),
+          poses: mascotPoses(plugin.slug),
+        }}
       />
     </>
   );

@@ -133,6 +133,47 @@ body {
   color: var(--cream);
 }
 
+
+/* ── Page d'un plugin : motifs animés (vumètre, bandeau de presets) ─── */
+.gk-meter-bar {
+  transform-origin: bottom;
+  animation: gk-meter var(--gk-d, 1.1s) ease-in-out var(--gk-delay, 0s) infinite alternate;
+}
+@keyframes gk-meter {
+  0% { transform: scaleY(0.18); }
+  45% { transform: scaleY(var(--gk-peak, 0.9)); }
+  100% { transform: scaleY(0.35); }
+}
+.gk-float {
+  animation: gk-float 6.5s ease-in-out infinite;
+}
+@keyframes gk-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.gk-marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.gk-marquee-track {
+  animation: gk-marquee var(--gk-speed, 45s) linear infinite;
+}
+.gk-marquee:hover .gk-marquee-track,
+.gk-marquee:focus-within .gk-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes gk-marquee {
+  to { transform: translateX(-50%); }
+}
+.gk-progress {
+  transform-origin: left;
+  animation: gk-progress var(--gk-step, 5s) linear forwards;
+}
+@keyframes gk-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 /* Réduit les animations si l'utilisateur le demande */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -142,5 +183,11 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+  .gk-meter-bar,
+  .gk-float,
+  .gk-marquee-track,
+  .gk-progress {
+    animation: none !important;
   }
 }

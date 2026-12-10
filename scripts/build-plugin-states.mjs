@@ -1,7 +1,8 @@
 /**
  * Recense les visuels de chaque plugin dans lib/pluginStates.json :
  *  - « states » : les écrans de la galerie (ui-*.webp, hors hero et hors @3x) ;
- *  - « images » : les dimensions réelles de chaque visuel.
+ *  - « images » : les dimensions réelles de chaque visuel ;
+ *  - « poses » : les poses de la mascotte (poses/*.webp) et leurs dimensions.
  *
  * Les dimensions ne sont plus écrites en dur dans les composants : les
  * fenêtres n'ont pas toutes le même format (Kick Lock est en paysage
@@ -68,7 +69,18 @@ for (const slug of readdirSync(racine, { withFileTypes: true })
     .filter((f) => /^ui-/.test(f) && !/^ui-hero/.test(f) && !/@3x\./.test(f))
     .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
 
-  manifeste[slug] = { states, images };
+  // Poses de la mascotte (poses/<n>.webp, détourées), dans l'ordre numérique,
+  // avec leurs dimensions : la page du plugin les fait défiler.
+  const dossierPoses = join(dossier, 'poses');
+  const poses = existsSync(dossierPoses)
+    ? readdirSync(dossierPoses)
+        .filter((f) => f.endsWith('.webp'))
+        .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }))
+        .map((f) => [f, ...(tailleWebp(join(dossierPoses, f)) ?? [])])
+        .filter((p) => p.length === 3)
+    : [];
+
+  manifeste[slug] = { states, images, poses };
 }
 
 writeFileSync(sortie, `${JSON.stringify(manifeste, null, 2)}\n`);
