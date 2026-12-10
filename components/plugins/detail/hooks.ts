@@ -20,19 +20,6 @@ export function useCalm(): boolean {
   return calm;
 }
 
-/** Pointeur précis (souris, trackpad) : l'inclinaison 3D n'a de sens qu'avec lui. */
-export function useFinePointer(): boolean {
-  const [fine, setFine] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const maj = () => setFine(mq.matches);
-    maj();
-    mq.addEventListener('change', maj);
-    return () => mq.removeEventListener('change', maj);
-  }, []);
-  return fine;
-}
-
 /** L'onglet est visible : les boucles s'arrêtent quand il passe en arrière-plan. */
 export function usePageVisible(): boolean {
   const [visible, setVisible] = useState(true);

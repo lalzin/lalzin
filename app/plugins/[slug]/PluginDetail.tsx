@@ -1,69 +1,82 @@
 'use client';
 
 import Link from 'next/link';
+import { MotionConfig } from 'framer-motion';
+import { ArrowLeft, Check, Info, Mail, MonitorSmartphone } from 'lucide-react';
 import { useContent } from '@/components/providers/ContentProvider';
 import DownloadForm from '@/components/plugins/DownloadForm';
-import PluginStage from '@/components/plugins/detail/PluginStage';
-import InterfaceTour from '@/components/plugins/detail/InterfaceTour';
-import MascotPoses from '@/components/plugins/detail/MascotPoses';
+import ProductStage from '@/components/plugins/detail/ProductStage';
+import FirstMinute from '@/components/plugins/detail/FirstMinute';
+import FeatureChain from '@/components/plugins/detail/FeatureChain';
 import PresetMarquee from '@/components/plugins/detail/PresetMarquee';
-import { GrooveMeter, KnobMotif } from '@/components/plugins/detail/Motifs';
-import { useCalm } from '@/components/plugins/detail/hooks';
-import { DETAIL_TEXT } from '@/components/plugins/detail/text';
+import SuiteCarousel from '@/components/plugins/detail/SuiteCarousel';
+import { DETAIL_TEXT, fill } from '@/components/plugins/detail/text';
 import Reveal from '@/components/ui/Reveal';
 import Navbar from '@/components/Navbar';
 import {
   OS_LABEL,
   availableOS,
   formatBytes,
-  heroIsLandscape,
   imageSize,
   galleryOf,
-  type MascotPose,
   type OS,
   type Plugin,
   type UIState,
 } from '@/lib/plugins';
-import { MotionConfig } from 'framer-motion';
-import { ArrowLeft, Info } from 'lucide-react';
 
+/** DAW courants qui chargent du VST3 ou de l'AU (texte seul, pas de logos). */
+const DAWS = ['Ableton Live', 'Logic Pro', 'FL Studio', 'Bitwig Studio', 'Cubase', 'Studio One', 'Reaper'];
+
+/**
+ * Page d'un plugin, pensée produit :
+ *  1. hero : la fenêtre du plugin en grand, le signal qui la traverse et le
+ *     knob qu'on tourne ; à côté, la carte de téléchargement ;
+ *  2. compatibilité (DAW, formats) ;
+ *  3. présentation, puis « Ta première minute » en trois étapes ;
+ *  4. les points forts en chaîne, avec la vue de l'interface ;
+ *  5. encadrés, presets, formulaire de téléchargement, configuration ;
+ *  6. le reste de la suite en carrousel.
+ */
 export default function PluginDetail({
   plugin,
   expired,
   turnstileSiteKey,
   others = [],
-  assets = { hero: true, mascot: true, poses: [] },
+  suitePublished = false,
+  assets = { hero: true, mascot: true },
 }: {
   plugin: Plugin;
   expired: boolean;
   turnstileSiteKey: string;
+  /** Les autres plugins publiés (carrousel de fin). */
   others?: Plugin[];
+  /** L'installateur de toute la suite est en ligne : lien vers sa page. */
+  suitePublished?: boolean;
   /** Visuels présents (recensés au build), voir page.tsx. */
-  assets?: { hero: boolean; mascot: boolean; poses: MascotPose[] };
+  assets?: { hero: boolean; mascot: boolean };
 }) {
   const { t, ui, lang } = useContent();
   const tx = ui.plugins;
   const dx = DETAIL_TEXT[lang] ?? DETAIL_TEXT.fr;
-  const calm = useCalm();
   const features = plugin.features[lang] ?? plugin.features.fr;
+  // Écrans de l'interface : la fenêtre principale d'abord, puis la galerie.
   const states = galleryOf(plugin);
-  // Visite de l'interface : la fenêtre principale d'abord (avec l'accroche
-  // pour légende quand la galerie ne la décrit pas), puis les autres écrans.
-  const [heroW0, heroH0] = imageSize(plugin.slug, 'ui-hero.webp');
-  const tour: UIState[] =
+  const [heroW, heroH] = imageSize(plugin.slug, 'ui-hero.webp');
+  const screens: UIState[] =
     assets.hero && !states.some((s) => s.file === 'ui-hero.webp')
-      ? [{ file: 'ui-hero.webp', label: plugin.tagline, width: heroW0, height: heroH0 }, ...states]
+      ? [{ file: 'ui-hero.webp', label: plugin.tagline, width: heroW, height: heroH }, ...states]
       : states;
   // Encadrés propres à un plugin (mode d'emploi, conseils), dans lib/i18n.ts.
   type Encadre = { kind: string; title: string; body: string };
   const encadres = (tx.callouts as Record<string, readonly Encadre[] | undefined>)[plugin.slug] ?? [];
-  // Fenêtre paysage (Kick Lock) : la colonne de l'image s'élargit, sinon
-  // elle ne fait qu'un bandeau de 250 px de haut à côté du texte.
-  const paysage = heroIsLandscape(plugin.slug);
   const estInstrument = plugin.type === 'instrument';
   const usage = tx.usage[plugin.slug as keyof typeof tx.usage];
   const oses = availableOS(plugin);
+  const formats = Array.from(new Set(oses.flatMap((os) => plugin.downloads[os].formats)));
+  const sansAax = !formats.includes('AAX');
   const { accent, accent2 } = plugin.colors;
+  const chip =
+    'rounded-full border border-cream/15 bg-cream/[0.05] px-3 py-1 text-xs font-semibold text-cream/80';
 
   return (
     // reducedMotion="user" : framer-motion fige les déplacements quand le
@@ -74,13 +87,13 @@ export default function PluginDetail({
         {/* Halos aux couleurs du plugin, discrets (le fond reste celui du site) */}
         <div
           aria-hidden
-          className="halo left-[12%] top-[8%] h-80 w-80"
-          style={{ background: accent, opacity: 0.22 }}
+          className="halo left-[8%] top-[6%] h-80 w-80"
+          style={{ background: accent, opacity: 0.2 }}
         />
         <div
           aria-hidden
-          className="halo right-[10%] top-[45%] h-72 w-72"
-          style={{ background: accent2, opacity: 0.22 }}
+          className="halo right-[8%] top-[40%] h-72 w-72"
+          style={{ background: accent2, opacity: 0.2 }}
         />
 
         <div className="relative mx-auto max-w-6xl px-6">
@@ -92,117 +105,159 @@ export default function PluginDetail({
             {tx.backToPlugins}
           </Link>
 
-          {/* ── HERO ─────────────────────────────────────────────── */}
-          <div
-            className={`mt-8 grid items-center gap-10 sm:gap-14 ${
-              paysage ? 'lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.25fr)] lg:gap-12' : 'lg:grid-cols-2'
-            }`}
-          >
-            <div className="order-2 lg:order-1">
+          {/* ── HERO : le plugin + la carte de téléchargement ───────── */}
+          <div className="mt-6 grid items-center gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10">
+            <ProductStage plugin={plugin} hasHero={assets.hero} hasMascot={assets.mascot} dx={dx} />
+
+            <aside className="rounded-[1.75rem] border border-cream/12 bg-night-soft/70 p-6 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] backdrop-blur sm:p-7">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-block rounded-full border border-cream/15 bg-cream/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-gold">
-                  {tx.eyebrow} · {tx.free}
+                <span className="rounded-full border border-cream/15 bg-cream/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
+                  {tx.eyebrow}
                 </span>
                 <span
-                  className="inline-block rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-night"
+                  className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-night"
                   style={{ background: estInstrument ? accent2 : accent }}
                 >
                   {estInstrument ? tx.instrument : tx.effect}
                 </span>
               </div>
-              <h1 className="retro-title mt-5 text-5xl sm:text-6xl">{plugin.name}</h1>
-              <p className="mt-4 text-lg text-cream/80">{t(plugin.tagline)}</p>
-              <p className="mt-5 leading-relaxed text-cream/65">{t(plugin.description)}</p>
+              <h1 className="retro-title mt-4 text-4xl sm:text-5xl">{plugin.name}</h1>
+              <p className="mt-2 text-cream/75">{t(plugin.tagline)}</p>
 
+              <p
+                className="mt-5 bg-clip-text font-display text-3xl font-bold text-transparent"
+                style={{ backgroundImage: `linear-gradient(90deg, ${accent}, ${accent2})` }}
+              >
+                {dx.free}
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {oses.map((os) => (
+                  <span key={os} className={chip}>
+                    {OS_LABEL[os]}
+                  </span>
+                ))}
+                {formats.map((f) => (
+                  <span key={f} className={chip}>
+                    {f}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-cream/40">
+                {tx.version} {plugin.version}
+              </p>
+
+              <a
+                href="#telecharger"
+                style={{ backgroundImage: `linear-gradient(90deg, ${accent}, ${accent2})` }}
+                className="mt-5 block rounded-full px-6 py-3.5 text-center text-sm font-bold text-cream shadow-lg transition-transform hover:scale-[1.03]"
+              >
+                {tx.download}
+              </a>
+              <Link
+                href="/plugins/installation"
+                className="mt-3 block text-center text-sm font-semibold text-cream/65 underline-offset-4 transition-colors hover:text-gold hover:underline"
+              >
+                {tx.installGuide}
+              </Link>
+
+              <ul className="mt-5 space-y-2 border-t border-cream/10 pt-5 text-sm text-cream/65">
+                <li className="flex items-start gap-2.5">
+                  <MonitorSmartphone
+                    className="mt-0.5 h-4 w-4 flex-none"
+                    style={{ color: accent }}
+                    aria-hidden
+                  />
+                  {oses.map((o) => OS_LABEL[o]).join(' · ')}
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 flex-none" style={{ color: accent }} aria-hidden />
+                  {formats.join(' · ')}
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Mail className="mt-0.5 h-4 w-4 flex-none" style={{ color: accent }} aria-hidden />
+                  {dx.trustEmail}
+                </li>
+              </ul>
+            </aside>
+          </div>
+
+          {/* ── COMPATIBILITÉ ─────────────────────────────────────── */}
+          <Reveal className="mt-16">
+            <div className="flex flex-col gap-4 rounded-[1.5rem] border border-cream/10 bg-cream/[0.03] p-5 sm:p-6 md:flex-row md:items-center md:gap-8">
+              <div className="flex-none">
+                <p className="text-xs font-bold uppercase tracking-[0.22em]" style={{ color: accent }}>
+                  {dx.madeFor}
+                </p>
+                <p className="mt-1 text-xs text-cream/45">
+                  {dx.madeForNote}
+                  {sansAax && <> {dx.noAax}</>}
+                </p>
+              </div>
+              <ul className="flex flex-wrap gap-2">
+                {DAWS.map((d) => (
+                  <li
+                    key={d}
+                    className="rounded-full border border-cream/12 px-3.5 py-1.5 text-sm font-semibold text-cream/80"
+                  >
+                    {d}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+
+          {/* ── LE PLUGIN ─────────────────────────────────────────── */}
+          <section className="mt-20 grid gap-6 lg:grid-cols-[minmax(0,0.55fr)_minmax(0,1.45fr)] lg:gap-12">
+            <Reveal>
+              <h2 className="font-display text-3xl font-bold text-cream">{dx.about}</h2>
+            </Reveal>
+            <Reveal delay={0.05}>
+              <p className="text-lg leading-relaxed text-cream/75">{t(plugin.description)}</p>
               {usage && (
                 <p className="mt-4 flex items-start gap-2.5 rounded-2xl border border-cream/12 bg-cream/[0.04] px-4 py-3 text-sm text-cream/75">
                   <Info className="mt-0.5 h-4 w-4 flex-none text-gold" aria-hidden />
                   {usage}
                 </p>
               )}
-
               {(plugin.latency_note || plugin.latency_ms != null) && (
-                <p className="mt-2 text-xs text-cream/45">
+                <p className="mt-3 text-xs text-cream/45">
                   {tx.latency} :{' '}
                   {plugin.latency_note
                     ? t(plugin.latency_note)
                     : `${lang === 'fr' ? String(plugin.latency_ms).replace('.', ',') : plugin.latency_ms} ms`}
                 </p>
               )}
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a
-                  href="#telecharger"
-                  style={{ backgroundImage: `linear-gradient(90deg, ${accent}, ${accent2})` }}
-                  className="rounded-full px-7 py-3.5 text-sm font-bold text-cream shadow-lg transition-transform hover:scale-105"
-                >
-                  {tx.download}
-                </a>
-                <Link
-                  href="/plugins/installation"
-                  className="rounded-full border border-cream/25 px-7 py-3.5 text-sm font-bold text-cream/85 transition-colors hover:border-gold hover:text-gold"
-                >
-                  {tx.installGuide}
-                </Link>
-              </div>
-
-              <p className="mt-5 text-xs uppercase tracking-[0.2em] text-cream/40">
-                {tx.version} {plugin.version} · {oses.map((o) => OS_LABEL[o]).join(' · ')} ·{' '}
-                {plugin.downloads.macos.formats.join(' · ')}
-              </p>
-            </div>
-
-            <div className="order-1 flex min-w-0 justify-center lg:order-2">
-              <PluginStage
-                plugin={plugin}
-                poses={assets.poses}
-                hasHero={assets.hero}
-                hasMascot={assets.mascot}
-                tx={dx}
-              />
-            </div>
-          </div>
-
-          {/* ── POINTS FORTS ─────────────────────────────────────── */}
-          <section className="mt-24">
-            <Reveal>
-              <h2 className="font-display text-3xl font-bold text-cream">{tx.highlights}</h2>
             </Reveal>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {features.map((f, i) => (
-                <Reveal key={f} delay={i * 0.05}>
-                  {/* Chaque point fort tourne un petit knob jusqu'à sa place */}
-                  <div className="group relative flex h-full items-center gap-4 overflow-hidden rounded-2xl border border-cream/10 bg-cream/[0.04] p-5 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-cream/25">
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute -left-10 -top-10 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-40"
-                      style={{ background: i % 2 ? accent2 : accent }}
-                    />
-                    <KnobMotif
-                      value={(i + 1) / (features.length + 1)}
-                      color={i % 2 ? accent2 : accent}
-                      calm={calm}
-                    />
-                    <p className="relative text-cream/80">{f}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
           </section>
 
-          {/* ── VISITE DE L'INTERFACE ────────────────────────────── */}
-          {tour.length > 0 && (
+          {/* ── TA PREMIÈRE MINUTE ───────────────────────────────── */}
+          {assets.hero && (
             <section className="mt-24">
               <Reveal>
                 <span className="text-xs font-semibold uppercase tracking-[0.25em]" style={{ color: accent }}>
-                  {dx.tourEyebrow}
+                  {dx.firstMinuteEyebrow}
                 </span>
-                <h2 className="mt-2 font-display text-3xl font-bold text-cream">{dx.tourTitle}</h2>
-                <p className="mt-2 max-w-xl text-cream/60">{dx.tourIntro}</p>
+                <h2 className="mt-2 font-display text-3xl font-bold text-cream">{dx.firstMinute}</h2>
               </Reveal>
-              <Reveal delay={0.05} className="mt-8">
-                <InterfaceTour plugin={plugin} steps={tour} tx={dx} />
+              <div className="mt-8">
+                <FirstMinute plugin={plugin} features={features} usage={usage} dx={dx} />
+              </div>
+            </section>
+          )}
+
+          {/* ── POINTS FORTS EN CHAÎNE ───────────────────────────── */}
+          {features.length > 0 && (
+            <section className="mt-24">
+              <Reveal>
+                <span className="text-xs font-semibold uppercase tracking-[0.25em]" style={{ color: accent }}>
+                  {dx.chainEyebrow}
+                </span>
+                <h2 className="mt-2 font-display text-3xl font-bold text-cream">{tx.highlights}</h2>
               </Reveal>
+              <div className="mt-8">
+                <FeatureChain plugin={plugin} features={features} screens={screens} dx={dx} />
+              </div>
             </section>
           )}
 
@@ -237,43 +292,19 @@ export default function PluginDetail({
           )}
 
           {/* ── PRESETS ──────────────────────────────────────────── */}
-          <section className="mt-20">
-            <Reveal>
-              <h2 className="font-display text-3xl font-bold text-cream">
-                {plugin.slug === 'sing-it-back' ? tx.styles : tx.presets}
-              </h2>
-            </Reveal>
-            <Reveal delay={0.05} className="mt-6">
-              <PresetMarquee presets={plugin.presets} accent={accent} accent2={accent2} />
-            </Reveal>
-          </section>
-
-          {/* ── LA MASCOTTE ET SES POSES ─────────────────────────── */}
-          {assets.poses.length > 0 && (
-            <section className="relative mt-24">
-              <div
-                aria-hidden
-                className="halo left-1/2 top-1/3 h-72 w-[70%] -translate-x-1/2"
-                style={{ background: `linear-gradient(90deg, ${accent}, ${accent2})`, opacity: 0.12 }}
-              />
-              <Reveal className="relative flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <span
-                    className="text-xs font-semibold uppercase tracking-[0.25em]"
-                    style={{ color: accent }}
-                  >
-                    {dx.mascotEyebrow}
-                  </span>
-                  <h2 className="mt-2 font-display text-3xl font-bold text-cream">{plugin.mascot}</h2>
-                  <p className="mt-1 text-sm text-cream/55">
-                    {dx.posesCount.replace('{n}', String(assets.poses.length))}
-                  </p>
-                </div>
-                <GrooveMeter from={accent} to={accent2} bars={18} seed={7} className="h-10 w-40 opacity-70" />
+          {plugin.presets.length > 0 && (
+            <section className="mt-20">
+              <Reveal className="flex items-baseline gap-3">
+                <h2 className="font-display text-3xl font-bold text-cream">
+                  {plugin.slug === 'sing-it-back' ? tx.styles : tx.presets}
+                </h2>
+                <span className="text-sm font-semibold" style={{ color: accent }}>
+                  {fill(dx.presetsCount, { n: plugin.presets.length })}
+                </span>
               </Reveal>
-              <div className="relative mt-8">
-                <MascotPoses plugin={plugin} poses={assets.poses} tx={dx} />
-              </div>
+              <Reveal delay={0.05} className="mt-6">
+                <PresetMarquee presets={plugin.presets} accent={accent} accent2={accent2} />
+              </Reveal>
             </section>
           )}
 
@@ -345,6 +376,39 @@ export default function PluginDetail({
               })}
             </div>
           </section>
+
+          {/* ── LE RESTE DE LA SUITE ─────────────────────────────── */}
+          {others.length > 0 && (
+            <section className="mt-24">
+              <Reveal className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">
+                    {dx.suiteEyebrow}
+                  </span>
+                  <h2 className="mt-2 font-display text-3xl font-bold text-cream">{dx.suiteRest}</h2>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {suitePublished && (
+                    <Link
+                      href="/plugins/suite"
+                      className="rounded-full bg-gradient-to-r from-magenta to-coral px-5 py-2.5 text-sm font-bold text-cream transition-transform hover:scale-105"
+                    >
+                      {tx.suiteCta}
+                    </Link>
+                  )}
+                  <Link
+                    href="/plugins"
+                    className="rounded-full border border-cream/25 px-5 py-2.5 text-sm font-bold text-cream/85 transition-colors hover:border-gold hover:text-gold"
+                  >
+                    {tx.backToPlugins}
+                  </Link>
+                </div>
+              </Reveal>
+              <div className="mt-8">
+                <SuiteCarousel plugins={others} dx={dx} />
+              </div>
+            </section>
+          )}
         </div>
       </main>
     </MotionConfig>

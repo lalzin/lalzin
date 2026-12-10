@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { defaultContent } from '@/lib/content';
-import { availableOS, hasImage, mascotPoses, pluginImage, OS_LABEL } from '@/lib/plugins';
-import { getPlugin, getPlugins, getPublishedSlugs } from '@/lib/pluginConfig';
+import { availableOS, hasImage, pluginImage, OS_LABEL } from '@/lib/plugins';
+import { getPlugin, getPlugins, getPublishedSlugs, getSuite } from '@/lib/pluginConfig';
 import { turnstileSiteKey } from '@/lib/publicConfig';
 import PluginDetail from './PluginDetail';
 
@@ -83,8 +83,8 @@ export default async function PluginPage({
           // passe de ce qui manque au lieu d'afficher une image cassée.
           hero: hasImage(plugin.slug, 'ui-hero.webp'),
           mascot: hasImage(plugin.slug, 'mascot.webp'),
-          poses: mascotPoses(plugin.slug),
         }}
+        suitePublished={Boolean(await getSuite())}
       />
     </>
   );

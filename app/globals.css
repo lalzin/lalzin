@@ -134,15 +134,14 @@ body {
 }
 
 
-/* ── Page d'un plugin : motifs animés (vumètre, bandeau de presets) ─── */
-.gk-meter-bar {
-  transform-origin: bottom;
-  animation: gk-meter var(--gk-d, 1.1s) ease-in-out var(--gk-delay, 0s) infinite alternate;
+/* ── Page d'un plugin : signal qui défile, mascotte, bandeau de presets ── */
+.gk-flow {
+  /* Une boucle du signal (200 unités du SVG) par période : aucun raccord visible */
+  animation: gk-flow 3.2s linear infinite;
 }
-@keyframes gk-meter {
-  0% { transform: scaleY(0.18); }
-  45% { transform: scaleY(var(--gk-peak, 0.9)); }
-  100% { transform: scaleY(0.35); }
+@keyframes gk-flow {
+  from { transform: translateX(0); }
+  to { transform: translateX(200px); }
 }
 .gk-float {
   animation: gk-float 6.5s ease-in-out infinite;
@@ -184,7 +183,7 @@ body {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .gk-meter-bar,
+  .gk-flow,
   .gk-float,
   .gk-marquee-track,
   .gk-progress {
