@@ -17,10 +17,6 @@ type Cles =
   | 'madeFor'
   | 'madeForNote'
   | 'noAax'
-  | 'session'
-  | 'sessionEyebrow'
-  | 'sessionPoint'
-  | 'sessionHint'
   | 'chainEyebrow'
   | 'chainPause'
   | 'chainPlay'
@@ -50,10 +46,6 @@ export const DETAIL_TEXT: Record<'fr' | 'en', DetailText> = {
     madeFor: 'Fait pour ton DAW',
     madeForNote: 'Tout DAW qui charge du VST3 ou de l’AU.',
     noAax: 'Pas de version Pro Tools (AAX).',
-    session: 'Dans ta session',
-    sessionEyebrow: 'Automation',
-    sessionPoint: 'Point d’automation {n}',
-    sessionHint: 'Tire les points · clique sur les pistes',
     chainEyebrow: 'Ce qu’il fait',
     chainPause: 'Mettre le défilement en pause',
     chainPlay: 'Reprendre le défilement',
@@ -80,10 +72,6 @@ export const DETAIL_TEXT: Record<'fr' | 'en', DetailText> = {
     madeFor: 'Made for your DAW',
     madeForNote: 'Any DAW that loads VST3 or AU.',
     noAax: 'No Pro Tools (AAX) version.',
-    session: 'In your session',
-    sessionEyebrow: 'Automation',
-    sessionPoint: 'Automation point {n}',
-    sessionHint: 'Drag the points · click the tracks',
     chainEyebrow: 'What it does',
     chainPause: 'Pause the slideshow',
     chainPlay: 'Resume the slideshow',
