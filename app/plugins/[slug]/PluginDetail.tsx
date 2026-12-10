@@ -7,6 +7,7 @@ import { useContent } from '@/components/providers/ContentProvider';
 import DownloadForm from '@/components/plugins/DownloadForm';
 import ProductStage from '@/components/plugins/detail/ProductStage';
 import InSession from '@/components/plugins/detail/InSession';
+import { SHOWCASES } from '@/components/plugins/detail/showcase';
 import FeatureChain from '@/components/plugins/detail/FeatureChain';
 import PresetMarquee from '@/components/plugins/detail/PresetMarquee';
 import SuiteCarousel from '@/components/plugins/detail/SuiteCarousel';
@@ -58,6 +59,7 @@ export default function PluginDetail({
   const { t, ui, lang } = useContent();
   const tx = ui.plugins;
   const dx = DETAIL_TEXT[lang] ?? DETAIL_TEXT.fr;
+  const vitrine = SHOWCASES[plugin.slug];
   const features = plugin.features[lang] ?? plugin.features.fr;
   // Écrans de l'interface : la fenêtre principale d'abord, puis la galerie.
   const states = galleryOf(plugin);
@@ -231,19 +233,33 @@ export default function PluginDetail({
             </Reveal>
           </section>
 
-          {/* ── DANS TA SESSION ──────────────────────────────────── */}
-          {assets.hero && (
+          {/* ── VITRINE PROPRE AU PLUGIN (sinon session de DAW) ──── */}
+          {vitrine ? (
             <section className="mt-24">
               <Reveal>
                 <span className="text-xs font-semibold uppercase tracking-[0.25em]" style={{ color: accent }}>
-                  {dx.sessionEyebrow}
+                  {t(vitrine.eyebrow)}
                 </span>
-                <h2 className="mt-2 font-display text-3xl font-bold text-cream">{dx.session}</h2>
+                <h2 className="mt-2 font-display text-3xl font-bold text-cream">{t(vitrine.title)}</h2>
               </Reveal>
               <div className="mt-8">
-                <InSession plugin={plugin} dx={dx} />
+                <vitrine.Comp plugin={plugin} />
               </div>
             </section>
+          ) : (
+            assets.hero && (
+              <section className="mt-24">
+                <Reveal>
+                  <span className="text-xs font-semibold uppercase tracking-[0.25em]" style={{ color: accent }}>
+                    {dx.sessionEyebrow}
+                  </span>
+                  <h2 className="mt-2 font-display text-3xl font-bold text-cream">{dx.session}</h2>
+                </Reveal>
+                <div className="mt-8">
+                  <InSession plugin={plugin} dx={dx} />
+                </div>
+              </section>
+            )
           )}
 
           {/* ── POINTS FORTS EN CHAÎNE ───────────────────────────── */}
