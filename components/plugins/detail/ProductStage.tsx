@@ -231,8 +231,11 @@ export default function ProductStage({
           )}
         </p>
       )}
-      {spec && surHero && (
-        <p className="mt-3 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cream/55">
+      {spec && (
+        <p
+          aria-hidden={!surHero}
+          className={`${surHero ? '' : 'invisible'} mt-3 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cream/55`}
+        >
           <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
           {dx.knobHint}
           <span aria-hidden>·</span>
