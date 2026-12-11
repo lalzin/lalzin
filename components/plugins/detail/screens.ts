@@ -4,9 +4,11 @@
  * (le panneau ROOM de Ballroom, les effets de Crackle, les moteurs de
  * Slapper…). Rien n'est simulé : ce ne sont que les captures existantes.
  *
- * Zones en % de la capture : [gauche, haut, droite, bas], relevées sur les
- * images de public/images/plugins/<slug>/ (même taille pour tous les écrans
- * d'un plugin).
+ * Zones en % de la capture : [gauche, haut, droite, bas], calculées sur les
+ * vrais composants de l'éditeur (bounds-<écran>.txt écrits par les outils de
+ * captures du projet groove-knobs, `<plugin>_screenshots --web`), pas à
+ * l'œil. Même taille pour tous les écrans d'un plugin, et chaque écran est
+ * rendu dans l'état du hero : seul le panneau ouvert change.
  *
  * `bascule` : un second clic sur le bouton referme (retour à l'écran
  * principal), comme un panneau ou un interrupteur. `groupe` : écrans pour
@@ -33,38 +35,86 @@ export type Ecrans = {
   presets?: { gauche: Zone['r']; droite: Zone['r']; ecrans: string[] };
 };
 
-/** Flèches de preset des fenêtres « portrait » (canevas 420 x 520). */
-const FLECHES_PORTRAIT = { gauche: [2, 91, 15.5, 99] as Zone['r'], droite: [84.5, 91, 98, 99] as Zone['r'] };
+/** Flèches de preset des fenêtres « portrait » (canevas 420 x 520, PresetBar). */
+const FLECHES_PORTRAIT = {
+  gauche: [3.57, 91.92, 14.52, 98.46] as Zone['r'],
+  droite: [85.48, 91.92, 96.43, 98.46] as Zone['r'],
+};
+
+/** Le bouton « … » des fenêtres portrait (362, 418, 46 x 26). */
+const PLUS: Zone['r'] = [86.19, 80.38, 97.14, 85.38];
+
+/* Head Spin : la grille SHAPE (4 x 2 cases, canevas 760 x 480). */
+const HS_X = [1.84, 7.57, 13.29, 19.01, 24.74];
+const HS_Y = [58.96, 69.06, 79.17];
+const caseHs = (k: number): Zone['r'] => [HS_X[k % 4], HS_Y[Math.floor(k / 4)], HS_X[(k % 4) + 1], HS_Y[Math.floor(k / 4) + 1]];
+const HS_FORMES = [
+  'ui-shape-oval.webp',
+  'ui-shape-triangle.webp',
+  'ui-shape-square.webp',
+  'ui-shape-eight.webp',
+  'ui-shape-star.webp',
+];
+/** Écrans Head Spin dans l'état du hero (Merry-Go-Round) : la grille y mène. */
+const HS_ETAT_HERO = [HERO, ...HS_FORMES, 'ui-custom.webp', 'ui-draw.webp'];
+
+/* Slapper : la colonne ENGINE (8, 66, 74 x 132 ; légende de 13 px, 4 cases). */
+const SL_Y = [15.19, 20.91, 26.63, 32.36, 38.08];
+const moteur = (i: number): Zone['r'] => [1.9, SL_Y[i], 19.52, SL_Y[i + 1]];
+const SL_MOTEURS = [HERO, 'ui-engine-analog.webp', 'ui-engine-fm.webp', 'ui-engine-pulse.webp'];
 
 export const ECRANS: Record<string, Ecrans> = {
   ballroom: {
     zones: [
       {
-        r: [81, 80, 98, 87],
+        r: [80, 79.62, 99.52, 87.31],
         vers: 'ui-room.webp',
         nom: { fr: 'ROOM : le panneau de la salle', en: 'ROOM: the room panel' },
         bascule: true,
-        groupe: ['ui-room.webp', 'ui-late.webp'],
+        groupe: ['ui-room.webp', 'ui-room-early.webp', 'ui-room-late.webp'],
       },
       {
-        r: [5.5, 15.5, 34, 21],
+        r: [5.48, 15.77, 34.05, 20.77],
         vers: 'ui-room.webp',
-        nom: { fr: 'Onglet MAIN', en: 'MAIN tab' },
-        sur: ['ui-room.webp', 'ui-late.webp'],
+        nom: { fr: 'Onglet MAIN : déclin, MODE, CLEAR', en: 'MAIN tab: decay, MODE, CLEAR' },
+        sur: ['ui-room.webp', 'ui-room-early.webp', 'ui-room-late.webp'],
       },
       {
-        r: [65.5, 15.5, 94, 21],
-        vers: 'ui-late.webp',
-        nom: { fr: 'Onglet LATE', en: 'LATE tab' },
-        sur: ['ui-room.webp', 'ui-late.webp'],
+        r: [35.48, 15.77, 64.05, 20.77],
+        vers: 'ui-room-early.webp',
+        nom: { fr: 'Onglet EARLY : premières réflexions', en: 'EARLY tab: early reflections' },
+        sur: ['ui-room.webp', 'ui-room-early.webp', 'ui-room-late.webp'],
+      },
+      {
+        r: [65.48, 15.77, 94.05, 20.77],
+        vers: 'ui-room-late.webp',
+        nom: { fr: 'Onglet LATE : la queue, FREEZE', en: 'LATE tab: the tail, FREEZE' },
+        sur: ['ui-room.webp', 'ui-room-early.webp', 'ui-room-late.webp'],
       },
     ],
     presets: { ...FLECHES_PORTRAIT, ecrans: [HERO, 'ui-mirror.webp'] },
   },
+  'boogie-trio': {
+    zones: [
+      {
+        r: PLUS,
+        vers: 'ui-settings.webp',
+        nom: { fr: '« … » : tous les réglages', en: '“…”: every setting' },
+        bascule: true,
+        sur: [HERO, 'ui-settings.webp'],
+      },
+      {
+        r: [88.1, 11.35, 94.29, 15.96],
+        vers: HERO,
+        nom: { fr: 'Fermer le panneau', en: 'Close the panel' },
+        sur: ['ui-settings.webp'],
+      },
+    ],
+  },
   crackle: {
     zones: [
       {
-        r: [86, 80, 97.5, 85.5],
+        r: PLUS,
         vers: 'ui-effects.webp',
         nom: { fr: '« … » : tous les effets', en: '“…”: every effect' },
         bascule: true,
@@ -72,58 +122,123 @@ export const ECRANS: Record<string, Ecrans> = {
     ],
     presets: { ...FLECHES_PORTRAIT, ecrans: [HERO, 'ui-radio.webp', 'ui-crushed.webp'] },
   },
+  'pew-pew': {
+    zones: [
+      {
+        r: [4.29, 47.69, 15.24, 52.69],
+        vers: 'ui-settings.webp',
+        nom: { fr: '« … » : tous les réglages', en: '“…”: every setting' },
+        sur: [HERO],
+      },
+      // (ouvert, le bouton passe dans le coin du panneau et le referme de là)
+      {
+        r: [3.81, 10.77, 14.76, 15.38],
+        vers: HERO,
+        nom: { fr: '« … » : fermer le panneau', en: '“…”: close the panel' },
+        sur: ['ui-settings.webp'],
+      },
+    ],
+  },
   slapper: {
     zones: [
-      { r: [2, 15.8, 19, 21.2], vers: HERO, nom: { fr: 'Moteur STRING', en: 'STRING engine' } },
-      { r: [2, 21.4, 19, 26.7], vers: 'ui-analog.webp', nom: { fr: 'Moteur ANALOG', en: 'ANALOG engine' } },
-      { r: [2, 26.9, 19, 32], vers: 'ui-fm.webp', nom: { fr: 'Moteur FM', en: 'FM engine' } },
-      { r: [2, 32.2, 19, 37.4], vers: 'ui-pulse.webp', nom: { fr: 'Moteur PULSE', en: 'PULSE engine' } },
+      { r: moteur(0), vers: HERO, nom: { fr: 'Moteur STRING', en: 'STRING engine' }, sur: SL_MOTEURS },
+      { r: moteur(1), vers: 'ui-engine-analog.webp', nom: { fr: 'Moteur ANALOG', en: 'ANALOG engine' }, sur: SL_MOTEURS },
+      { r: moteur(2), vers: 'ui-engine-fm.webp', nom: { fr: 'Moteur FM', en: 'FM engine' }, sur: SL_MOTEURS },
+      { r: moteur(3), vers: 'ui-engine-pulse.webp', nom: { fr: 'Moteur PULSE', en: 'PULSE engine' }, sur: SL_MOTEURS },
+      {
+        r: PLUS,
+        vers: 'ui-settings.webp',
+        nom: { fr: '« … » : tous les réglages', en: '“…”: every setting' },
+        bascule: true,
+        sur: [HERO, 'ui-settings.webp'],
+      },
     ],
   },
   'daft-chunk': {
     zones: [
-      { r: [39.6, 47.4, 46.3, 51.2], vers: 'ui-sound.webp', nom: { fr: 'Onglet SOUND', en: 'SOUND tab' } },
-      { r: [46.3, 47.4, 52.2, 51.2], vers: 'ui-slice.webp', nom: { fr: 'Onglet SLICE', en: 'SLICE tab' } },
-      { r: [52.2, 47.4, 62.1, 51.2], vers: HERO, nom: { fr: 'Onglet SEQUENCE', en: 'SEQUENCE tab' } },
-      { r: [62.1, 47.4, 66.2, 51.2], vers: 'ui-fx.webp', nom: { fr: 'Onglet FX', en: 'FX tab' } },
+      { r: [39.53, 47.58, 45.81, 50.91], vers: 'ui-tab-sound.webp', nom: { fr: 'Onglet SOUND', en: 'SOUND tab' } },
+      { r: [46.16, 47.58, 51.98, 50.91], vers: 'ui-tab-slice.webp', nom: { fr: 'Onglet SLICE', en: 'SLICE tab' } },
+      { r: [52.33, 47.58, 61.4, 50.91], vers: HERO, nom: { fr: 'Onglet SEQUENCE', en: 'SEQUENCE tab' } },
+      { r: [61.74, 47.58, 66.16, 50.91], vers: 'ui-tab-fx.webp', nom: { fr: 'Onglet FX', en: 'FX tab' } },
     ],
   },
   'head-spin': {
     zones: [
-      { r: [2.3, 59.5, 8, 68.8], vers: HERO, nom: { fr: 'Forme : rond', en: 'Shape: circle' } },
-      { r: [2.3, 69.8, 8, 79], vers: 'ui-eight.webp', nom: { fr: 'Forme : huit', en: 'Shape: figure eight' } },
-      { r: [13.6, 69.8, 19.2, 79], vers: 'ui-custom.webp', nom: { fr: 'Forme dessinée', en: 'Drawn shape' } },
+      { r: caseHs(0), vers: HERO, nom: { fr: 'Forme : rond', en: 'Shape: circle' }, sur: HS_ETAT_HERO },
+      { r: caseHs(1), vers: HS_FORMES[0], nom: { fr: 'Forme : ovale', en: 'Shape: oval' }, sur: HS_ETAT_HERO },
+      { r: caseHs(2), vers: HS_FORMES[1], nom: { fr: 'Forme : triangle', en: 'Shape: triangle' }, sur: HS_ETAT_HERO },
+      { r: caseHs(3), vers: HS_FORMES[2], nom: { fr: 'Forme : carré', en: 'Shape: square' }, sur: HS_ETAT_HERO },
+      { r: caseHs(4), vers: HS_FORMES[3], nom: { fr: 'Forme : huit', en: 'Shape: figure eight' }, sur: HS_ETAT_HERO },
+      { r: caseHs(5), vers: HS_FORMES[4], nom: { fr: 'Forme : étoile', en: 'Shape: star' }, sur: HS_ETAT_HERO },
+      { r: caseHs(6), vers: 'ui-custom.webp', nom: { fr: 'Forme dessinée', en: 'Drawn shape' }, sur: HS_ETAT_HERO },
+      {
+        r: caseHs(7),
+        vers: 'ui-draw.webp',
+        nom: { fr: 'Crayon : dessine le trajet', en: 'Pencil: draw the path' },
+        bascule: true,
+        sur: HS_ETAT_HERO,
+      },
+      // CUSTOM s'allume quand le mouvement change ; un clic rend celui du preset
+      {
+        r: [12.63, 91.67, 24.74, 98.75],
+        vers: HERO,
+        nom: { fr: 'CUSTOM : retour au mouvement du preset', en: 'CUSTOM: back to the preset’s motion' },
+        sur: [...HS_FORMES, 'ui-custom.webp'],
+      },
     ],
-    presets: { gauche: [27, 91.5, 34.5, 98.5], droite: [67.5, 91.5, 75, 98.5], ecrans: [HERO, 'ui-behind.webp'] },
+    presets: {
+      gauche: [26.97, 91.67, 33.03, 98.75],
+      droite: [66.97, 91.67, 73.03, 98.75],
+      ecrans: [HERO, 'ui-behind.webp'],
+    },
   },
   'kick-lock': {
     zones: [
       {
-        r: [64.3, 58, 75.5, 63.8],
+        r: [64.21, 57.92, 75.53, 64.58],
         vers: 'ui-sidechain.webp',
         nom: { fr: 'PHASE : éteint, sidechain simple', en: 'PHASE: off, plain sidechain' },
         bascule: true,
       },
       {
-        r: [64.3, 72.6, 75.5, 78.4],
+        r: [64.21, 72.92, 75.53, 78.33],
         vers: 'ui-live.webp',
         nom: { fr: 'PRECISE / LIVE', en: 'PRECISE / LIVE' },
         bascule: true,
       },
       {
-        r: [77.3, 59.6, 88, 64.8],
+        r: [77.63, 57.08, 87.89, 65],
         vers: 'ui-curve.webp',
         nom: { fr: 'SHAPE : courbe de ducking', en: 'SHAPE: ducking curve' },
         bascule: true,
       },
+      // les knobs du haut s'expliquent sur l'oscilloscope quand on les tourne
       {
-        r: [78, 15.5, 87, 30.5],
+        r: [78.42, 15.83, 86.84, 30],
         vers: 'ui-explain.webp',
-        nom: { fr: 'TARGET : chaque réglage expliqué', en: 'TARGET: every setting explained' },
+        nom: { fr: 'TARGET expliqué', en: 'TARGET explained' },
         bascule: true,
       },
       {
-        r: [6.8, 83, 20, 88],
+        r: [89.47, 15.83, 97.89, 30],
+        vers: 'ui-explain-offset.webp',
+        nom: { fr: 'OFFSET expliqué', en: 'OFFSET explained' },
+        bascule: true,
+      },
+      {
+        r: [78.42, 33.33, 86.84, 47.5],
+        vers: 'ui-explain-subcut.webp',
+        nom: { fr: 'SUB CUT expliqué', en: 'SUB CUT explained' },
+        bascule: true,
+      },
+      {
+        r: [89.47, 33.33, 97.89, 47.5],
+        vers: 'ui-explain-wavestart.webp',
+        nom: { fr: 'WAVE START expliqué', en: 'WAVE START explained' },
+        bascule: true,
+      },
+      {
+        r: [6.71, 80.42, 19.87, 88.33],
         vers: 'ui-mono.webp',
         nom: { fr: 'MONO BELOW', en: 'MONO BELOW' },
         bascule: true,
@@ -133,10 +248,30 @@ export const ECRANS: Record<string, Ecrans> = {
   'sing-it-back': {
     zones: [
       {
-        r: [1.8, 58.6, 20.4, 62.8],
+        r: [78.57, 74.23, 97.62, 79.23],
+        vers: 'ui-voices.webp',
+        nom: { fr: 'VOICES : réglage voix par voix', en: 'VOICES: voice by voice' },
+        sur: [HERO, 'ui-advanced.webp'],
+      },
+      {
+        r: PLUS,
+        vers: 'ui-advanced.webp',
+        nom: { fr: '« … » : les réglages de la foule', en: '“…”: the crowd settings' },
+        bascule: true,
+        sur: [HERO, 'ui-advanced.webp'],
+      },
+      {
+        r: [90, 12.5, 96.19, 17.12],
+        vers: HERO,
+        nom: { fr: 'Fermer le panneau VOICES', en: 'Close the VOICES panel' },
+        sur: ['ui-voices.webp'],
+      },
+      {
+        r: [1.43, 55.77, 20.48, 63.08],
         vers: 'ui-gospel.webp',
         nom: { fr: 'STYLE : Gospel', en: 'STYLE: Gospel' },
         bascule: true,
+        sur: [HERO, 'ui-gospel.webp'],
       },
     ],
   },

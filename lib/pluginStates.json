@@ -43,6 +43,8 @@
     "states": [
       "ui-late.webp",
       "ui-mirror.webp",
+      "ui-room-early.webp",
+      "ui-room-late.webp",
       "ui-room.webp"
     ],
     "images": {
@@ -78,6 +80,14 @@
         560,
         693
       ],
+      "ui-room-early.webp": [
+        560,
+        693
+      ],
+      "ui-room-late.webp": [
+        560,
+        693
+      ],
       "ui-room.webp": [
         560,
         693
@@ -87,7 +97,8 @@
   "boogie-trio": {
     "states": [
       "ui-25.webp",
-      "ui-100.webp"
+      "ui-100.webp",
+      "ui-settings.webp"
     ],
     "images": {
       "card-square.webp": [
@@ -121,6 +132,10 @@
       "ui-hero@3x.webp": [
         1260,
         1560
+      ],
+      "ui-settings.webp": [
+        840,
+        1040
       ]
     }
   },
@@ -194,7 +209,10 @@
     "states": [
       "ui-fx.webp",
       "ui-slice.webp",
-      "ui-sound.webp"
+      "ui-sound.webp",
+      "ui-tab-fx.webp",
+      "ui-tab-slice.webp",
+      "ui-tab-sound.webp"
     ],
     "images": {
       "card-square.webp": [
@@ -230,6 +248,18 @@
         880
       ],
       "ui-sound.webp": [
+        1146,
+        880
+      ],
+      "ui-tab-fx.webp": [
+        1146,
+        880
+      ],
+      "ui-tab-slice.webp": [
+        1146,
+        880
+      ],
+      "ui-tab-sound.webp": [
         1146,
         880
       ]
@@ -284,7 +314,13 @@
     "states": [
       "ui-behind.webp",
       "ui-custom.webp",
-      "ui-eight.webp"
+      "ui-draw.webp",
+      "ui-eight.webp",
+      "ui-shape-eight.webp",
+      "ui-shape-oval.webp",
+      "ui-shape-square.webp",
+      "ui-shape-star.webp",
+      "ui-shape-triangle.webp"
     ],
     "images": {
       "card-square.webp": [
@@ -311,6 +347,10 @@
         1013,
         640
       ],
+      "ui-draw.webp": [
+        1013,
+        640
+      ],
       "ui-eight.webp": [
         1013,
         640
@@ -322,12 +362,35 @@
       "ui-hero@3x.webp": [
         1520,
         960
+      ],
+      "ui-shape-eight.webp": [
+        1013,
+        640
+      ],
+      "ui-shape-oval.webp": [
+        1013,
+        640
+      ],
+      "ui-shape-square.webp": [
+        1013,
+        640
+      ],
+      "ui-shape-star.webp": [
+        1013,
+        640
+      ],
+      "ui-shape-triangle.webp": [
+        1013,
+        640
       ]
     }
   },
   "kick-lock": {
     "states": [
       "ui-curve.webp",
+      "ui-explain-offset.webp",
+      "ui-explain-subcut.webp",
+      "ui-explain-wavestart.webp",
       "ui-explain.webp",
       "ui-live.webp",
       "ui-mono.webp",
@@ -352,6 +415,18 @@
         630
       ],
       "ui-curve.webp": [
+        1520,
+        960
+      ],
+      "ui-explain-offset.webp": [
+        1520,
+        960
+      ],
+      "ui-explain-subcut.webp": [
+        1520,
+        960
+      ],
+      "ui-explain-wavestart.webp": [
         1520,
         960
       ],
@@ -392,7 +467,8 @@
   "pew-pew": {
     "states": [
       "ui-25.webp",
-      "ui-100.webp"
+      "ui-100.webp",
+      "ui-settings.webp"
     ],
     "images": {
       "card-square.webp": [
@@ -426,6 +502,10 @@
       "ui-hero@3x.webp": [
         1260,
         1560
+      ],
+      "ui-settings.webp": [
+        840,
+        1040
       ]
     }
   },
@@ -433,7 +513,9 @@
     "states": [
       "ui-25.webp",
       "ui-100.webp",
-      "ui-gospel.webp"
+      "ui-advanced.webp",
+      "ui-gospel.webp",
+      "ui-voices.webp"
     ],
     "images": {
       "card-square.webp": [
@@ -460,6 +542,10 @@
         840,
         1040
       ],
+      "ui-advanced.webp": [
+        840,
+        1040
+      ],
       "ui-gospel.webp": [
         840,
         1040
@@ -471,14 +557,22 @@
       "ui-hero@3x.webp": [
         1260,
         1560
+      ],
+      "ui-voices.webp": [
+        840,
+        1040
       ]
     }
   },
   "slapper": {
     "states": [
       "ui-analog.webp",
+      "ui-engine-analog.webp",
+      "ui-engine-fm.webp",
+      "ui-engine-pulse.webp",
       "ui-fm.webp",
-      "ui-pulse.webp"
+      "ui-pulse.webp",
+      "ui-settings.webp"
     ],
     "images": {
       "card-square.webp": [
@@ -501,6 +595,18 @@
         840,
         1040
       ],
+      "ui-engine-analog.webp": [
+        840,
+        1040
+      ],
+      "ui-engine-fm.webp": [
+        840,
+        1040
+      ],
+      "ui-engine-pulse.webp": [
+        840,
+        1040
+      ],
       "ui-fm.webp": [
         840,
         1040
@@ -514,6 +620,10 @@
         1560
       ],
       "ui-pulse.webp": [
+        840,
+        1040
+      ],
+      "ui-settings.webp": [
         840,
         1040
       ]
