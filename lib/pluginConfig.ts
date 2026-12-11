@@ -12,6 +12,7 @@
  *  à côté du contenu du site. Serveur uniquement (clé service_role).
  * ════════════════════════════════════════════════════════════════════
  */
+import { cache } from 'react';
 import { unstable_noStore as noStore } from 'next/cache';
 import { supabaseServer } from './supabase';
 import { ALL_PLUGINS, CONNECT_PUBLISH_SLUG, DEFAULT_PUBLISHED, SUITE, type Plugin } from './plugins';
@@ -43,9 +44,17 @@ export const defaultConfig: PluginConfig = {
  */
 const apercuTous = process.env.NODE_ENV === 'development' && process.env.GK_APERCU_TOUS === '1';
 
-/** Config brute (surcharges seules), telle qu'elle est stockée. */
+/**
+ * Config brute (surcharges seules), telle qu'elle est stockée.
+ * `cache()` : une seule lecture Supabase par requête, même si la page, ses
+ * métadonnées et les listes de plugins la demandent chacune.
+ */
 export async function getPluginConfig(): Promise<PluginConfig> {
   noStore(); // une version modifiée doit être visible immédiatement
+  return lireConfig();
+}
+
+const lireConfig = cache(async (): Promise<PluginConfig> => {
   if (apercuTous) {
     const slugs = ALL_PLUGINS.map((p) => p.slug);
     return { published: [...slugs, ...(SUITE ? [SUITE.slug] : []), CONNECT_PUBLISH_SLUG], bySlug: {} };
@@ -63,7 +72,7 @@ export async function getPluginConfig(): Promise<PluginConfig> {
   } catch {
     return defaultConfig;
   }
-}
+});
 
 /** Plugins publiés, surcharges appliquées, dans l'ordre de `published`. */
 export async function getPlugins(): Promise<Plugin[]> {

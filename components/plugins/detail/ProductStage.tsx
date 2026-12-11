@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion, useInView } from 'framer-motion';
+import { useInView } from 'framer-motion';
 import { useContent } from '@/components/providers/ContentProvider';
 import { heroIsLandscape, imageSize, pluginImage, type Plugin } from '@/lib/plugins';
 import { useCalm, usePageVisible } from './hooks';
@@ -70,6 +70,30 @@ export default function ProductStage({
     const i = Math.max(0, liste.indexOf(ecran));
     setEcran(liste[(i + pas + liste.length) % liste.length]);
   };
+  // Toutes les captures que les boutons peuvent afficher (hors fenêtre principale).
+  const cibles = useMemo(
+    () =>
+      Array.from(new Set([...(ecrans?.zones.map((z) => z.vers) ?? []), ...(ecrans?.presets?.ecrans ?? [])])).filter(
+        (f) => f !== HERO,
+      ),
+    [ecrans],
+  );
+  const [precharge, setPrecharge] = useState(false);
+  useEffect(() => {
+    if (!cibles.length) return;
+    const go = () => setPrecharge(true);
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    let id = 0;
+    const lancer = () => {
+      id = w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 2500 }) : window.setTimeout(go, 1200);
+    };
+    if (document.readyState === 'complete') lancer();
+    else window.addEventListener('load', lancer, { once: true });
+    return () => {
+      window.removeEventListener('load', lancer);
+      window.clearTimeout(id);
+    };
+  }, [cibles]);
   const zones = (ecrans?.zones ?? []).filter((z) => !z.sur || z.sur.includes(ecran));
   const nomEcran = ecrans?.zones.find((z) => z.vers === ecran && ecran !== HERO)?.nom;
 
@@ -116,28 +140,31 @@ export default function ProductStage({
                 sizes={paysage ? '(max-width: 640px) 80vw, 560px' : '(max-width: 640px) 62vw, 400px'}
                 className="block h-auto w-full"
               />
-              {/* Écran ouvert par un bouton : sa vraie capture, en fondu */}
-              <AnimatePresence>
-                {!surHero && (
-                  <motion.div
-                    key={ecran}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: calm ? 0 : 0.2 }}
-                    className="absolute inset-0"
+              {/* Écrans ouverts par les boutons : leurs vraies captures, montées
+                  en arrière-plan une fois la page calme (rien à attendre au
+                  clic), puis affichées en fondu. Avant ça, l'écran demandé
+                  seul est monté. */}
+              {cibles
+                .filter((f) => precharge || f === ecran)
+                .map((f) => (
+                  <div
+                    key={f}
+                    aria-hidden={f !== ecran}
+                    className={`absolute inset-0 transition-opacity ${calm ? 'duration-0' : 'duration-200'} ${
+                      f === ecran ? 'opacity-100' : 'pointer-events-none opacity-0'
+                    }`}
                   >
                     <Image
-                      src={pluginImage(plugin.slug, ecran)}
-                      alt={`${plugin.name}, ${dx.interfaceAlt}`}
+                      src={pluginImage(plugin.slug, f)}
+                      alt={f === ecran ? `${plugin.name}, ${dx.interfaceAlt}` : ''}
                       width={heroW}
                       height={heroH}
+                      loading="eager"
                       sizes={paysage ? '(max-width: 640px) 80vw, 560px' : '(max-width: 640px) 62vw, 400px'}
                       className="block h-auto w-full"
                     />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </div>
+                ))}
               {spec && avecKnob && (
                 <KnobOverlay
                   spec={spec}

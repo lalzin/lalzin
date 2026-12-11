@@ -183,6 +183,7 @@ export default function PluginPoster({ plugin }: { plugin: Plugin }) {
                 alt=""
                 width={mW}
                 height={mH}
+                priority
                 sizes="(max-width: 640px) 52vw, 340px"
                 className="h-full w-auto max-w-none drop-shadow-[0_18px_22px_rgba(0,0,0,0.6)]"
               />
