@@ -34,6 +34,7 @@ const THEMES: Record<string, Kind[]> = {
   'daft-chunk': ['scissors', 'pads', 'star', 'sparkle'],
   'pew-pew': ['laser', 'ufo', 'star', 'sparkle'],
   slapper: ['bass', 'lightning', 'note', 'star'],
+  'hands-up': ['firework', 'rocket', 'star', 'firework'],
 };
 const DEFAUT: Kind[] = ['note', 'star', 'sparkle', 'lightning'];
 

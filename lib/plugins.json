@@ -1095,6 +1095,156 @@
           "url": "https://github.com/lalzin/groove-knobs/releases/download/v0.1.11/DaftChunk-0.1.11-Windows-Setup.exe"
         }
       }
+    },
+    {
+      "slug": "hands-up",
+      "name": "Hands Up",
+      "version": "0.1.0",
+      "type": "instrument",
+      "mascot": "Hype, la fusée de feu d'artifice",
+      "colors": {
+        "background": "#10224f",
+        "accent": "#fbc70f",
+        "accent2": "#1d3a7a",
+        "accent3": "#0a1534",
+        "cream": "#ffffff"
+      },
+      "tagline": {
+        "fr": "La montée qui fait lever les mains",
+        "en": "The build-up that gets the hands up"
+      },
+      "description": {
+        "fr": "Tiens une touche : HANDS UP construit ta montée. Un roulement de caisse claire qui accélère de la noire à la triple croche, un riser qui grimpe d'une octave depuis la note jouée, un souffle, un filtre, un pitch et une réverbe qui suivent la tension, puis l'impact au drop. Relâche, c'est le drop ; sous Do3, c'est un downlifter. Quatre pads (caisse claire, clap, tom, ton sample) et un séquenceur à quatre lignes : chaque pad a son propre rythme, sur quatre motifs qui s'enchaînent. Dix sons de riser, sept courbes par effet, un départ (START) pour chacun, le volume de chaque élément dans MIX, et le rendu en WAV à glisser dans Ableton.",
+        "en": "Hold a key: HANDS UP builds your rise. A snare roll speeding up from quarters to 32nds, a riser climbing an octave from the note you play, a noise sweep, a filter, a pitch and a reverb following the tension, then the impact on the drop. Let go: that's the drop; below C3, it's a downlifter. Four pads (snare, clap, tom, your own sample) and a four-line sequencer: every pad its own rhythm, over four chained patterns. Ten riser sounds, seven curves per effect, a START for each, every element's level in MIX, and a WAV render to drag into Ableton."
+      },
+      "features": {
+        "fr": [
+          "Instrument VST3 / AU : une touche tenue = une montée, relâchée = le drop, sous Do3 = un downlifter",
+          "AUTO RISE de 1 à 16 mesures, roulement RAMP de la noire à la triple croche, GAP et impact au drop",
+          "Séquenceur à 4 lignes : snare, clap, tom et sample, chacun son rythme ; GENERATE en 6 styles",
+          "Riser en 10 sons (Supersaw, Hoover, Chord, Laser…) sur la note jouée ou une note fixe",
+          "Filtre, pitch, réverbe, souffle et riser : courbe et START pour chacun ; MIX pour chaque volume",
+          "Tes propres sons (MY SOUNDS), rendu WAV et MIDI à glisser ; 42 presets ; Hype, la fusée"
+        ],
+        "en": [
+          "VST3 / AU instrument: a key held = a rise, released = the drop, below C3 = a downlifter",
+          "AUTO RISE from 1 to 16 bars, a RAMP roll from quarters to 32nds, GAP and an impact on the drop",
+          "4-line sequencer: snare, clap, tom and sample, each its own rhythm; GENERATE in 6 styles",
+          "Riser in 10 sounds (Supersaw, Hoover, Chord, Laser…) on the note played or a fixed note",
+          "Filter, pitch, reverb, noise and riser: a curve and a START for each; MIX for every level",
+          "Your own sounds (MY SOUNDS), WAV and MIDI render to drag out; 42 presets; Hype the rocket"
+        ]
+      },
+      "presets": [
+        "Hands Up",
+        "Disco Build",
+        "French Rise",
+        "Clap Party",
+        "Snap Snap",
+        "Tension",
+        "Short Fill",
+        "Stadium",
+        "Chop Rise",
+        "Robot Roll",
+        "No Snare",
+        "Cool Down",
+        "Dice Roll",
+        "Pump It Up",
+        "Golden Key",
+        "Swing Clap",
+        "Four Bar Story",
+        "Trap Clusters",
+        "Disco Toms",
+        "Group Claps",
+        "Gated Pump",
+        "Slow Burn",
+        "Hoover Rave",
+        "Pulse Shift",
+        "Major Lift",
+        "Church Organ",
+        "Wobble Bass",
+        "Laser Room",
+        "Noise Only",
+        "Riser Only",
+        "Stair Climb",
+        "Late Bloom",
+        "Early Rush",
+        "Tom Storm",
+        "Line Up",
+        "Hustle",
+        "Breakline",
+        "Halftime Hype",
+        "Four Floor",
+        "Swing House",
+        "Robot March",
+        "Clap Ladder"
+      ],
+      "gallery": [
+        {
+          "file": "ui-hero.webp",
+          "caption": {
+            "fr": "En pleine montée : le roulement, le compte à rebours, les 4 lignes du séquenceur",
+            "en": "Mid-build: the roll, the countdown, the sequencer's 4 lines"
+          }
+        },
+        {
+          "file": "ui-fx.webp",
+          "caption": {
+            "fr": "FX : filtre, pitch, réverbe, souffle et riser, avec leur START et leur courbe",
+            "en": "FX: filter, pitch, reverb, noise and riser, with their START and curve"
+          }
+        },
+        {
+          "file": "ui-mix.webp",
+          "caption": {
+            "fr": "MIX : le volume des 4 pads, du riser, du souffle et de l'impact",
+            "en": "MIX: the level of the 4 pads, the riser, the noise and the impact"
+          }
+        },
+        {
+          "file": "ui-roll.webp",
+          "caption": {
+            "fr": "ROLL : RAMP, FIXED ou FREE, la vélocité qui monte",
+            "en": "ROLL: RAMP, FIXED or FREE, the velocity rising"
+          }
+        },
+        {
+          "file": "ui-pads.webp",
+          "caption": {
+            "fr": "PADS : le pitch, la couleur, le panoramique et le volume de chaque pad",
+            "en": "PADS: each pad's pitch, tone, pan and level"
+          }
+        },
+        {
+          "file": "ui-render.webp",
+          "caption": {
+            "fr": "RENDER : la montée en WAV, à glisser dans Ableton",
+            "en": "RENDER: the rise as a WAV, to drag into Ableton"
+          }
+        }
+      ],
+      "downloads": {
+        "macos": {
+          "file": "HandsUp-0.1.0-macOS.pkg",
+          "bytes": null,
+          "requirements": "macOS 10.13+, Apple Silicon & Intel (universal)",
+          "formats": [
+            "VST3",
+            "AU",
+            "Standalone"
+          ],
+          "signed": "Developer ID + notarised by Apple"
+        },
+        "windows": {
+          "file": "HandsUp-0.1.0-Windows-Setup.exe",
+          "bytes": null,
+          "requirements": "Windows 10/11 64-bit",
+          "formats": [
+            "VST3",
+            "Standalone"
+          ]
+        }
+      }
     }
   ],
   "images_per_plugin": {

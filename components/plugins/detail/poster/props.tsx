@@ -28,7 +28,9 @@ export type Kind =
   | 'laser'
   | 'ufo'
   | 'bass'
-  | 'sun';
+  | 'sun'
+  | 'firework'
+  | 'rocket';
 
 const INK = '#17121a';
 const CREME = '#F5E8CF';
@@ -244,6 +246,30 @@ function Forme({ kind, a, b }: { kind: Kind } & P) {
           <path d="M6 70 A44 44 0 0 1 94 70 Z" fill={b} />
           <path d="M14 56 H86 M22 44 H78" stroke={a} strokeWidth="7" />
           <path d="M6 70 A44 44 0 0 1 94 70 Z" fill="none" />
+        </g>
+      );
+    case 'firework':
+      // un bouquet : huit rayons et leurs étincelles
+      return (
+        <g {...trait}>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((r, i) => (
+            <g key={r} transform={`rotate(${r} 50 50)`}>
+              <path d="M50 38 L50 12" stroke={INK} strokeWidth="9" />
+              <path d="M50 38 L50 12" stroke={i % 2 ? a : b} strokeWidth="4" />
+              <circle cx="50" cy="8" r="5" fill={i % 2 ? b : CREME} strokeWidth="3" />
+            </g>
+          ))}
+          <circle cx="50" cy="50" r="10" fill={a} />
+        </g>
+      );
+    case 'rocket':
+      // une petite fusée rayée, comme Hype
+      return (
+        <g {...trait} transform="rotate(-20 50 50)">
+          <path d="M34 34 L50 8 L66 34 Z" fill={b} />
+          <rect x="34" y="34" width="32" height="46" fill={a} />
+          <path d="M34 48 L66 38 M34 62 L66 52 M34 76 L66 66" stroke={INK} strokeWidth="5" />
+          <path d="M42 80 L50 96 L58 80" fill={CREME} />
         </g>
       );
   }

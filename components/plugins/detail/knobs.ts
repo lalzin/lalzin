@@ -5,7 +5,7 @@
  *    centré en (210, 345) ;
  *  - BigKnob.cpp : anneau à (côté / 2 - 23), corps à (anneau - 22),
  *    anneau de 14 px, course de -135° à +135° ;
- *  - Kick Lock et Head Spin (canevas 760 x 480), Daft Chunk (860 x 660)
+ *  - Kick Lock et Head Spin (canevas 760 x 480), Daft Chunk et Hands Up (860 x 660)
  *    placent leur knob eux-mêmes (placeMascotAndKnob).
  * Puis vérifiée à l'œil sur chaque image (rognages du corps et de l'anneau).
  *
@@ -40,6 +40,8 @@ export const KNOBS: Record<string, KnobSpec> = {
   'kick-lock': { canvasW: 760, cx: 391, cy: 352, side: 176, v0: 1 },
   'head-spin': { canvasW: 760, cx: 380, cy: 372, side: 146, v0: 1 },
   'daft-chunk': { canvasW: 860, cx: 260, cy: 404, side: 124, body: 14, v0: 0.5 },
+  // HYPE (HandsUpEditor : layout::knobCentre 420, 224 ; knobSize 226), à 0 sur la capture
+  'hands-up': { canvasW: 860, cx: 420, cy: 224, side: 226, v0: 0 },
 };
 
 export const RING_WIDTH = 14;

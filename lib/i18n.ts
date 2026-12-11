@@ -165,6 +165,23 @@ export const ui = {
             body: 'Charge Daft Chunk sur une piste MIDI : les tranches se jouent à partir de Do1 (C1).',
           },
         ],
+        'hands-up': [
+          {
+            kind: 'box',
+            title: 'Tiens, relâche',
+            body: 'Tiens une touche à partir de Do3 : la montée démarre (AUTO RISE règle sa longueur). Relâche : c’est le drop, avec son impact. Sous Do3, la même touche joue un downlifter.',
+          },
+          {
+            kind: 'box',
+            title: 'Une ligne par pad',
+            body: 'Allume SEQ : chaque pad (snare, clap, tom, ton sample) joue sa propre ligne. Le voyant devant le nom coupe la ligne ; glisse un fichier audio sur une ligne pour le jouer sur ce pad.',
+          },
+          {
+            kind: 'tip',
+            title: 'Instrument',
+            body: 'Charge Hands Up sur une piste MIDI. RENDER fait de la montée un WAV à glisser sur une piste audio.',
+          },
+        ],
       },
       instrument: 'Instrument',
       effect: 'Effet',
@@ -549,6 +566,23 @@ export const ui = {
             kind: 'tip',
             title: 'Instrument',
             body: 'Load Daft Chunk on a MIDI track: the slices play from C1.',
+          },
+        ],
+        'hands-up': [
+          {
+            kind: 'box',
+            title: 'Hold, let go',
+            body: 'Hold a key from C3 up: the rise starts (AUTO RISE sets its length). Let go: that’s the drop, with its impact. Below C3, the same key plays a downlifter.',
+          },
+          {
+            kind: 'box',
+            title: 'One line per pad',
+            body: 'Switch SEQ on: every pad (snare, clap, tom, your sample) plays its own line. The light before a name mutes the line; drop an audio file on a line to play it on that pad.',
+          },
+          {
+            kind: 'tip',
+            title: 'Instrument',
+            body: 'Load Hands Up on a MIDI track. RENDER turns the rise into a WAV to drag onto an audio track.',
           },
         ],
       },

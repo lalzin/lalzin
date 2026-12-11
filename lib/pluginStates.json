@@ -310,6 +310,66 @@
       ]
     }
   },
+  "hands-up": {
+    "states": [
+      "ui-fx.webp",
+      "ui-mix.webp",
+      "ui-pads.webp",
+      "ui-render.webp",
+      "ui-rest.webp",
+      "ui-roll.webp"
+    ],
+    "images": {
+      "card-square.webp": [
+        1080,
+        1080
+      ],
+      "icon-512.webp": [
+        512,
+        512
+      ],
+      "mascot.webp": [
+        400,
+        400
+      ],
+      "og.webp": [
+        1200,
+        630
+      ],
+      "ui-fx.webp": [
+        1146,
+        880
+      ],
+      "ui-hero.webp": [
+        1146,
+        880
+      ],
+      "ui-hero@3x.webp": [
+        1720,
+        1320
+      ],
+      "ui-mix.webp": [
+        1146,
+        880
+      ],
+      "ui-pads.webp": [
+        1146,
+        880
+      ],
+      "ui-render.webp": [
+        1146,
+        880
+      ],
+      "ui-rest.webp": [
+        1146,
+        880
+      ],
+      "ui-roll.webp": [
+        1146,
+        880
+      ]
+    }
+  },
   "head-spin": {
     "states": [
       "ui-behind.webp",
@@ -628,10 +688,6 @@
         1040
       ]
     }
-  },
-  "social": {
-    "states": [],
-    "images": {}
   },
   "suite": {
     "states": [],
