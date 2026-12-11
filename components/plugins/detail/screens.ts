@@ -52,9 +52,6 @@ const FLECHES_PORTRAIT = {
 /** Le bouton « … » des fenêtres portrait (362, 418, 46 x 26). */
 const PLUS: Zone['r'] = [86.19, 80.38, 97.14, 85.38];
 
-/* Hands Up : les écrans du panneau FX (ses cinq onglets). */
-const HU_ONGLETS = ['ui-fx.webp', 'ui-roll.webp', 'ui-pads.webp', 'ui-mix.webp', 'ui-render.webp'];
-
 /* Head Spin : la grille SHAPE (4 x 2 cases, canevas 760 x 480). */
 const HS_X = [1.84, 7.57, 13.29, 19.01, 24.74];
 const HS_Y = [58.96, 69.06, 79.17];
@@ -165,15 +162,15 @@ export const ECRANS: Record<string, Ecrans> = {
       },
     ],
   },
-  /* Hands Up : le bouton FX ouvre le panneau, ses cinq onglets (bounds-*.txt). */
+  /* Hands Up : les onglets du panneau central, toujours visibles (bounds-*.txt). */
   'hands-up': {
     zones: [
-      { r: [89.3, 92.12, 98.6, 98.18], vers: 'ui-fx.webp', nom: { fr: 'FX : le panneau des réglages', en: 'FX: the settings panel' }, bascule: true, groupe: HU_ONGLETS },
-      { r: [26.05, 13.94, 34.77, 17.58], vers: 'ui-fx.webp', nom: { fr: 'Onglet FX', en: 'FX tab' }, sur: HU_ONGLETS },
-      { r: [35.23, 13.94, 43.95, 17.58], vers: 'ui-roll.webp', nom: { fr: 'Onglet ROLL', en: 'ROLL tab' }, sur: HU_ONGLETS },
-      { r: [44.42, 13.94, 53.14, 17.58], vers: 'ui-pads.webp', nom: { fr: 'Onglet PADS', en: 'PADS tab' }, sur: HU_ONGLETS },
-      { r: [53.6, 13.94, 62.33, 17.58], vers: 'ui-mix.webp', nom: { fr: 'Onglet MIX', en: 'MIX tab' }, sur: HU_ONGLETS },
-      { r: [62.79, 13.94, 71.51, 17.58], vers: 'ui-render.webp', nom: { fr: 'Onglet RENDER', en: 'RENDER tab' }, sur: HU_ONGLETS },
+      { r: [25.23, 13.64, 32.91, 17.27], vers: HERO, nom: { fr: 'Onglet MAIN', en: 'MAIN tab' } },
+      { r: [33.14, 13.64, 40.81, 17.27], vers: 'ui-fx.webp', nom: { fr: 'Onglet FX', en: 'FX tab' } },
+      { r: [41.05, 13.64, 48.72, 17.27], vers: 'ui-roll.webp', nom: { fr: 'Onglet ROLL', en: 'ROLL tab' } },
+      { r: [48.95, 13.64, 56.63, 17.27], vers: 'ui-pads.webp', nom: { fr: 'Onglet PADS', en: 'PADS tab' } },
+      { r: [56.86, 13.64, 64.53, 17.27], vers: 'ui-mix.webp', nom: { fr: 'Onglet MIX', en: 'MIX tab' } },
+      { r: [64.77, 13.64, 72.44, 17.27], vers: 'ui-render.webp', nom: { fr: 'Onglet RENDER', en: 'RENDER tab' } },
     ],
   },
   'daft-chunk': {
