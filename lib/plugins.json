@@ -218,27 +218,27 @@
         "en": "Tempo-synced reverse reverb, in one knob"
       },
       "description": {
-        "fr": "Backwash 2 : la reverb inversée calée sur le tempo, et un studio qui fabrique tes transitions. Page EFFECT : chaque coup est précédé d'un souffle qui s'arrête pile sur lui, en lecture, sans bounce ni reverse, avec LIVE zéro latence, LOCK, SWELL, HITS et des FX en direct sur le souffle (ton son d'origine n'est jamais touché). Page STUDIO : GRAB ou REC capture ce qui passe sur la piste, tu cliques un mot, et RISER, STUTTER, THROW ou SWELL en font un WAV qui commence sur une barre de mesure et tombe sur le temps fort, à glisser dans ton DAW.",
-        "en": "Backwash 2: tempo-synced reverse reverb, plus a studio that builds your transitions. EFFECT page: every hit gets a swell that stops exactly on it, on playback, no bouncing or reversing, with zero-latency LIVE, LOCK, SWELL, HITS and live FX on the swell (your original sound is never touched). STUDIO page: GRAB or REC captures what plays on the track, you click a word, and RISER, STUTTER, THROW or SWELL turn it into a WAV that starts on a bar line and lands on the downbeat, ready to drag into your DAW."
+        "fr": "Le souffle avant le coup, sans jamais bouncer. Pose Backwash sur une voix, une caisse claire ou un accord : chaque coup arrive précédé de sa propre reverb inversée, qui monte au tempo et s'arrête pile dessus, en pleine lecture. Ajoute un écho de bande, un filtre téléphone ou un shimmer sur ce souffle : ton son d'origine, lui, ne bouge pas. Et quand il te faut une transition, passe sur STUDIO : attrape les dernières mesures de ta piste, clique sur un mot, et Backwash en fait une montée jusqu'au drop, un bégaiement qui s'emballe ou une fin de phrase qui part en échos. Le WAV tombe pile sur le temps : tu le glisses dans ton morceau, c'est calé.",
+        "en": "The swell before the hit, without ever bouncing. Put Backwash on a vocal, a snare or a chord: every hit comes in behind its own reverse reverb, rising in time and stopping right on it, live on playback. Add tape echo, a phone filter or shimmer to that swell, and your original sound stays exactly as it was. And when you need a transition, switch to STUDIO: grab the last few bars of your track, click a word, and Backwash turns it into a rise to the drop, a stutter that speeds up or an end of phrase thrown into echoes. The WAV lands right on the beat: drag it into your song and it's in time."
       },
       "features": {
         "fr": [
-          "Reverb inversée calée sur le tempo : LIVE zéro latence, LOCK, SWELL et HITS",
-          "Page STUDIO : GRAB ou REC capture ta piste, clique un mot, glisse le WAV dans le DAW",
-          "4 modes : RISER (montée jusqu'au DROP), STUTTER, THROW (échos de fin de phrase), SWELL",
-          "FX sous chaque mode : PITCH, FILTER, PHONE, DRIVE, LO-FI, ECHO, REVERB, RAMP",
-          "Les mêmes FX en direct sur la page EFFECT, sur le souffle seulement",
-          "Export ALL ou FX ONLY : même longueur, même place, à poser sous la piste d'origine",
-          "13 presets EFFECT (dont 5 avec FX) et 20 presets STUDIO"
+          "La reverb inversée au tempo, en direct : rien à bouncer, rien à retourner",
+          "LIVE sans latence, et LOCK pour figer le souffle sur un break",
+          "Des FX sur le souffle seulement : écho de bande, téléphone, drive, lo-fi, shimmer",
+          "STUDIO : attrape tes dernières mesures (ou enregistre-les), clique un mot, c'est prêt",
+          "Quatre transitions : montée jusqu'au drop, stutter qui accélère, échos de fin de phrase, souffle",
+          "Le WAV démarre sur une mesure et tombe sur le temps fort : tu glisses, c'est calé",
+          "33 presets, dont 20 pour le studio"
         ],
         "en": [
-          "Tempo-synced reverse reverb: zero-latency LIVE, LOCK, SWELL and HITS",
-          "STUDIO page: GRAB or REC captures your track, click a word, drag the WAV into the DAW",
-          "4 modes: RISER (rising to the DROP), STUTTER, THROW (end-of-phrase echoes), SWELL",
-          "FX under every mode: PITCH, FILTER, PHONE, DRIVE, LO-FI, ECHO, REVERB, RAMP",
-          "The same FX live on the EFFECT page, on the swell only",
-          "Export ALL or FX ONLY: same length, same place, to lay under the original track",
-          "13 EFFECT presets (5 with FX) and 20 STUDIO presets"
+          "Tempo-synced reverse reverb, live: nothing to bounce, nothing to reverse",
+          "Zero-latency LIVE, and LOCK to freeze the swell over a break",
+          "FX on the swell only: tape echo, phone, drive, lo-fi, shimmer",
+          "STUDIO: grab your last few bars (or record them), click a word, done",
+          "Four transitions: a rise to the drop, a stutter that speeds up, end-of-phrase echoes, a swell",
+          "The WAV starts on a bar and lands on the downbeat: drag it in, it's in time",
+          "33 presets, 20 of them for the studio"
         ]
       },
       "presets": [
