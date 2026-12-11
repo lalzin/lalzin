@@ -36,9 +36,20 @@ export const defaultConfig: PluginConfig = {
 };
 
 /* ------------------------------------------------------------- LECTURE */
+/**
+ * Aperçu local : en développement seulement, GK_APERCU_TOUS=1 (dans
+ * .env.local) affiche tous les plugins et l'app Connect sans rien publier.
+ * Sans effet en production (NODE_ENV y vaut « production »).
+ */
+const apercuTous = process.env.NODE_ENV === 'development' && process.env.GK_APERCU_TOUS === '1';
+
 /** Config brute (surcharges seules), telle qu'elle est stockée. */
 export async function getPluginConfig(): Promise<PluginConfig> {
   noStore(); // une version modifiée doit être visible immédiatement
+  if (apercuTous) {
+    const slugs = ALL_PLUGINS.map((p) => p.slug);
+    return { published: [...slugs, ...(SUITE ? [SUITE.slug] : []), CONNECT_PUBLISH_SLUG], bySlug: {} };
+  }
   const sb = supabaseServer();
   if (!sb) return defaultConfig;
   try {

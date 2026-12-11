@@ -114,7 +114,7 @@ function Forme({ kind, a, b }: { kind: Kind } & P) {
           <circle cx="50" cy="50" r="31" fill={CREME} />
           <circle cx="50" cy="50" r="12" fill={a} />
           {[0, 60, 120, 180, 240, 300].map((r) => (
-            <circle key={r} cx={50 + 37 * Math.cos((r * Math.PI) / 180)} cy={50 + 37 * Math.sin((r * Math.PI) / 180)} r="3" fill={INK} strokeWidth="0" />
+            <circle key={r} cx={(50 + 37 * Math.cos((r * Math.PI) / 180)).toFixed(2)} cy={(50 + 37 * Math.sin((r * Math.PI) / 180)).toFixed(2)} r="3" fill={INK} strokeWidth="0" />
           ))}
         </g>
       );
