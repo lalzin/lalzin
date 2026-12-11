@@ -35,6 +35,14 @@ export type Ecrans = {
   presets?: { gauche: Zone['r']; droite: Zone['r']; ecrans: string[] };
 };
 
+/**
+ * Écrans dont le panneau recouvre le grand knob : on n'y pose pas le knob
+ * manipulable. Sur tous les autres (onglets, formes, moteurs, presets,
+ * explications), le knob reste visible et continue de tourner.
+ */
+const PANNEAUX = new Set(['ui-room.webp', 'ui-room-early.webp', 'ui-room-late.webp', 'ui-effects.webp', 'ui-voices.webp', 'ui-advanced.webp', 'ui-settings.webp']);
+export const knobVisible = (ecran: string) => !PANNEAUX.has(ecran);
+
 /** Flèches de preset des fenêtres « portrait » (canevas 420 x 520, PresetBar). */
 const FLECHES_PORTRAIT = {
   gauche: [3.57, 91.92, 14.52, 98.46] as Zone['r'],

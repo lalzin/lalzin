@@ -16,7 +16,7 @@ import {
   type KnobSpec,
   type KnobStore,
 } from './knobs';
-import { ECRANS, HERO, type Zone } from './screens';
+import { ECRANS, HERO, knobVisible, type Zone } from './screens';
 import { fill, type DetailText } from './text';
 
 /** Période de l'aller-retour automatique du knob (au repos). */
@@ -56,6 +56,7 @@ export default function ProductStage({
   const [ecran, setEcran] = useState(HERO);
   const [touche, setTouche] = useState(false);
   const surHero = ecran === HERO;
+  const avecKnob = knobVisible(ecran);
 
   const cliquer = (z: Zone) => {
     setTouche(true);
@@ -137,7 +138,7 @@ export default function ProductStage({
                   </motion.div>
                 )}
               </AnimatePresence>
-              {spec && surHero && (
+              {spec && avecKnob && (
                 <KnobOverlay
                   spec={spec}
                   imageW={heroW}
@@ -233,8 +234,8 @@ export default function ProductStage({
       )}
       {spec && (
         <p
-          aria-hidden={!surHero}
-          className={`${surHero ? '' : 'invisible'} mt-3 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cream/55`}
+          aria-hidden={!avecKnob}
+          className={`${avecKnob ? '' : 'invisible'} mt-3 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cream/55`}
         >
           <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
           {dx.knobHint}
