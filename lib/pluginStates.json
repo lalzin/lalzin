@@ -2,7 +2,18 @@
   "backwash": {
     "states": [
       "ui-50.webp",
-      "ui-75.webp"
+      "ui-75.webp",
+      "ui-dark-dive.webp",
+      "ui-fuzz-slam.webp",
+      "ui-heaven-rise.webp",
+      "ui-phone-call.webp",
+      "ui-studio-fxonly.webp",
+      "ui-studio-rec.webp",
+      "ui-studio-riser.webp",
+      "ui-studio-stutter.webp",
+      "ui-studio-swell.webp",
+      "ui-studio-throw.webp",
+      "ui-tape-dub.webp"
     ],
     "images": {
       "card-square.webp": [
@@ -23,19 +34,63 @@
       ],
       "ui-50.webp": [
         840,
-        1040
+        1352
       ],
       "ui-75.webp": [
         840,
-        1040
+        1352
+      ],
+      "ui-dark-dive.webp": [
+        840,
+        1352
+      ],
+      "ui-fuzz-slam.webp": [
+        840,
+        1352
+      ],
+      "ui-heaven-rise.webp": [
+        840,
+        1352
       ],
       "ui-hero.webp": [
         840,
-        1040
+        1352
       ],
       "ui-hero@3x.webp": [
         1260,
-        1560
+        2028
+      ],
+      "ui-phone-call.webp": [
+        840,
+        1352
+      ],
+      "ui-studio-fxonly.webp": [
+        1720,
+        1232
+      ],
+      "ui-studio-rec.webp": [
+        1720,
+        1232
+      ],
+      "ui-studio-riser.webp": [
+        1720,
+        1232
+      ],
+      "ui-studio-stutter.webp": [
+        1720,
+        1232
+      ],
+      "ui-studio-swell.webp": [
+        1720,
+        1232
+      ],
+      "ui-studio-throw.webp": [
+        1720,
+        1232
+      ],
+      "ui-tape-dub.webp": [
+        840,
+        1352
       ]
     }
   },

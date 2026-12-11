@@ -55,8 +55,14 @@ export default function ProductStage({
   const ecrans = hasHero ? ECRANS[plugin.slug] : undefined;
   const [ecran, setEcran] = useState(HERO);
   const [touche, setTouche] = useState(false);
-  const surHero = ecran === HERO;
-  const avecKnob = knobVisible(ecran);
+  // Écran d'un autre format que la fenêtre principale (page STUDIO de Backwash) :
+  // il s'affiche dans son propre cadre, sans le knob ni les flèches de preset.
+  const memeFormat = (f: string) => {
+    const [w, h] = imageSize(plugin.slug, f);
+    return Math.abs(w * heroH - h * heroW) < 0.01 * w * heroH;
+  };
+  const surAutre = !memeFormat(ecran);
+  const avecKnob = knobVisible(ecran) && !surAutre;
 
   const cliquer = (z: Zone) => {
     setTouche(true);
@@ -94,7 +100,24 @@ export default function ProductStage({
       window.clearTimeout(id);
     };
   }, [cibles]);
+  const ciblesHero = cibles.filter(memeFormat);
+  const ciblesAutres = cibles.filter((f) => !memeFormat(f));
+  const [autreW, autreH] = ciblesAutres.length ? imageSize(plugin.slug, ciblesAutres[0]) : [0, 0];
   const zones = (ecrans?.zones ?? []).filter((z) => !z.sur || z.sur.includes(ecran));
+  const boutons = zones.map((z) => {
+    const actif = ecran === z.vers || Boolean(z.groupe?.includes(ecran));
+    return (
+      <Bouton
+        key={`${z.vers}-${z.r.join()}`}
+        r={z.r}
+        nom={t(z.nom)}
+        presse={z.bascule ? actif : undefined}
+        indice={!touche && !calm}
+        accent={accent}
+        onClick={() => cliquer(z)}
+      />
+    );
+  });
   const nomEcran = ecrans?.zones.find((z) => z.vers === ecran && ecran !== HERO)?.nom;
 
   // La mascotte réagit à la valeur du knob (taille, inclinaison).
@@ -124,12 +147,19 @@ export default function ProductStage({
       <div className="relative flex items-center justify-center py-4">
         {hasHero && (
           <div className={`relative z-10 ${paysage ? 'w-[78%] sm:w-[68%]' : 'w-[62%] sm:w-[54%]'}`}>
+            {/* (sur un écran d'un autre format, la fenêtre principale s'efface
+                mais garde sa place : la page ne saute pas) */}
             <div
               aria-hidden
-              className="absolute inset-4 -z-10 rounded-[2rem]"
+              className={`absolute inset-4 -z-10 rounded-[2rem] ${surAutre ? 'opacity-0' : ''}`}
               style={{ boxShadow: `0 30px 90px -20px ${accent}, 0 30px 60px -25px rgba(0,0,0,0.8)` }}
             />
-            <div className="relative overflow-hidden rounded-[1.2rem] border border-cream/15 sm:rounded-[1.4rem]">
+            <div
+              aria-hidden={surAutre || undefined}
+              className={`relative overflow-hidden rounded-[1.2rem] border border-cream/15 transition-opacity sm:rounded-[1.4rem] ${
+                calm ? 'duration-0' : 'duration-200'
+              } ${surAutre ? 'pointer-events-none invisible opacity-0' : ''}`}
+            >
               <Image
                 ref={imgRef}
                 src={pluginImage(plugin.slug, 'ui-hero.webp')}
@@ -144,7 +174,7 @@ export default function ProductStage({
                   en arrière-plan une fois la page calme (rien à attendre au
                   clic), puis affichées en fondu. Avant ça, l'écran demandé
                   seul est monté. */}
-              {cibles
+              {ciblesHero
                 .filter((f) => precharge || f === ecran)
                 .map((f) => (
                   <div
@@ -183,21 +213,8 @@ export default function ProductStage({
               )}
 
               {/* Boutons cliquables de la capture */}
-              {zones.map((z) => {
-                const actif = ecran === z.vers || Boolean(z.groupe?.includes(ecran));
-                return (
-                  <Bouton
-                    key={`${z.vers}-${z.r.join()}`}
-                    r={z.r}
-                    nom={t(z.nom)}
-                    presse={z.bascule ? actif : undefined}
-                    indice={!touche && !calm}
-                    accent={accent}
-                    onClick={() => cliquer(z)}
-                  />
-                );
-              })}
-              {ecrans?.presets && (
+              {!surAutre && boutons}
+              {ecrans?.presets && !surAutre && (
                 <>
                   <Bouton
                     r={ecrans.presets.gauche}
@@ -217,10 +234,52 @@ export default function ProductStage({
               )}
             </div>
 
+            {/* Écrans d'un autre format : leur propre cadre, plus large que la
+                fenêtre principale (toute la largeur de la colonne) et centré sur sa place */}
+            {ciblesAutres.length > 0 && (
+              <div
+                aria-hidden={!surAutre || undefined}
+                className={`absolute left-1/2 top-1/2 z-30 w-[160%] -translate-x-1/2 sm:w-[185%] -translate-y-1/2 transition-opacity ${
+                  calm ? 'duration-0' : 'duration-200'
+                } ${surAutre ? 'opacity-100' : 'pointer-events-none invisible opacity-0'}`}
+              >
+                <div
+                  aria-hidden
+                  className="absolute inset-4 -z-10 rounded-[2rem]"
+                  style={{ boxShadow: `0 30px 90px -20px ${accent}, 0 30px 60px -25px rgba(0,0,0,0.8)` }}
+                />
+                <div className="relative overflow-hidden rounded-[1.2rem] border border-cream/15 bg-night sm:rounded-[1.4rem]">
+                  <div style={{ aspectRatio: `${autreW} / ${autreH}` }} />
+                  {ciblesAutres
+                    .filter((f) => precharge || f === ecran)
+                    .map((f) => (
+                      <div
+                        key={f}
+                        aria-hidden={f !== ecran}
+                        className={`absolute inset-0 transition-opacity ${calm ? 'duration-0' : 'duration-200'} ${
+                          f === ecran ? 'opacity-100' : 'pointer-events-none opacity-0'
+                        }`}
+                      >
+                        <Image
+                          src={pluginImage(plugin.slug, f)}
+                          alt={f === ecran ? `${plugin.name}, ${dx.interfaceAlt}` : ''}
+                          width={autreW}
+                          height={autreH}
+                          loading="eager"
+                          sizes="(max-width: 640px) 96vw, 720px"
+                          className="block h-auto w-full"
+                        />
+                      </div>
+                    ))}
+                  {surAutre && boutons}
+                </div>
+              </div>
+            )}
+
             {/* Mascotte : un seul petit accent, qui réagit au knob */}
             {hasMascot && (
               <div
-                className={`pointer-events-none absolute z-20 ${
+                className={`pointer-events-none absolute z-20 transition-opacity ${surAutre ? 'opacity-0' : ''} ${
                   paysage ? '-bottom-8 -right-[6%] w-[17%]' : '-bottom-12 -right-[22%] w-[28%]'
                 }`}
               >

@@ -36,6 +36,14 @@ export type Ecrans = {
 };
 
 /**
+ * Un écran au format de la capture principale se pose sur elle ; un écran
+ * d'un autre format (la page STUDIO de Backwash, 860 x 616, à côté de sa
+ * page EFFECT, 420 x 676) s'affiche dans son propre cadre, centré sur la
+ * place de la fenêtre. Ses zones sont en % de sa propre capture, et le
+ * knob et les flèches de preset de la fenêtre principale n'y sont pas.
+ */
+
+/**
  * Écrans dont le panneau recouvre le grand knob : on n'y pose pas le knob
  * manipulable. Sur tous les autres (onglets, formes, moteurs, presets,
  * explications), le knob reste visible et continue de tourner.
@@ -71,7 +79,99 @@ const SL_Y = [15.19, 20.91, 26.63, 32.36, 38.08];
 const moteur = (i: number): Zone['r'] => [1.9, SL_Y[i], 19.52, SL_Y[i + 1]];
 const SL_MOTEURS = [HERO, 'ui-engine-analog.webp', 'ui-engine-fm.webp', 'ui-engine-pulse.webp'];
 
+/* Backwash : page EFFECT (420 x 676, le hero) et page STUDIO (860 x 616). */
+const BW_EFFECT = [HERO, 'ui-tape-dub.webp', 'ui-heaven-rise.webp', 'ui-phone-call.webp', 'ui-dark-dive.webp', 'ui-fuzz-slam.webp'];
+const BW_RISER = 'ui-studio-riser.webp';
+const BW_FXONLY = 'ui-studio-fxonly.webp';
+const BW_REC = 'ui-studio-rec.webp';
+const BW_STUDIO = [
+  BW_RISER,
+  'ui-studio-stutter.webp',
+  'ui-studio-throw.webp',
+  'ui-studio-swell.webp',
+  BW_REC,
+  BW_FXONLY,
+];
+/** Les quatre modes du studio (rangée sous la forme d'onde). */
+const BW_X = [
+  [1.63, 13.02],
+  [13.95, 26.28],
+  [27.21, 38.6],
+  [39.53, 50.93],
+];
+const modeBw = (i: number): Zone['r'] => [BW_X[i][0], 46.43, BW_X[i][1], 51.3];
+
 export const ECRANS: Record<string, Ecrans> = {
+  backwash: {
+    zones: [
+      // (les modes d'abord : leur nom légende l'écran affiché)
+      {
+        r: modeBw(0),
+        vers: BW_RISER,
+        nom: { fr: 'RISER : la reverb inversée du mot monte jusqu’au DROP', en: 'RISER: the word’s reverse reverb rises to the DROP' },
+        sur: BW_STUDIO,
+      },
+      {
+        r: modeBw(1),
+        vers: 'ui-studio-stutter.webp',
+        nom: { fr: 'STUTTER : le mot répété sur la grille', en: 'STUTTER: the word repeated on the grid' },
+        sur: BW_STUDIO,
+      },
+      {
+        r: modeBw(2),
+        vers: 'ui-studio-throw.webp',
+        nom: { fr: 'THROW : la fin de phrase en échos au tempo', en: 'THROW: the end of the phrase in tempo echoes' },
+        sur: BW_STUDIO,
+      },
+      {
+        r: modeBw(3),
+        vers: 'ui-studio-swell.webp',
+        nom: { fr: 'SWELL : le son de la page EFFECT rendu sur un mot', en: 'SWELL: the EFFECT page’s sound rendered on a word' },
+        sur: BW_STUDIO,
+      },
+      {
+        r: [21.19, 9.17, 39.05, 13.31],
+        vers: BW_RISER,
+        nom: { fr: 'STUDIO : fabrique un WAV à partir d’un mot', en: 'STUDIO: build a WAV from a word' },
+        sur: BW_EFFECT,
+      },
+      {
+        r: [1.63, 10.06, 10.35, 14.61],
+        vers: HERO,
+        nom: { fr: 'EFFECT : le souffle en direct', en: 'EFFECT: the live swell' },
+        sur: BW_STUDIO,
+      },
+      {
+        r: [79.77, 11.36, 89.07, 15.58],
+        vers: BW_REC,
+        nom: { fr: 'REC : enregistre depuis la prochaine mesure', en: 'REC: records from the next bar' },
+        sur: BW_STUDIO.filter((f) => f !== BW_REC),
+      },
+      {
+        r: [79.77, 11.36, 89.07, 15.58],
+        vers: BW_RISER,
+        nom: { fr: 'STOP : ce qui est enregistré devient la prise', en: 'STOP: what was recorded becomes the take' },
+        sur: [BW_REC],
+      },
+      {
+        r: [66.28, 77.27, 79.3, 84.09],
+        vers: BW_FXONLY,
+        nom: { fr: 'EXPORT FX ONLY : le WAV sans le son d’origine', en: 'EXPORT FX ONLY: the WAV without the original sound' },
+        sur: [BW_RISER],
+      },
+      {
+        r: [66.28, 77.27, 79.3, 84.09],
+        vers: BW_RISER,
+        nom: { fr: 'EXPORT ALL : avec le son d’origine', en: 'EXPORT ALL: with the original sound' },
+        sur: [BW_FXONLY],
+      },
+    ],
+    presets: {
+      gauche: [3.57, 70.71, 14.52, 75.74],
+      droite: [85.48, 70.71, 96.43, 75.74],
+      ecrans: BW_EFFECT,
+    },
+  },
   ballroom: {
     zones: [
       {

@@ -16,6 +16,11 @@ export default function PluginCard({ plugin, index = 0 }: { plugin: Plugin; inde
   // Une fenêtre paysage occupe toute la largeur de la carte, sinon elle ne
   // fait qu'une bande mince à côté des fenêtres portrait des autres cartes.
   const paysage = heroIsLandscape(plugin.slug);
+  // Une fenêtre portrait plus haute que 420 x 520 (Backwash 2, 420 x 676) est
+  // réduite à la même hauteur que les autres, la mascotte gardant sa taille.
+  const etroit = paysage ? 1 : Math.min(1, (1040 / 840) / (heroH / heroW));
+  const largeur = paysage ? '94%' : `${(62 * etroit).toFixed(1)}%`;
+  const mascotte = paysage ? '30%' : `${(62 / etroit).toFixed(1)}%`;
 
   return (
     <motion.article
@@ -39,7 +44,7 @@ export default function PluginCard({ plugin, index = 0 }: { plugin: Plugin; inde
             cartes d'une rangée. */}
         <div className="pb-6">
         <div className="flex w-full items-center justify-center" style={{ aspectRatio: '840 / 645' }}>
-        <div className={`relative ${paysage ? 'w-[94%]' : 'w-[62%]'}`}>
+        <div className="relative" style={{ width: largeur }}>
           <Image
             src={pluginImage(plugin.slug, 'ui-hero.webp')}
             alt={`${plugin.name}, interface du plugin`}
@@ -55,8 +60,9 @@ export default function PluginCard({ plugin, index = 0 }: { plugin: Plugin; inde
             height={mascotH}
             sizes="(max-width: 640px) 36vw, 150px"
             className={`absolute drop-shadow-[0_14px_22px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-105 ${
-              paysage ? '-bottom-2 -right-3 w-[30%]' : '-bottom-1 -right-8 w-[62%]'
+              paysage ? '-bottom-2 -right-3' : '-bottom-1 -right-8'
             }`}
+            style={{ width: mascotte }}
           />
         </div>
         </div>

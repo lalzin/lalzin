@@ -218,21 +218,27 @@
         "en": "Tempo-synced reverse reverb, in one knob"
       },
       "description": {
-        "fr": "Chaque coup est précédé d'un souffle qui s'arrête pile sur lui, en lecture, sans bounce ni reverse. Mode LIVE zéro latence (il mémorise la mesure), LOCK pour figer le souffle sur un break, SWELL pour la longueur (1/4 de temps à 1 mesure) et HITS pour choisir les temps (tous, chaque temps, 2 + 4, dernier temps, 1 mesure sur 2…).",
-        "en": "Every hit gets a swell that stops exactly on it, on playback, no bouncing or reversing. Zero-latency LIVE mode (it remembers the bar), LOCK to keep the swell over a break, SWELL for the length (1/4 beat to 1 bar) and HITS to pick the beats (all, every beat, 2 + 4, last beat, every other bar…)."
+        "fr": "Backwash 2 : la reverb inversée calée sur le tempo, et un studio qui fabrique tes transitions. Page EFFECT : chaque coup est précédé d'un souffle qui s'arrête pile sur lui, en lecture, sans bounce ni reverse, avec LIVE zéro latence, LOCK, SWELL, HITS et des FX en direct sur le souffle (ton son d'origine n'est jamais touché). Page STUDIO : GRAB ou REC capture ce qui passe sur la piste, tu cliques un mot, et RISER, STUTTER, THROW ou SWELL en font un WAV qui commence sur une barre de mesure et tombe sur le temps fort, à glisser dans ton DAW.",
+        "en": "Backwash 2: tempo-synced reverse reverb, plus a studio that builds your transitions. EFFECT page: every hit gets a swell that stops exactly on it, on playback, no bouncing or reversing, with zero-latency LIVE, LOCK, SWELL, HITS and live FX on the swell (your original sound is never touched). STUDIO page: GRAB or REC captures what plays on the track, you click a word, and RISER, STUTTER, THROW or SWELL turn it into a WAV that starts on a bar line and lands on the downbeat, ready to drag into your DAW."
       },
       "features": {
         "fr": [
-          "Reverb inversée calée sur le tempo",
-          "LIVE zéro latence + LOCK",
-          "SWELL (longueur) et HITS (quels temps)",
-          "8 presets : échos inversés, rembobinage, hachage, lo-fi, SHIMMER"
+          "Reverb inversée calée sur le tempo : LIVE zéro latence, LOCK, SWELL et HITS",
+          "Page STUDIO : GRAB ou REC capture ta piste, clique un mot, glisse le WAV dans le DAW",
+          "4 modes : RISER (montée jusqu'au DROP), STUTTER, THROW (échos de fin de phrase), SWELL",
+          "FX sous chaque mode : PITCH, FILTER, PHONE, DRIVE, LO-FI, ECHO, REVERB, RAMP",
+          "Les mêmes FX en direct sur la page EFFECT, sur le souffle seulement",
+          "Export ALL ou FX ONLY : même longueur, même place, à poser sous la piste d'origine",
+          "13 presets EFFECT (dont 5 avec FX) et 20 presets STUDIO"
         ],
         "en": [
-          "Tempo-synced reverse reverb",
-          "Zero-latency LIVE + LOCK",
-          "SWELL (length) and HITS (which beats)",
-          "8 presets: reverse echoes, rewind, stutter, lo-fi, SHIMMER"
+          "Tempo-synced reverse reverb: zero-latency LIVE, LOCK, SWELL and HITS",
+          "STUDIO page: GRAB or REC captures your track, click a word, drag the WAV into the DAW",
+          "4 modes: RISER (rising to the DROP), STUTTER, THROW (end-of-phrase echoes), SWELL",
+          "FX under every mode: PITCH, FILTER, PHONE, DRIVE, LO-FI, ECHO, REVERB, RAMP",
+          "The same FX live on the EFFECT page, on the swell only",
+          "Export ALL or FX ONLY: same length, same place, to lay under the original track",
+          "13 EFFECT presets (5 with FX) and 20 STUDIO presets"
         ]
       },
       "presets": [
@@ -243,7 +249,77 @@
         "Big Inhale",
         "Reverse Echo",
         "Stutter Suck",
-        "Dusty Tape"
+        "Dusty Tape",
+        "Tape Dub",
+        "Heaven Rise",
+        "Phone Call",
+        "Dark Dive",
+        "Fuzz Slam"
+      ],
+      "gallery": [
+        {
+          "file": "ui-hero.webp",
+          "caption": {
+            "fr": "EFFECT : le souffle avant chaque coup, et les FX en direct en bas",
+            "en": "EFFECT: the swell before every hit, with the live FX at the bottom"
+          }
+        },
+        {
+          "file": "ui-tape-dub.webp",
+          "caption": {
+            "fr": "Tape Dub : écho de bande, drive et lo-fi sur le souffle",
+            "en": "Tape Dub: tape echo, drive and lo-fi on the swell"
+          }
+        },
+        {
+          "file": "ui-heaven-rise.webp",
+          "caption": {
+            "fr": "Heaven Rise : une reverb shimmer qui monte",
+            "en": "Heaven Rise: a rising shimmer reverb"
+          }
+        },
+        {
+          "file": "ui-studio-riser.webp",
+          "caption": {
+            "fr": "STUDIO, RISER : la reverb inversée du mot choisi monte jusqu'au DROP",
+            "en": "STUDIO, RISER: the chosen word's reverse reverb rises to the DROP"
+          }
+        },
+        {
+          "file": "ui-studio-stutter.webp",
+          "caption": {
+            "fr": "STUTTER : le mot répété sur la grille, de plus en plus vite",
+            "en": "STUTTER: the word repeated on the grid, faster and faster"
+          }
+        },
+        {
+          "file": "ui-studio-throw.webp",
+          "caption": {
+            "fr": "THROW : la fin de phrase part en échos au tempo",
+            "en": "THROW: the end of the phrase thrown into tempo echoes"
+          }
+        },
+        {
+          "file": "ui-studio-swell.webp",
+          "caption": {
+            "fr": "SWELL : le son de la page EFFECT rendu sur un mot",
+            "en": "SWELL: the EFFECT page's sound rendered on a word"
+          }
+        },
+        {
+          "file": "ui-studio-rec.webp",
+          "caption": {
+            "fr": "REC : enregistre depuis la prochaine mesure, STOP quand tu veux",
+            "en": "REC: records from the next bar, STOP whenever you want"
+          }
+        },
+        {
+          "file": "ui-studio-fxonly.webp",
+          "caption": {
+            "fr": "EXPORT FX ONLY : le même WAV sans le son d'origine",
+            "en": "EXPORT FX ONLY: the same WAV without the original sound"
+          }
+        }
       ],
       "downloads": {
         "macos": {

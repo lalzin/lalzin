@@ -182,6 +182,28 @@ export const ui = {
             body: 'Charge Hands Up sur une piste MIDI. RENDER fait de la montée un WAV à glisser sur une piste audio.',
           },
         ],
+        backwash: [
+          {
+            kind: 'box',
+            title: 'STUDIO en quatre gestes',
+            body: 'En haut à gauche, passe de EFFECT à STUDIO. GRAB prend les 1, 2, 4 ou 8 dernières mesures jouées (ou dépose un fichier audio sur la forme d’onde). Clique un mot (Maj+clic pour en ajouter), choisis RISER, STUTTER, THROW ou SWELL, écoute avec PLAY, puis glisse DRAG WAV sur une piste.',
+          },
+          {
+            kind: 'box',
+            title: 'REC, plus rapide que GRAB',
+            body: 'Clique REC : l’enregistrement part à la prochaine barre de mesure, pendant que le DAW joue. Clique STOP quand tu veux : ce qui est enregistré devient la prise (en mesures entières, 8 au plus). La fenêtre du plugin doit rester ouverte.',
+          },
+          {
+            kind: 'box',
+            title: 'Où poser le WAV',
+            body: 'Le fichier commence sur une barre de mesure et son DROP tombe sur une barre : pose-le sur une barre, il tombe juste. THROW garde le mot à sa place dans la mesure. EXPORT FX ONLY donne le même fichier sans le son d’origine, à poser sous la piste d’origine.',
+          },
+          {
+            kind: 'tip',
+            title: 'Page STUDIO = effet coupé',
+            body: 'Tant que la page STUDIO est choisie, les souffles de la page EFFECT ne jouent plus, même fenêtre fermée : tu entends ta piste telle quelle pour GRAB, REC et PLAY. Repasse sur EFFECT pour les retrouver.',
+          },
+        ],
       },
       instrument: 'Instrument',
       effect: 'Effet',
@@ -583,6 +605,28 @@ export const ui = {
             kind: 'tip',
             title: 'Instrument',
             body: 'Load Hands Up on a MIDI track. RENDER turns the rise into a WAV to drag onto an audio track.',
+          },
+        ],
+        backwash: [
+          {
+            kind: 'box',
+            title: 'STUDIO in four moves',
+            body: 'Top left, switch from EFFECT to STUDIO. GRAB takes the last 1, 2, 4 or 8 bars played (or drop an audio file on the waveform). Click a word (Shift+click to add more), pick RISER, STUTTER, THROW or SWELL, listen with PLAY, then drag DRAG WAV onto a track.',
+          },
+          {
+            kind: 'box',
+            title: 'REC, faster than GRAB',
+            body: 'Click REC: recording starts at the next bar line while the DAW plays. Click STOP whenever you want: what was recorded becomes the take (whole bars, 8 at most). Keep the plugin window open.',
+          },
+          {
+            kind: 'box',
+            title: 'Where to drop the WAV',
+            body: 'The file starts on a bar line and its DROP lands on a bar line: drop it on a bar and it falls right. THROW keeps the word in its place in the bar. EXPORT FX ONLY gives the same file without the original sound, to lay under the original track.',
+          },
+          {
+            kind: 'tip',
+            title: 'STUDIO page = effect muted',
+            body: 'While the STUDIO page is chosen, the EFFECT page’s swells stop playing, even with the window closed: you hear your track as it is for GRAB, REC and PLAY. Go back to EFFECT to get them back.',
           },
         ],
       },
