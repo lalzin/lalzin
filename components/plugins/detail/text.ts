@@ -3,9 +3,6 @@
  * (ui.plugins) et de lib/plugins.json (nom, accroche, points forts, presets).
  */
 type Cles =
-  | 'signalIn'
-  | 'signalMidi'
-  | 'signalOut'
   | 'knobLabel'
   | 'knobHint'
   | 'centre'
@@ -18,8 +15,6 @@ type Cles =
   | 'madeForNote'
   | 'noAax'
   | 'chainEyebrow'
-  | 'chainPause'
-  | 'chainPlay'
   | 'presetsCount'
   | 'suiteEyebrow'
   | 'suiteRest'
@@ -32,9 +27,6 @@ export type DetailText = Record<Cles, string>;
 
 export const DETAIL_TEXT: Record<'fr' | 'en', DetailText> = {
   fr: {
-    signalIn: 'Ton son',
-    signalMidi: 'Tes notes MIDI',
-    signalOut: 'Avec {name}',
     knobLabel: 'Knob principal de {name}',
     knobHint: 'Tourne le knob',
     centre: 'Centre',
@@ -47,8 +39,6 @@ export const DETAIL_TEXT: Record<'fr' | 'en', DetailText> = {
     madeForNote: 'Tout DAW qui charge du VST3 ou de l’AU.',
     noAax: 'Pas de version Pro Tools (AAX).',
     chainEyebrow: 'Ce qu’il fait',
-    chainPause: 'Mettre le défilement en pause',
-    chainPlay: 'Reprendre le défilement',
     presetsCount: '{n} au choix',
     suiteEyebrow: 'Groove Knobs',
     suiteRest: 'Le reste de la suite',
@@ -58,9 +48,6 @@ export const DETAIL_TEXT: Record<'fr' | 'en', DetailText> = {
     about: 'Le plugin',
   },
   en: {
-    signalIn: 'Your sound',
-    signalMidi: 'Your MIDI notes',
-    signalOut: 'With {name}',
     knobLabel: '{name} main knob',
     knobHint: 'Turn the knob',
     centre: 'Centre',
@@ -73,8 +60,6 @@ export const DETAIL_TEXT: Record<'fr' | 'en', DetailText> = {
     madeForNote: 'Any DAW that loads VST3 or AU.',
     noAax: 'No Pro Tools (AAX) version.',
     chainEyebrow: 'What it does',
-    chainPause: 'Pause the slideshow',
-    chainPlay: 'Resume the slideshow',
     presetsCount: '{n} to choose from',
     suiteEyebrow: 'Groove Knobs',
     suiteRest: 'The rest of the suite',

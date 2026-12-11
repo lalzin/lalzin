@@ -15,18 +15,15 @@ import {
   type KnobSpec,
   type KnobStore,
 } from './knobs';
-import SignalFlow from './SignalFlow';
 import { fill, type DetailText } from './text';
 
 /** Période de l'aller-retour automatique du knob (au repos). */
 const AUTO_S = 9;
 
 /**
- * Hero produit : la fenêtre du plugin, grande, au centre ; le signal entre
- * à gauche et ressort transformé à droite. Le grand knob de la capture est
- * vivant : on le tourne à la souris, au doigt ou au clavier (role="slider"),
- * il tourne seul au repos ; l'onde de sortie et la mascotte suivent sa
- * valeur. Version calme : rien ne bouge seul, le knob reste manipulable.
+ * Hero produit : la fenêtre du plugin, grande, au centre. Le grand knob de
+ * la capture est vivant : on le tourne à la souris, au doigt ou au clavier
+ * (role="slider"), il tourne seul au repos ; la mascotte suit sa valeur. Version calme : rien ne bouge seul, le knob reste manipulable.
  */
 export default function ProductStage({
   plugin,
@@ -76,26 +73,6 @@ export default function ProductStage({
       />
 
       <div className="relative flex items-center justify-center py-4">
-        {/* Le signal : entrée à gauche, sortie transformée à droite */}
-        <SignalFlow
-          slug={plugin.slug}
-          instrument={instrument}
-          accent={accent}
-          accent2={accent2}
-          store={spec ? store : undefined}
-          initial={spec?.v0 ?? 0.75}
-          className="absolute inset-x-0 top-1/2 h-[42%] w-full -translate-y-1/2"
-        />
-        <span className="absolute left-0 top-[14%] max-w-[19%] text-[10px] leading-tight font-bold uppercase tracking-[0.22em] text-cream/45 sm:text-xs">
-          {instrument ? dx.signalMidi : dx.signalIn}
-        </span>
-        <span
-          className="absolute right-0 top-[14%] max-w-[19%] text-right text-[10px] leading-tight font-bold uppercase tracking-[0.22em] sm:text-xs"
-          style={{ color: accent }}
-        >
-          {fill(dx.signalOut, { name: plugin.name })}
-        </span>
-
         {hasHero && (
           <div className={`relative z-10 ${paysage ? 'w-[78%] sm:w-[68%]' : 'w-[62%] sm:w-[54%]'}`}>
             <div

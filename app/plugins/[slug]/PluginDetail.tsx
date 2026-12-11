@@ -7,7 +7,7 @@ import { useContent } from '@/components/providers/ContentProvider';
 import DownloadForm from '@/components/plugins/DownloadForm';
 import ProductStage from '@/components/plugins/detail/ProductStage';
 import PluginPoster from '@/components/plugins/detail/poster/PluginPoster';
-import FeatureChain from '@/components/plugins/detail/FeatureChain';
+import FeatureList from '@/components/plugins/detail/FeatureList';
 import PresetMarquee from '@/components/plugins/detail/PresetMarquee';
 import SuiteCarousel from '@/components/plugins/detail/SuiteCarousel';
 import { DETAIL_TEXT, fill } from '@/components/plugins/detail/text';
@@ -17,11 +17,8 @@ import {
   OS_LABEL,
   availableOS,
   formatBytes,
-  imageSize,
-  galleryOf,
   type OS,
   type Plugin,
-  type UIState,
 } from '@/lib/plugins';
 
 /** DAW courants qui chargent du VST3 ou de l'AU (texte seul, pas de logos). */
@@ -59,13 +56,6 @@ export default function PluginDetail({
   const tx = ui.plugins;
   const dx = DETAIL_TEXT[lang] ?? DETAIL_TEXT.fr;
   const features = plugin.features[lang] ?? plugin.features.fr;
-  // Écrans de l'interface : la fenêtre principale d'abord, puis la galerie.
-  const states = galleryOf(plugin);
-  const [heroW, heroH] = imageSize(plugin.slug, 'ui-hero.webp');
-  const screens: UIState[] =
-    assets.hero && !states.some((s) => s.file === 'ui-hero.webp')
-      ? [{ file: 'ui-hero.webp', label: plugin.tagline, width: heroW, height: heroH }, ...states]
-      : states;
   // Encadrés propres à un plugin (mode d'emploi, conseils), dans lib/i18n.ts.
   type Encadre = { kind: string; title: string; body: string };
   const encadres = (tx.callouts as Record<string, readonly Encadre[] | undefined>)[plugin.slug] ?? [];
@@ -248,7 +238,7 @@ export default function PluginDetail({
                 <h2 className="mt-2 font-display text-3xl font-bold text-cream">{tx.highlights}</h2>
               </Reveal>
               <div className="mt-8">
-                <FeatureChain plugin={plugin} features={features} screens={screens} dx={dx} />
+                <FeatureList plugin={plugin} features={features} />
               </div>
             </section>
           )}

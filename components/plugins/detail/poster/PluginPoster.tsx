@@ -15,8 +15,7 @@ const lilita = localFont({ src: '../../../../app/fonts/LilitaOne-Regular.ttf', d
 /**
  * Affiche animée du plugin : son univers, dans le style de son interface
  * (titre en Lilita One contourné, rayons de dessin animé, trame de points
- * comme sur le knob, mascotte, accessoires à son thème, presets en
- * étiquettes). Aucune fonction du plugin n'est simulée, aucun son.
+ * comme sur le knob, mascotte, accessoires à son thème). Aucune fonction du plugin n'est simulée, aucun son.
  * Les calques glissent à des vitesses différentes au défilement ; la
  * mascotte saute quand on clique dessus.
  * Version calme : tout est posé, rien ne bouge seul.
@@ -48,13 +47,6 @@ const PLACES = [
   { x: 71, y: 47, w: 6, r: -20, d: 1.2 },
   { x: 33, y: 82, w: 5, r: 0, d: 0.9 },
   { x: 62, y: 84, w: 5, r: 14, d: 1 },
-];
-
-/** Étiquettes de presets : bord d'accroche, y (en %), rotation. À droite, accrochées au bord droit pour ne pas déborder. */
-const ETIQUETTES: { gauche?: number; droite?: number; y: number; r: number }[] = [
-  { gauche: 3, y: 50, r: -5 },
-  { droite: 4, y: 86, r: 4 },
-  { droite: 5, y: 8, r: 6 },
 ];
 
 const TXT = {
@@ -169,29 +161,6 @@ export default function PluginPoster({ plugin }: { plugin: Plugin }) {
           </motion.div>
         </Calque>
       ))}
-
-      {/* Presets en étiquettes, comme le bandeau de preset des plugins */}
-      {plugin.presets.slice(0, ETIQUETTES.length).map((nom, i) => {
-        const e = ETIQUETTES[i];
-        return (
-          <Calque
-            key={nom}
-            progres={scrollYProgress}
-            profondeur={0.7}
-            className={`absolute z-20 ${i === 2 ? 'hidden sm:block' : ''}`}
-            style={{ left: e.gauche != null ? `${e.gauche}%` : undefined, right: e.droite != null ? `${e.droite}%` : undefined, top: `${e.y}%` }}
-          >
-            <span
-              className={`${lilita.className} flex items-center gap-1.5 whitespace-nowrap rounded-lg border-[3px] border-[#17121a] bg-cream px-2.5 py-1 text-xs text-[#17121a] shadow-[0_5px_0_#17121a] sm:text-base`}
-              style={{ transform: `rotate(${e.r}deg)` }}
-            >
-              <span aria-hidden style={{ color: accent }}>◀</span>
-              {nom}
-              <span aria-hidden style={{ color: accent2 }}>▶</span>
-            </span>
-          </Calque>
-        );
-      })}
 
       {/* La mascotte, au centre, qui saute au clic */}
       {mascotte && (
