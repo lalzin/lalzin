@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { useInView } from 'framer-motion';
+import { AnimatePresence, motion, useInView } from 'framer-motion';
+import { useContent } from '@/components/providers/ContentProvider';
 import { heroIsLandscape, imageSize, pluginImage, type Plugin } from '@/lib/plugins';
 import { useCalm, usePageVisible } from './hooks';
 import {
@@ -15,6 +16,7 @@ import {
   type KnobSpec,
   type KnobStore,
 } from './knobs';
+import { ECRANS, HERO, type Zone } from './screens';
 import { fill, type DetailText } from './text';
 
 /** Période de l'aller-retour automatique du knob (au repos). */
@@ -23,7 +25,10 @@ const AUTO_S = 9;
 /**
  * Hero produit : la fenêtre du plugin, grande, au centre. Le grand knob de
  * la capture est vivant : on le tourne à la souris, au doigt ou au clavier
- * (role="slider"), il tourne seul au repos ; la mascotte suit sa valeur. Version calme : rien ne bouge seul, le knob reste manipulable.
+ * (role="slider"), il tourne seul au repos ; la mascotte suit sa valeur.
+ * Sur certains plugins, les boutons de la capture sont cliquables et
+ * affichent la vraie capture de l'écran qu'ils ouvrent (voir screens.ts).
+ * Version calme : rien ne bouge seul, le knob reste manipulable.
  */
 export default function ProductStage({
   plugin,
@@ -46,7 +51,26 @@ export default function ProductStage({
   const imgRef = useRef<HTMLImageElement>(null);
   const readoutRef = useRef<HTMLSpanElement>(null);
   const mascotRef = useRef<HTMLDivElement>(null);
-  const instrument = plugin.type === 'instrument';
+  const { lang, t } = useContent();
+  const ecrans = hasHero ? ECRANS[plugin.slug] : undefined;
+  const [ecran, setEcran] = useState(HERO);
+  const [touche, setTouche] = useState(false);
+  const surHero = ecran === HERO;
+
+  const cliquer = (z: Zone) => {
+    setTouche(true);
+    const ouvert = ecran === z.vers || Boolean(z.groupe?.includes(ecran));
+    setEcran(z.bascule && ouvert ? HERO : z.vers);
+  };
+  const defiler = (pas: number) => {
+    const liste = ecrans?.presets?.ecrans;
+    if (!liste) return;
+    setTouche(true);
+    const i = Math.max(0, liste.indexOf(ecran));
+    setEcran(liste[(i + pas + liste.length) % liste.length]);
+  };
+  const zones = (ecrans?.zones ?? []).filter((z) => !z.sur || z.sur.includes(ecran));
+  const nomEcran = ecrans?.zones.find((z) => z.vers === ecran && ecran !== HERO)?.nom;
 
   // La mascotte réagit à la valeur du knob (taille, inclinaison).
   useEffect(() => {
@@ -91,7 +115,29 @@ export default function ProductStage({
                 sizes={paysage ? '(max-width: 640px) 80vw, 560px' : '(max-width: 640px) 62vw, 400px'}
                 className="block h-auto w-full"
               />
-              {spec && (
+              {/* Écran ouvert par un bouton : sa vraie capture, en fondu */}
+              <AnimatePresence>
+                {!surHero && (
+                  <motion.div
+                    key={ecran}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: calm ? 0 : 0.2 }}
+                    className="absolute inset-0"
+                  >
+                    <Image
+                      src={pluginImage(plugin.slug, ecran)}
+                      alt={`${plugin.name}, ${dx.interfaceAlt}`}
+                      width={heroW}
+                      height={heroH}
+                      sizes={paysage ? '(max-width: 640px) 80vw, 560px' : '(max-width: 640px) 62vw, 400px'}
+                      className="block h-auto w-full"
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              {spec && surHero && (
                 <KnobOverlay
                   spec={spec}
                   imageW={heroW}
@@ -106,6 +152,40 @@ export default function ProductStage({
                   label={fill(dx.knobLabel, { name: plugin.name })}
                   centre={dx.centre}
                 />
+              )}
+
+              {/* Boutons cliquables de la capture */}
+              {zones.map((z) => {
+                const actif = ecran === z.vers || Boolean(z.groupe?.includes(ecran));
+                return (
+                  <Bouton
+                    key={`${z.vers}-${z.r.join()}`}
+                    r={z.r}
+                    nom={t(z.nom)}
+                    presse={z.bascule ? actif : undefined}
+                    indice={!touche && !calm}
+                    accent={accent}
+                    onClick={() => cliquer(z)}
+                  />
+                );
+              })}
+              {ecrans?.presets && (
+                <>
+                  <Bouton
+                    r={ecrans.presets.gauche}
+                    nom={lang === 'fr' ? 'Preset précédent' : 'Previous preset'}
+                    indice={false}
+                    accent={accent}
+                    onClick={() => defiler(-1)}
+                  />
+                  <Bouton
+                    r={ecrans.presets.droite}
+                    nom={lang === 'fr' ? 'Preset suivant' : 'Next preset'}
+                    indice={false}
+                    accent={accent}
+                    onClick={() => defiler(1)}
+                  />
+                </>
               )}
             </div>
 
@@ -134,8 +214,25 @@ export default function ProductStage({
         )}
       </div>
 
-      {spec && (
-        <p className="mt-6 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cream/55">
+      {ecrans && (
+        <p className="mt-6 text-center text-xs font-semibold uppercase tracking-[0.2em] text-cream/55" aria-live="polite">
+          {nomEcran ? (
+            <>
+              <span style={{ color: accent }}>{t(nomEcran)}</span>
+              <span aria-hidden> · </span>
+              <button type="button" onClick={() => setEcran(HERO)} className="underline underline-offset-4 hover:text-cream">
+                {lang === 'fr' ? 'Retour' : 'Back'}
+              </button>
+            </>
+          ) : lang === 'fr' ? (
+            'Clique sur les boutons de la fenêtre'
+          ) : (
+            'Click the buttons in the window'
+          )}
+        </p>
+      )}
+      {spec && surHero && (
+        <p className="mt-3 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cream/55">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
           {dx.knobHint}
           <span aria-hidden>·</span>
@@ -359,5 +456,45 @@ function KnobOverlay({
         }}
       />
     </>
+  );
+}
+
+/** Zone cliquable posée sur un bouton de la capture. */
+function Bouton({
+  r,
+  nom,
+  presse,
+  indice,
+  accent,
+  onClick,
+}: {
+  r: Zone['r'];
+  nom: string;
+  presse?: boolean;
+  /** Halo qui pulse tant que le visiteur n'a rien cliqué. */
+  indice: boolean;
+  accent: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={nom}
+      title={nom}
+      aria-pressed={presse}
+      onClick={onClick}
+      className={`absolute z-20 rounded-md outline-none transition-shadow hover:shadow-[0_0_0_2px_var(--gk-a)] focus-visible:shadow-[0_0_0_2px_var(--gk-a)] ${
+        indice ? 'animate-pulse shadow-[0_0_0_2px_var(--gk-a)]' : ''
+      }`}
+      style={
+        {
+          left: `${r[0]}%`,
+          top: `${r[1]}%`,
+          width: `${r[2] - r[0]}%`,
+          height: `${r[3] - r[1]}%`,
+          '--gk-a': `${accent}cc`,
+        } as React.CSSProperties
+      }
+    />
   );
 }

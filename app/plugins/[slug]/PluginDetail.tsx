@@ -95,6 +95,11 @@ export default function PluginDetail({
             {tx.backToPlugins}
           </Link>
 
+          {/* ── AFFICHE ANIMÉE, en ouverture de page ─────────────── */}
+          <section className="mb-14">
+            <PluginPoster plugin={plugin} />
+          </section>
+
           {/* ── HERO : le plugin + la carte de téléchargement ───────── */}
           <div className="mt-6 grid items-center gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10">
             <ProductStage plugin={plugin} hasHero={assets.hero} hasMascot={assets.mascot} dx={dx} />
@@ -218,13 +223,6 @@ export default function PluginDetail({
                     : `${lang === 'fr' ? String(plugin.latency_ms).replace('.', ',') : plugin.latency_ms} ms`}
                 </p>
               )}
-            </Reveal>
-          </section>
-
-          {/* ── AFFICHE ANIMÉE DU PLUGIN ─────────────────────────── */}
-          <section className="mt-24">
-            <Reveal>
-              <PluginPoster plugin={plugin} />
             </Reveal>
           </section>
 
