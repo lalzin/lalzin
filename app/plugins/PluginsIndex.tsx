@@ -7,6 +7,7 @@ import { useContent } from '@/components/providers/ContentProvider';
 import PluginCard from '@/components/plugins/PluginCard';
 import PluginRow from '@/components/plugins/PluginRow';
 import SuiteHighlight from '@/components/plugins/SuiteHighlight';
+import ConnectHighlight from '@/components/plugins/ConnectHighlight';
 import SectionHeading from '@/components/ui/SectionHeading';
 import Navbar from '@/components/Navbar';
 import Reveal from '@/components/ui/Reveal';
@@ -97,6 +98,15 @@ export default function PluginsIndex({
           <Reveal>
             <div className="mx-auto max-w-4xl">
               <SuiteHighlight suiteDl={suiteDl} count={suite.includes?.length ?? plugins.length} />
+            </div>
+          </Reveal>
+        )}
+
+        {/* Groove Knobs Connect, l'app qui installe et met à jour (activée dans /admin) */}
+        {connect && (
+          <Reveal>
+            <div className={`mx-auto max-w-4xl ${suiteDl ? 'mt-5 sm:mt-6' : ''}`}>
+              <ConnectHighlight />
             </div>
           </Reveal>
         )}
