@@ -104,6 +104,12 @@ export type ConnectSettings = {
 export const CONNECT_DEFAULT_VERSION = '0.1.0';
 export const CONNECT_DEFAULT_FOLDER = 'groove-knobs-connect';
 
+/** Noms produits par scripts/make_connect_installer_mac.sh et GrooveKnobsConnect.iss. */
+export const CONNECT_INSTALLER_NAME: Record<OS, (version: string) => string> = {
+  macos: (v) => `GrooveKnobsConnect-${v}-macOS.pkg`,
+  windows: (v) => `GrooveKnobsConnect-${v}-Windows-Setup.exe`,
+};
+
 export const defaultConnectSettings: ConnectSettings = {
   version: CONNECT_DEFAULT_VERSION,
   folder: CONNECT_DEFAULT_FOLDER,

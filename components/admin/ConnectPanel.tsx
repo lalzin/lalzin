@@ -114,7 +114,7 @@ export default function ConnectPanel() {
       });
       const j = await res.json().catch(() => ({}));
       if (res.ok) {
-        setFlash('Enregistré');
+        setFlash(['Enregistré', ...((j.bilan as string[] | undefined) ?? [])].join(' · '));
         await load();
       } else setFlash(j.error || 'Échec');
     } catch {

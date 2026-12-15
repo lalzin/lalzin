@@ -17,7 +17,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { SESSION_COOKIE, verifyToken } from '@/lib/auth';
-import { CONNECT_DEFAULT_FOLDER, VERSION_RE, getConnectSettings } from '@/lib/connect';
+import { CONNECT_DEFAULT_FOLDER, CONNECT_INSTALLER_NAME, VERSION_RE, getConnectSettings } from '@/lib/connect';
 import type { OS } from '@/lib/plugins';
 import { UPLOAD_MAX_OCTETS, objectSize, presignUpload, r2Configured, testEcriture } from '@/lib/r2';
 import { alerter, empreinteIP, ipClient, journaliser } from '@/lib/adminSecurity';
@@ -25,12 +25,8 @@ import { alerter, empreinteIP, ipClient, journaliser } from '@/lib/adminSecurity
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/** Noms produits par scripts/make_connect_installer_mac.sh et GrooveKnobsConnect.iss. */
 const MOTIF = /^GrooveKnobsConnect-(\d+\.\d+\.\d+)-(macOS\.pkg|Windows-Setup\.exe)$/;
-const NOM: Record<OS, (v: string) => string> = {
-  macos: (v) => `GrooveKnobsConnect-${v}-macOS.pkg`,
-  windows: (v) => `GrooveKnobsConnect-${v}-Windows-Setup.exe`,
-};
+const NOM = CONNECT_INSTALLER_NAME;
 
 const schema = z.discriminatedUnion('action', [
   z.object({

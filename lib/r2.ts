@@ -11,6 +11,7 @@
  */
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { createHash } from 'node:crypto';
 
 const accountId = process.env.R2_ACCOUNT_ID;
 const accessKeyId = process.env.R2_ACCESS_KEY_ID;
@@ -115,6 +116,30 @@ export async function objectSize(key: string): Promise<number | null> {
   try {
     const head = await s3.send(new HeadObjectCommand({ Bucket: bucket as string, Key: key }));
     return head.ContentLength ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * SHA-256 (hex) et taille d'un objet du bucket, lu en flux ; null s'il
+ * n'existe pas. Sert à signer l'installateur de Connect sans repasser par
+ * le navigateur (quelques dizaines de Mo).
+ */
+export async function objectSha256(key: string): Promise<{ sha256: string; bytes: number } | null> {
+  const s3 = client();
+  if (!s3) return null;
+  try {
+    const obj = await s3.send(new GetObjectCommand({ Bucket: bucket as string, Key: key }));
+    const body = obj.Body as AsyncIterable<Uint8Array> | undefined;
+    if (!body) return null;
+    const hash = createHash('sha256');
+    let bytes = 0;
+    for await (const chunk of body) {
+      hash.update(chunk);
+      bytes += chunk.length;
+    }
+    return { sha256: hash.digest('hex'), bytes };
   } catch {
     return null;
   }

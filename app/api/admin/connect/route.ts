@@ -11,6 +11,8 @@ import { z } from 'zod';
 import { SESSION_COOKIE, verifyToken } from '@/lib/auth';
 import {
   CONNECT_DEFAULT_FOLDER,
+  CONNECT_INSTALLER_NAME,
+  type ConnectSettings,
   DOWNLOADS_PER_PLUGIN_PER_TOKEN_PER_DAY,
   DOWNLOADS_PER_TOKEN_PER_HOUR,
   VERSION_RE,
@@ -23,12 +25,15 @@ import {
 import { connectTokenConfigured } from '@/lib/connectToken';
 import { emailConfigured } from '@/lib/email';
 import { ALL_PLUGINS } from '@/lib/plugins';
-import { r2Configured } from '@/lib/r2';
+import { objectSha256, objectSize, r2Configured } from '@/lib/r2';
+import type { OS } from '@/lib/plugins';
 import { supabaseConfigured } from '@/lib/supabase';
 import { empreinteIP, ipClient, journaliser } from '@/lib/adminSecurity';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+// L'enregistrement peut lire les installateurs de Connect dans R2 (empreinte).
+export const maxDuration = 60;
 
 const unauthorized = () => NextResponse.json({ ok: false, error: 'Non autorisé' }, { status: 401 });
 
@@ -113,12 +118,51 @@ export async function POST(req: Request) {
   const changelog = Object.fromEntries(
     Object.entries(parsed.data.changelog).filter(([slug, entries]) => known.has(slug) && entries.length > 0),
   );
-  const settings = { ...parsed.data, folder: parsed.data.folder || CONNECT_DEFAULT_FOLDER, changelog };
+  const settings: ConnectSettings = { ...parsed.data, folder: parsed.data.folder || CONNECT_DEFAULT_FOLDER, changelog };
+  const bilan = await completerInstallateurs(settings);
 
   const result = await saveConnectSettings(settings);
   if (!result.ok) return NextResponse.json({ ok: false, error: result.error ?? 'Échec' }, { status: 500 });
 
   await journaliser('publish', await empreinteIP(ipClient(req)), { connect: settings.version });
   revalidatePath('/plugins/connect');
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, bilan });
+}
+
+/**
+ * Installateurs de la version publiée, retrouvés dans R2 à l'enregistrement :
+ * un nom de fichier vide prend le nom standard s'il est dans
+ * <dossier>/<version>/, et l'empreinte manquante (ligne « connect » du
+ * manifeste signé, pour la mise à jour automatique de l'app) est calculée
+ * sur le fichier de R2. Rend une ligne de bilan par OS pour l'admin.
+ */
+async function completerInstallateurs(settings: ConnectSettings): Promise<string[]> {
+  if (!r2Configured) return ['R2 non configuré : fichiers et empreintes non vérifiés'];
+  const dossier = settings.folder.replace(/^\/+|\/+$/g, '') || CONNECT_DEFAULT_FOLDER;
+  const v = settings.version;
+  const sums = { ...(settings.sums ?? {}) };
+  const bilan: string[] = [];
+  for (const os of ['macos', 'windows'] as OS[]) {
+    const label = os === 'macos' ? 'macOS' : 'Windows';
+    if (!settings.files[os]) {
+      const nom = CONNECT_INSTALLER_NAME[os](v);
+      if ((await objectSize(`${dossier}/${v}/${nom}`)) != null) settings.files[os] = nom;
+    }
+    const file = settings.files[os];
+    if (!file) {
+      bilan.push(`${label} : aucun installateur ${v} dans R2 (${dossier}/${v}/${CONNECT_INSTALLER_NAME[os](v)})`);
+      delete sums[os];
+      continue;
+    }
+    const lu = await objectSha256(`${dossier}/${v}/${file}`);
+    if (!lu) {
+      bilan.push(`${label} : ${file} introuvable dans R2 (${dossier}/${v}/)`);
+      delete sums[os];
+      continue;
+    }
+    sums[os] = { version: v, sha256: lu.sha256, bytes: lu.bytes };
+    bilan.push(`${label} : ${file} en ligne, mise à jour automatique prête`);
+  }
+  settings.sums = sums;
+  return bilan;
 }
