@@ -1099,7 +1099,7 @@
     {
       "slug": "hands-up",
       "name": "Hands Up",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "instrument",
       "mascot": "Hype, la fusée de feu d'artifice",
       "colors": {
@@ -1225,7 +1225,7 @@
       ],
       "downloads": {
         "macos": {
-          "file": "HandsUp-0.1.0-macOS.pkg",
+          "file": "HandsUp-0.2.0-macOS.pkg",
           "bytes": null,
           "requirements": "macOS 10.13+, Apple Silicon & Intel (universal)",
           "formats": [
@@ -1236,13 +1236,14 @@
           "signed": "Developer ID + notarised by Apple"
         },
         "windows": {
-          "file": "HandsUp-0.1.0-Windows-Setup.exe",
-          "bytes": null,
+          "file": "HandsUp-0.2.0-Windows-Setup.exe",
+          "bytes": 16225993,
           "requirements": "Windows 10/11 64-bit",
           "formats": [
             "VST3",
             "Standalone"
-          ]
+          ],
+          "url": "https://github.com/lalzin/groove-knobs/releases/download/v0.2.0/HandsUp-0.2.0-Windows-Setup.exe"
         }
       }
     }
