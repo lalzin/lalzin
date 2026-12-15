@@ -24,7 +24,7 @@
 import { unstable_noStore as noStore } from 'next/cache';
 import type { Lang } from './content';
 import { SHA256_RE, availableOS, bundlesFile, hasBundles, isOSAvailable, type OS, type Plugin } from './plugins';
-import { signedManifest, type SignedManifest } from './connectManifest';
+import { signedManifest, type ManifestLine, type SignedManifest } from './connectManifest';
 import { getDownloadables, getPlugins } from './pluginConfig';
 import { supabaseServer } from './supabase';
 
@@ -77,6 +77,8 @@ export type ChangelogEntry = {
   notes: { fr: string[]; en: string[] };
 };
 
+export type ConnectSum = { version: string; sha256: string; bytes: number };
+
 export type ConnectSettings = {
   /** Version publiée de l'app Connect (x.y.z). */
   version: string;
@@ -84,6 +86,12 @@ export type ConnectSettings = {
   folder: string;
   /** Nom du fichier d'installation par OS ; vide = pas encore disponible. */
   files: Record<OS, string>;
+  /**
+   * Empreinte de l'installateur par OS (calculée par l'admin à l'envoi),
+   * pour la version `version` de l'entrée : elle donne la ligne « connect »
+   * du manifeste signé, avec laquelle l'app vérifie sa propre mise à jour.
+   */
+  sums?: Partial<Record<OS, ConnectSum>>;
   /** Notes de version par slug de plugin, de la plus récente à la plus ancienne. */
   changelog: Record<string, ChangelogEntry[]>;
 };
@@ -118,11 +126,39 @@ export async function getConnectSettings(): Promise<ConnectSettings> {
       version: s.version && VERSION_RE.test(s.version) ? s.version : defaultConnectSettings.version,
       folder: s.folder?.trim() || defaultConnectSettings.folder,
       files: { macos: s.files?.macos ?? '', windows: s.files?.windows ?? '' },
+      sums: sumsValides(s.sums),
       changelog: s.changelog && typeof s.changelog === 'object' ? s.changelog : {},
     };
   } catch {
     return defaultConnectSettings;
   }
+}
+
+function sumsValides(brut: unknown): Partial<Record<OS, ConnectSum>> {
+  const out: Partial<Record<OS, ConnectSum>> = {};
+  if (!brut || typeof brut !== 'object') return out;
+  for (const os of ['macos', 'windows'] as OS[]) {
+    const v = (brut as Record<string, Partial<ConnectSum> | undefined>)[os];
+    if (v && typeof v.version === 'string' && VERSION_RE.test(v.version) && typeof v.sha256 === 'string' && SHA256_RE.test(v.sha256)) {
+      out[os] = { version: v.version, sha256: v.sha256, bytes: Number.isFinite(v.bytes) && (v.bytes as number) > 0 ? Math.floor(v.bytes as number) : 0 };
+    }
+  }
+  return out;
+}
+
+/**
+ * Lignes « connect » du manifeste : l'installateur de chaque OS servi pour la
+ * version publiée, quand son empreinte est connue pour cette même version.
+ */
+export function connectManifestLines(settings: ConnectSettings): ManifestLine[] {
+  const lignes: ManifestLine[] = [];
+  for (const os of ['macos', 'windows'] as OS[]) {
+    const s = settings.sums?.[os];
+    if (s && s.version === settings.version && connectFile(settings, os)) {
+      lignes.push({ slug: CONNECT_SLUG, version: settings.version, os, format: 'installer', sha256: s.sha256, size: s.bytes });
+    }
+  }
+  return lignes;
 }
 
 export async function saveConnectSettings(settings: ConnectSettings): Promise<{ ok: boolean; error?: string }> {
@@ -230,7 +266,7 @@ export async function buildCatalog(lang: Lang): Promise<Catalog> {
   const [plugins, settings] = await Promise.all([getPlugins(), getConnectSettings()]);
   const other: Lang = lang === 'fr' ? 'en' : 'fr';
   const listes = plugins.filter((p) => availableOS(p).length > 0);
-  const manifest = signedManifest(listes);
+  const manifest = signedManifest(listes, connectManifestLines(settings));
 
   return {
     updated: new Date().toISOString().slice(0, 10),

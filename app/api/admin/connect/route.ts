@@ -52,6 +52,13 @@ export async function GET() {
 }
 
 const note = z.string().trim().min(1).max(300);
+// Empreinte d'un installateur de Connect (calculée dans le navigateur à l'envoi)
+const somme = z.object({
+  version: z.string().trim().regex(VERSION_RE),
+  sha256: z.string().trim().regex(/^[0-9a-f]{64}$/),
+  bytes: z.number().int().nonnegative(),
+});
+
 const schema = z.object({
   version: z.string().trim().regex(VERSION_RE),
   folder: z
@@ -63,6 +70,12 @@ const schema = z.object({
     macos: z.string().trim().max(200).regex(/^[^/\\]*$/),
     windows: z.string().trim().max(200).regex(/^[^/\\]*$/),
   }),
+  sums: z
+    .object({
+      macos: somme.optional(),
+      windows: somme.optional(),
+    })
+    .optional(),
   changelog: z.record(
     z.string().max(60),
     z

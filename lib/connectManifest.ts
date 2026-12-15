@@ -104,11 +104,16 @@ export function manifestText(lignes: ManifestLine[]): string {
   return [MANIFEST_HEADER, ...corps].join('\n') + '\n';
 }
 
-/** Manifeste signé pour ces plugins ; null sans clé (l'app garde alors les installateurs). */
-export function signedManifest(plugins: Plugin[]): SignedManifest | null {
+/**
+ * Manifeste signé pour ces plugins, plus des lignes déjà prêtes (l'app
+ * Connect elle-même : lib/connect.ts) ; null sans clé (l'app garde alors les
+ * installateurs).
+ */
+export function signedManifest(plugins: Plugin[], extra: ManifestLine[] = []): SignedManifest | null {
   const k = cleDeSignature();
   if (!k) return null;
-  const text = manifestText(manifestLines(plugins));
+  const valides = extra.filter((l) => SLUG_RE.test(l.slug) && VERSION_RE.test(l.version) && SHA256_RE.test(l.sha256));
+  const text = manifestText([...manifestLines(plugins), ...valides]);
   const signature = sign('sha256', Buffer.from(text, 'utf8'), k).toString('base64');
   return { format: MANIFEST_HEADER, alg: MANIFEST_ALG, text, signature };
 }

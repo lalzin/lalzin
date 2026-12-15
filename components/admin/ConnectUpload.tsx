@@ -10,7 +10,7 @@
  */
 import { useRef, useState } from 'react';
 import { Check, CircleAlert, FileUp, Loader2, Upload, X } from 'lucide-react';
-import { envoyer } from '@/components/admin/ReleaseUpload';
+import { envoyer, sha256De } from '@/components/admin/ReleaseUpload';
 import { formatBytes, type OS } from '@/lib/plugins';
 
 const MOTIF = /^GrooveKnobsConnect-(\d+\.\d+\.\d+)-(macOS\.pkg|Windows-Setup\.exe)$/;
@@ -23,8 +23,11 @@ export default function ConnectUpload({
   onReport,
 }: {
   dossier: string;
-  /** Version et fichiers réellement présents dans R2 pour cette version ('' = absent). */
-  onReport: (version: string, files: Record<OS, string>) => void;
+  /**
+   * Version et fichiers réellement présents dans R2 pour cette version ('' = absent),
+   * et l'empreinte des installateurs envoyés ici (ligne « connect » du manifeste signé).
+   */
+  onReport: (version: string, files: Record<OS, string>, sums: Partial<Record<OS, { sha256: string; bytes: number }>>) => void;
 }) {
   const [elements, setElements] = useState<Element[]>([]);
   const [enCours, setEnCours] = useState(false);
@@ -58,6 +61,7 @@ export default function ConnectUpload({
     }
     setEnCours(true);
     setBilan(null);
+    const sums: Partial<Record<OS, { sha256: string; bytes: number }>> = {};
     try {
       const res = await fetch('/api/admin/connect/upload', {
         method: 'POST',
@@ -82,6 +86,7 @@ export default function ConnectUpload({
         maj(f.name, { statut: 'envoi', envoye: 0, erreur: undefined });
         try {
           await envoyer(f.url, el.file, (n) => maj(el.file.name, { envoye: n }));
+          sums[el.file.name.endsWith('.pkg') ? 'macos' : 'windows'] = { sha256: await sha256De(el.file), bytes: el.file.size };
           maj(f.name, { statut: 'ok', envoye: el.file.size });
         } catch (err) {
           maj(f.name, { statut: 'erreur', erreur: (err as Error).message });
@@ -107,7 +112,7 @@ export default function ConnectUpload({
         setBilan({ ok: false, texte: `Aucun installateur ${version} dans R2 : brouillon inchangé.` });
         return;
       }
-      onReport(version, files);
+      onReport(version, files, sums);
       const os = [files.macos && 'macOS', files.windows && 'Windows'].filter(Boolean).join(' + ');
       setBilan({ ok: true, texte: `Connect passe en ${version} dans le brouillon (${os}). Clique sur Enregistrer pour le servir.` });
     } catch {

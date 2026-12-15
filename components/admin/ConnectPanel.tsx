@@ -26,6 +26,8 @@ type Settings = {
   version: string;
   folder: string;
   files: { macos: string; windows: string };
+  /** Empreinte de l'installateur par OS, pour une version (ligne « connect » du manifeste). */
+  sums?: Partial<Record<'macos' | 'windows', { version: string; sha256: string; bytes: number }>>;
   changelog: Record<string, Entry[]>;
 };
 type Data = {
@@ -323,7 +325,14 @@ export default function ConnectPanel() {
         <p className={TITRE}>App Connect</p>
         <ConnectUpload
           dossier={draft.folder || 'groove-knobs-connect'}
-          onReport={(version, files) => set({ version, files })}
+          onReport={(version, files, sums) => {
+            // empreintes : celles des fichiers envoyés ; les autres restent si elles sont de cette version
+            const garde = Object.fromEntries(
+              Object.entries(draft.sums ?? {}).filter(([os, s]) => s?.version === version && files[os as 'macos' | 'windows']),
+            );
+            const neuves = Object.fromEntries(Object.entries(sums).map(([os, s]) => [os, { version, ...s! }]));
+            set({ version, files, sums: { ...garde, ...neuves } });
+          }}
         />
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
@@ -345,6 +354,11 @@ export default function ConnectPanel() {
               />
               <span className="mt-1 block truncate text-[11px] text-cream/40">
                 {data.keys[os] ? `R2 : ${data.keys[os]}` : 'Bientôt disponible (aucun fichier réglé)'}
+              </span>
+              <span className="block truncate text-[11px] text-cream/40">
+                {draft.sums?.[os]?.version === draft.version
+                  ? `Mise à jour automatique : empreinte ${draft.sums[os]!.sha256.slice(0, 12)}…`
+                  : 'Mise à jour automatique : pas d’empreinte (envoie l’installateur ci-dessus)'}
               </span>
             </label>
           ))}

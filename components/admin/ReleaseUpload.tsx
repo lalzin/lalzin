@@ -25,7 +25,7 @@ export type FichiersR2 = Record<OS, { file: string; bytes: number | null }> & {
 };
 
 /** SHA-256 hexadécimal d'un fichier, calculé dans le navigateur. */
-async function sha256De(file: File): Promise<string> {
+export async function sha256De(file: File): Promise<string> {
   const h = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
   return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('');
 }
