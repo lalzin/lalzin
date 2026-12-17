@@ -9,6 +9,7 @@ import Navbar from '@/components/Navbar';
 import Reveal from '@/components/ui/Reveal';
 import { OS_LABEL, suite, type OS } from '@/lib/plugins';
 import { ArrowLeft, Download, FileText, RefreshCw, Trash2, type LucideIcon } from 'lucide-react';
+import { byLang } from '@/lib/locales';
 
 /** Textes de la page (FR / EN), propres à Connect. */
 const TX = {
@@ -156,7 +157,7 @@ const ICONES: LucideIcon[] = [Download, RefreshCw, FileText, Trash2];
 
 export default function ConnectPage({ version, available }: { version: string; available: Record<OS, boolean> }) {
   const { ui, lang } = useContent();
-  const tx = TX[lang];
+  const tx = byLang(TX, lang);
   const oses = (['macos', 'windows'] as OS[]).filter((os) => available[os]);
 
   return (

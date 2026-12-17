@@ -21,6 +21,7 @@ import Cabin from "./Cabin";
 import HowTo from "./HowTo";
 import Leaderboard from "./Leaderboard";
 import { Gift, Loader2, Lock, LockOpen, Timer, TriangleAlert, Trophy } from 'lucide-react';
+import { baseLang } from '@/lib/locales';
 
 type Screen = "loading" | "title" | "howto" | "playing" | "won" | "lost";
 
@@ -51,7 +52,9 @@ export default function GameShell({
 }) {
   const game = games[slug];
   const cfg = game.config;
-  const { lang, setLang } = useContent();
+  const { lang: siteLang, setLang } = useContent();
+  // Le mini-jeu n'existe qu'en français et en anglais.
+  const lang = baseLang(siteLang);
   const t = UI[lang];
   const L = (v: Localized) => tx(v, lang);
   const cover = settings.cover || cfg.assets.cover;

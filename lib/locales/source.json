@@ -1,0 +1,2487 @@
+[
+ {
+  "en": "Connect: install and update in one click",
+  "fr": "Connect : installer et mettre à jour en un clic",
+  "where": "app/plugins/PluginsIndex.tsx:189"
+ },
+ {
+  "en": "Connect",
+  "fr": "Connect",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "The free app that installs, updates and removes your Groove Knobs plug-ins, in one click.",
+  "fr": "L’app gratuite qui installe, met à jour et désinstalle tes plugins Groove Knobs, en un clic.",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "No more asking for a new link at every release: Connect sees what is installed on your computer, tells you when an update is out and shows you what changed.",
+  "fr": "Plus besoin de redemander un lien à chaque nouvelle version : Connect voit ce qui est installé sur ta machine, te prévient quand une mise à jour sort et te montre ce qui a changé.",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Install",
+  "fr": "Installer",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Pick your plug-ins from the list, Connect does the rest (VST3, AU on Mac).",
+  "fr": "Choisis tes plugins dans la liste, Connect s’occupe du reste (VST3, AU sur Mac).",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Update",
+  "fr": "Mettre à jour",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "A new version? One click and you are up to date. Your settings and projects stay put.",
+  "fr": "Une nouvelle version ? Un clic, et c’est à jour. Tes réglages et tes projets ne bougent pas.",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "What’s new",
+  "fr": "Nouveautés",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "The notes of every version, before you install: you know what changes.",
+  "fr": "Les notes de chaque version, avant d’installer : tu sais ce qui change.",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Uninstall",
+  "fr": "Désinstaller",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Done with a plug-in? Connect removes it cleanly.",
+  "fr": "Un plugin ne te sert plus ? Connect le retire proprement.",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Download for",
+  "fr": "Télécharger pour",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Coming soon",
+  "fr": "Bientôt disponible",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Connect is almost here. Meanwhile, every plug-in can be downloaded from its own page.",
+  "fr": "Connect arrive très vite. En attendant, chaque plugin se télécharge depuis sa page.",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Version",
+  "fr": "Version",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "On first launch, Connect asks for your email once and sends you a 6-digit code. No account, no password, and no newsletter unless you say so.",
+  "fr": "Au premier lancement, Connect te demande ton email une seule fois et t’envoie un code à 6 chiffres. Pas de compte, pas de mot de passe, pas de newsletter sans ton accord.",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Free",
+  "fr": "Gratuit",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "My plug-ins",
+  "fr": "Mes plugins",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Updates",
+  "fr": "Mises à jour",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Details and what’s new",
+  "fr": "Détails et nouveautés",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Installing",
+  "fr": "Installation",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "Screenshot of the Groove Knobs Connect app",
+  "fr": "Capture de l’app Groove Knobs Connect",
+  "where": "app/plugins/connect/ConnectPage.tsx:15"
+ },
+ {
+  "en": "For updates, there is ",
+  "fr": "Pour les mises à jour, il y a ",
+  "where": "app/plugins/suite/SuitePage.tsx:102"
+ },
+ {
+  "en": ", the free app that installs and updates the plug-ins.",
+  "fr": ", l’app gratuite qui installe et met à jour les plugins.",
+  "where": "app/plugins/suite/SuitePage.tsx:106"
+ },
+ {
+  "en": "New app · Free",
+  "fr": "Nouvelle app · Gratuit",
+  "where": "components/plugins/ConnectHighlight.tsx:10"
+ },
+ {
+  "en": "Groove Knobs Connect",
+  "fr": "Groove Knobs Connect",
+  "where": "components/plugins/ConnectHighlight.tsx:10"
+ },
+ {
+  "en": "The app that installs, updates and removes your plug-ins in one click. It tells you when a new version is out and shows you what changed.",
+  "fr": "L’app qui installe, met à jour et désinstalle tes plugins en un clic. Elle te prévient quand une nouvelle version sort et te montre ce qui change.",
+  "where": "components/plugins/ConnectHighlight.tsx:10"
+ },
+ {
+  "en": "Discover Connect",
+  "fr": "Découvrir Connect",
+  "where": "components/plugins/ConnectHighlight.tsx:10"
+ },
+ {
+  "en": "The Groove Knobs Connect app: the plug-ins and their updates",
+  "fr": "L’app Groove Knobs Connect : la liste des plugins et leurs mises à jour",
+  "where": "components/plugins/ConnectHighlight.tsx:10"
+ },
+ {
+  "en": "Previous preset",
+  "fr": "Preset précédent",
+  "where": "components/plugins/detail/ProductStage.tsx:222"
+ },
+ {
+  "en": "Next preset",
+  "fr": "Preset suivant",
+  "where": "components/plugins/detail/ProductStage.tsx:229"
+ },
+ {
+  "en": "Back",
+  "fr": "Retour",
+  "where": "components/plugins/detail/ProductStage.tsx:312"
+ },
+ {
+  "en": "Click the buttons in the window",
+  "fr": "Clique sur les boutons de la fenêtre",
+  "where": "components/plugins/detail/ProductStage.tsx:316"
+ },
+ {
+  "en": "made by",
+  "fr": "made by",
+  "where": "components/plugins/detail/poster/PluginPoster.tsx:54"
+ },
+ {
+  "en": "Click the mascot",
+  "fr": "Clique sur la mascotte",
+  "where": "components/plugins/detail/poster/PluginPoster.tsx:54"
+ },
+ {
+  "en": "RISER: the word’s reverse reverb rises to the DROP",
+  "fr": "RISER : la reverb inversée du mot monte jusqu’au DROP",
+  "where": "components/plugins/detail/screens.ts:111"
+ },
+ {
+  "en": "STUTTER: the word repeated on the grid",
+  "fr": "STUTTER : le mot répété sur la grille",
+  "where": "components/plugins/detail/screens.ts:117"
+ },
+ {
+  "en": "THROW: the end of the phrase in tempo echoes",
+  "fr": "THROW : la fin de phrase en échos au tempo",
+  "where": "components/plugins/detail/screens.ts:123"
+ },
+ {
+  "en": "SWELL: the EFFECT page’s sound rendered on a word",
+  "fr": "SWELL : le son de la page EFFECT rendu sur un mot",
+  "where": "components/plugins/detail/screens.ts:129"
+ },
+ {
+  "en": "STUDIO: build a WAV from a word",
+  "fr": "STUDIO : fabrique un WAV à partir d’un mot",
+  "where": "components/plugins/detail/screens.ts:135"
+ },
+ {
+  "en": "EFFECT: the live swell",
+  "fr": "EFFECT : le souffle en direct",
+  "where": "components/plugins/detail/screens.ts:141"
+ },
+ {
+  "en": "REC: records from the next bar",
+  "fr": "REC : enregistre depuis la prochaine mesure",
+  "where": "components/plugins/detail/screens.ts:147"
+ },
+ {
+  "en": "STOP: what was recorded becomes the take",
+  "fr": "STOP : ce qui est enregistré devient la prise",
+  "where": "components/plugins/detail/screens.ts:153"
+ },
+ {
+  "en": "EXPORT FX ONLY: the WAV without the original sound",
+  "fr": "EXPORT FX ONLY : le WAV sans le son d’origine",
+  "where": "components/plugins/detail/screens.ts:159"
+ },
+ {
+  "en": "EXPORT ALL: with the original sound",
+  "fr": "EXPORT ALL : avec le son d’origine",
+  "where": "components/plugins/detail/screens.ts:165"
+ },
+ {
+  "en": "ROOM: the room panel",
+  "fr": "ROOM : le panneau de la salle",
+  "where": "components/plugins/detail/screens.ts:180"
+ },
+ {
+  "en": "MAIN tab: decay, MODE, CLEAR",
+  "fr": "Onglet MAIN : déclin, MODE, CLEAR",
+  "where": "components/plugins/detail/screens.ts:187"
+ },
+ {
+  "en": "EARLY tab: early reflections",
+  "fr": "Onglet EARLY : premières réflexions",
+  "where": "components/plugins/detail/screens.ts:193"
+ },
+ {
+  "en": "LATE tab: the tail, FREEZE",
+  "fr": "Onglet LATE : la queue, FREEZE",
+  "where": "components/plugins/detail/screens.ts:199"
+ },
+ {
+  "en": "“…”: every setting",
+  "fr": "« … » : tous les réglages",
+  "where": "components/plugins/detail/screens.ts:210"
+ },
+ {
+  "en": "Close the panel",
+  "fr": "Fermer le panneau",
+  "where": "components/plugins/detail/screens.ts:217"
+ },
+ {
+  "en": "“…”: every effect",
+  "fr": "« … » : tous les effets",
+  "where": "components/plugins/detail/screens.ts:227"
+ },
+ {
+  "en": "“…”: close the panel",
+  "fr": "« … » : fermer le panneau",
+  "where": "components/plugins/detail/screens.ts:245"
+ },
+ {
+  "en": "STRING engine",
+  "fr": "Moteur STRING",
+  "where": "components/plugins/detail/screens.ts:252"
+ },
+ {
+  "en": "ANALOG engine",
+  "fr": "Moteur ANALOG",
+  "where": "components/plugins/detail/screens.ts:253"
+ },
+ {
+  "en": "FM engine",
+  "fr": "Moteur FM",
+  "where": "components/plugins/detail/screens.ts:254"
+ },
+ {
+  "en": "PULSE engine",
+  "fr": "Moteur PULSE",
+  "where": "components/plugins/detail/screens.ts:255"
+ },
+ {
+  "en": "MAIN tab",
+  "fr": "Onglet MAIN",
+  "where": "components/plugins/detail/screens.ts:268"
+ },
+ {
+  "en": "FX tab",
+  "fr": "Onglet FX",
+  "where": "components/plugins/detail/screens.ts:269"
+ },
+ {
+  "en": "ROLL tab",
+  "fr": "Onglet ROLL",
+  "where": "components/plugins/detail/screens.ts:270"
+ },
+ {
+  "en": "PADS tab",
+  "fr": "Onglet PADS",
+  "where": "components/plugins/detail/screens.ts:271"
+ },
+ {
+  "en": "MIX tab",
+  "fr": "Onglet MIX",
+  "where": "components/plugins/detail/screens.ts:272"
+ },
+ {
+  "en": "RENDER tab",
+  "fr": "Onglet RENDER",
+  "where": "components/plugins/detail/screens.ts:273"
+ },
+ {
+  "en": "SOUND tab",
+  "fr": "Onglet SOUND",
+  "where": "components/plugins/detail/screens.ts:278"
+ },
+ {
+  "en": "SLICE tab",
+  "fr": "Onglet SLICE",
+  "where": "components/plugins/detail/screens.ts:279"
+ },
+ {
+  "en": "SEQUENCE tab",
+  "fr": "Onglet SEQUENCE",
+  "where": "components/plugins/detail/screens.ts:280"
+ },
+ {
+  "en": "Shape: circle",
+  "fr": "Forme : rond",
+  "where": "components/plugins/detail/screens.ts:286"
+ },
+ {
+  "en": "Shape: oval",
+  "fr": "Forme : ovale",
+  "where": "components/plugins/detail/screens.ts:287"
+ },
+ {
+  "en": "Shape: triangle",
+  "fr": "Forme : triangle",
+  "where": "components/plugins/detail/screens.ts:288"
+ },
+ {
+  "en": "Shape: square",
+  "fr": "Forme : carré",
+  "where": "components/plugins/detail/screens.ts:289"
+ },
+ {
+  "en": "Shape: figure eight",
+  "fr": "Forme : huit",
+  "where": "components/plugins/detail/screens.ts:290"
+ },
+ {
+  "en": "Shape: star",
+  "fr": "Forme : étoile",
+  "where": "components/plugins/detail/screens.ts:291"
+ },
+ {
+  "en": "Drawn shape",
+  "fr": "Forme dessinée",
+  "where": "components/plugins/detail/screens.ts:292"
+ },
+ {
+  "en": "Pencil: draw the path",
+  "fr": "Crayon : dessine le trajet",
+  "where": "components/plugins/detail/screens.ts:296"
+ },
+ {
+  "en": "CUSTOM: back to the preset’s motion",
+  "fr": "CUSTOM : retour au mouvement du preset",
+  "where": "components/plugins/detail/screens.ts:304"
+ },
+ {
+  "en": "PHASE: off, plain sidechain",
+  "fr": "PHASE : éteint, sidechain simple",
+  "where": "components/plugins/detail/screens.ts:319"
+ },
+ {
+  "en": "PRECISE / LIVE",
+  "fr": "PRECISE / LIVE",
+  "where": "components/plugins/detail/screens.ts:325"
+ },
+ {
+  "en": "SHAPE: ducking curve",
+  "fr": "SHAPE : courbe de ducking",
+  "where": "components/plugins/detail/screens.ts:331"
+ },
+ {
+  "en": "TARGET explained",
+  "fr": "TARGET expliqué",
+  "where": "components/plugins/detail/screens.ts:338"
+ },
+ {
+  "en": "OFFSET explained",
+  "fr": "OFFSET expliqué",
+  "where": "components/plugins/detail/screens.ts:344"
+ },
+ {
+  "en": "SUB CUT explained",
+  "fr": "SUB CUT expliqué",
+  "where": "components/plugins/detail/screens.ts:350"
+ },
+ {
+  "en": "WAVE START explained",
+  "fr": "WAVE START expliqué",
+  "where": "components/plugins/detail/screens.ts:356"
+ },
+ {
+  "en": "MONO BELOW",
+  "fr": "MONO BELOW",
+  "where": "components/plugins/detail/screens.ts:362"
+ },
+ {
+  "en": "VOICES: voice by voice",
+  "fr": "VOICES : réglage voix par voix",
+  "where": "components/plugins/detail/screens.ts:372"
+ },
+ {
+  "en": "“…”: the crowd settings",
+  "fr": "« … » : les réglages de la foule",
+  "where": "components/plugins/detail/screens.ts:378"
+ },
+ {
+  "en": "Close the VOICES panel",
+  "fr": "Fermer le panneau VOICES",
+  "where": "components/plugins/detail/screens.ts:385"
+ },
+ {
+  "en": "STYLE: Gospel",
+  "fr": "STYLE : Gospel",
+  "where": "components/plugins/detail/screens.ts:391"
+ },
+ {
+  "en": "{name} main knob",
+  "fr": "Knob principal de {name}",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "Turn the knob",
+  "fr": "Tourne le knob",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "Centre",
+  "fr": "Centre",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "plugin interface",
+  "fr": "interface du plugin",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "{os}",
+  "fr": "{os}",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "{formats}",
+  "fr": "{formats}",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "Download link emailed to you, instantly",
+  "fr": "Lien de téléchargement reçu par e-mail, tout de suite",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "Made for your DAW",
+  "fr": "Fait pour ton DAW",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "Any DAW that loads VST3 or AU.",
+  "fr": "Tout DAW qui charge du VST3 ou de l’AU.",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "No Pro Tools (AAX) version.",
+  "fr": "Pas de version Pro Tools (AAX).",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "What it does",
+  "fr": "Ce qu’il fait",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "{n} to choose from",
+  "fr": "{n} au choix",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "Groove Knobs",
+  "fr": "Groove Knobs",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "The rest of the suite",
+  "fr": "Le reste de la suite",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "Previous",
+  "fr": "Précédent",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "Next",
+  "fr": "Suivant",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "View plugin",
+  "fr": "Voir le plugin",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "The plugin",
+  "fr": "Le plugin",
+  "where": "components/plugins/detail/text.ts:28"
+ },
+ {
+  "en": "Pure groove for pure connection",
+  "fr": "Du pur groove, pour une vraie connexion",
+  "where": "lib/content.ts:95"
+ },
+ {
+  "en": "DJ & music producer blending funk, house, disco, bass vibes. From dancefloors to deep emotions, pure groove for pure connection.",
+  "fr": "DJ & producteur. Un groove qui mêle funk, house, disco et bass, des dancefloors aux émotions profondes.",
+  "where": "lib/content.ts:99"
+ },
+ {
+  "en": "monthly listeners",
+  "fr": "auditeurs mensuels",
+  "where": "lib/content.ts:108"
+ },
+ {
+  "en": "Spotify",
+  "fr": "Spotify",
+  "where": "lib/content.ts:109"
+ },
+ {
+  "en": "releases & remixes",
+  "fr": "sorties & remixes",
+  "where": "lib/content.ts:113"
+ },
+ {
+  "en": "on all platforms",
+  "fr": "sur les plateformes",
+  "where": "lib/content.ts:114"
+ },
+ {
+  "en": "groove",
+  "fr": "groove",
+  "where": "lib/content.ts:118"
+ },
+ {
+  "en": "on the dancefloor",
+  "fr": "sur le dancefloor",
+  "where": "lib/content.ts:119"
+ },
+ {
+  "en": "Official video",
+  "fr": "Clip officiel",
+  "where": "lib/content.ts:156"
+ },
+ {
+  "en": "Home",
+  "fr": "Accueil",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Bio",
+  "fr": "Bio",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Music",
+  "fr": "Sorties",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Video",
+  "fr": "Vidéo",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Live",
+  "fr": "Live",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Socials",
+  "fr": "Réseaux",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Shop",
+  "fr": "Boutique",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Booking",
+  "fr": "Booking",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Links",
+  "fr": "Liens",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Plugins",
+  "fr": "Plugins",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Listen",
+  "fr": "Écouter",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Loading the disco ball…",
+  "fr": "Chargement de la boule disco…",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The artist",
+  "fr": "L'artiste",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Pure groove energy",
+  "fr": "Le groove à l’état pur",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Discography",
+  "fr": "Discographie",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Releases & Remixes",
+  "fr": "Sorties & Remixes",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Tap a cover to listen.",
+  "fr": "Clique sur une pochette pour écouter.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Featured",
+  "fr": "À la une",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Soon",
+  "fr": "Bientôt",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Play video",
+  "fr": "Lancer le clip",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Watch on YouTube",
+  "fr": "Voir sur YouTube",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The video plays from YouTube",
+  "fr": "La vidéo est lue depuis YouTube",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Upcoming shows",
+  "fr": "Prochaines dates",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Dates announced soon",
+  "fr": "Dates bientôt annoncées",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Upcoming events are coming very soon. For a date or booking, it’s right below.",
+  "fr": "Les prochains événements arrivent très vite. Pour une date ou un booking, c’est juste en dessous.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Book a date",
+  "fr": "Réserver une date",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Tickets",
+  "fr": "Billets",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Follow the groove",
+  "fr": "Suis le groove",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "On every platform.",
+  "fr": "Sur toutes les plateformes.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Merch",
+  "fr": "Merch",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Tees, vinyl & goodies, coming soon.",
+  "fr": "T-shirts, vinyles & goodies, bientôt disponibles.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Visit the shop",
+  "fr": "Visiter la boutique",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Shop coming soon",
+  "fr": "Boutique bientôt disponible",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Official LALZIN merch is on the way: tees, vinyl & goodies. Stay tuned.",
+  "fr": "Le merch officiel LALZIN arrive très vite : t-shirts, vinyles & goodies. Reste connecté.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Contact",
+  "fr": "Contact",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Booking & contact",
+  "fr": "Booking & contact",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "A date, a collab, a remix?",
+  "fr": "Une date, une collab, un remix ?",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Your name",
+  "fr": "Ton nom",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Your email",
+  "fr": "Ton email",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Your message…",
+  "fr": "Ton message…",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Send",
+  "fr": "Envoyer",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "or directly",
+  "fr": "ou directement",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Booking / Date",
+  "fr": "Booking / Date",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Collaboration",
+  "fr": "Collaboration",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Remix",
+  "fr": "Remix",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Press / Media",
+  "fr": "Presse / Média",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Other",
+  "fr": "Autre",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "All rights reserved.",
+  "fr": "Tous droits réservés.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Official website",
+  "fr": "Site officiel",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Listen to LALZIN",
+  "fr": "Écouter LALZIN",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Back to site",
+  "fr": "Retour au site",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The plugins",
+  "fr": "Les plugins",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Plugins made for the dancefloor: one knob, one idea, no manual. Free, VST3 / AU / Standalone.",
+  "fr": "Des plugins pensés pour le dancefloor : un seul knob, une seule idée, zéro mode d’emploi. Gratuits, VST3 / AU / Standalone.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Free plugins",
+  "fr": "Plugins gratuits",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "See the plugins",
+  "fr": "Découvrir les plugins",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Download for free",
+  "fr": "Télécharger gratuitement",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Download",
+  "fr": "Télécharger",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "by",
+  "fr": "par",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "More plugins on the way.",
+  "fr": "D’autres plugins arrivent.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The whole suite",
+  "fr": "Toute la suite",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "All {n} plugins in a single installer, up to date at {v}.",
+  "fr": "Les {n} plugins en un seul installateur, à jour en {v}.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Download the suite",
+  "fr": "Télécharger la suite",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Get the suite by email",
+  "fr": "Reçois la suite par email",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "What’s inside",
+  "fr": "Ce qu’elle contient",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "All",
+  "fr": "Tous",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Effects",
+  "fr": "Effets",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Instruments",
+  "fr": "Instruments",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Filter plugins",
+  "fr": "Filtrer les plugins",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Every Groove Knobs plugin in a single installer: one run, and they are all in your DAW. Free, like every plugin.",
+  "fr": "Tous les plugins Groove Knobs en un seul installateur : un passage, et ils sont tous dans ton DAW. Gratuit, comme chaque plugin.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "What is in the suite",
+  "fr": "Ce que contient la suite",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "with Kick Lock Send",
+  "fr": "avec Kick Lock Send",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "You can also download each plugin on its own from its page.",
+  "fr": "Tu peux aussi télécharger chaque plugin séparément depuis sa page.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Tip",
+  "fr": "Conseil",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "box",
+  "fr": "box",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Playing",
+  "fr": "Jouer",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Load Slapper on a MIDI track. In MONO, a note played over another one slides into it. A very soft velocity (under 20) gives a ghost note. The engine selector, ENGINE, sits to the left of Pluck.",
+  "fr": "Charge Slapper sur une piste MIDI. En MONO, une note jouée par-dessus une autre glisse jusqu’à elle. Une vélocité très douce (moins de 20) donne une ghost note. Le choix du moteur, ENGINE, se trouve à gauche de Pluck.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "GRAIN and AUTO",
+  "fr": "GRAIN et AUTO",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "GRAIN sets everything. In “⋯”, each effect follows GRAIN as long as its AUTO light is on. Turn it and it goes its own way; one click on AUTO hands it back to GRAIN. NOISE sets the level of the noises.",
+  "fr": "GRAIN règle tout. Dans « ⋯ », chaque effet suit GRAIN tant que son voyant AUTO est allumé. Tourne-le et il devient indépendant ; un clic sur AUTO le rend à GRAIN. NOISE règle le niveau des bruits.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Draw your shape",
+  "fr": "Dessine ta forme",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Click the pencil, then trace the path around Kiko in a single stroke.",
+  "fr": "Clique sur le crayon, puis trace le chemin autour de Kiko d’un seul geste.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "tip",
+  "fr": "tip",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Speakers or headphones",
+  "fr": "Enceintes ou casque",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "On headphones, pick the headphone (binaural) render: the head model places the sound around you, in front and behind. On speakers, keep the speaker render. Either way, 3D pushes front, back and distance.",
+  "fr": "Au casque, choisis le rendu casque (binaural) : le modèle de tête place le son autour de toi, devant comme derrière. Sur enceintes, garde le rendu enceintes. Dans les deux cas, 3D accentue l’avant, l’arrière et la distance.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "CLEAR, the reverb that steps aside",
+  "fr": "CLEAR, la réverbe qui s’efface",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "On a vocal or a loop, raise CLEAR: the tail steps back while the music plays and blooms in the gaps, band by band.",
+  "fr": "Sur une voix ou une boucle, monte CLEAR : la queue recule pendant que la musique joue et fleurit dans les silences, bande par bande.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Insert or return",
+  "fr": "En insert ou en retour",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "On an insert, SPACE sets the dry / wet. On a return track, set SPACE to 100 %.",
+  "fr": "En insert, SPACE règle le dry / wet. Sur une piste de retour, mets SPACE à 100 %.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "PRECISION",
+  "fr": "PRECISION",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Under PRECISE, pick the latency: 35 ms the lightest, 50 ms by default, 65 ms for the in-place rotation before the kick, 340 ms to see the whole collision. Your DAW compensates for it when mixing; to play live, switch to LIVE (32 ms).",
+  "fr": "Sous PRECISE, choisis la latence : 35 ms le plus léger, 50 ms par défaut, 65 ms pour la rotation en place avant le kick, 340 ms pour voir toute la collision. Le DAW compense cette latence au mixage ; pour jouer en direct, passe en LIVE (32 ms).",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "LOOP CREATOR",
+  "fr": "LOOP CREATOR",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Pick a style, turn CHOP from ORDER (the sample’s order) to WILD (the wild chop), then click LOOP CREATOR: a loop is born, played at Ableton’s tempo. ENCORE makes 4 variants; the star keeps a loop.",
+  "fr": "Choisis un style, tourne CHOP de ORDER (l’ordre du sample) à WILD (la découpe sauvage), puis clique sur LOOP CREATOR : une boucle naît, jouée au tempo d’Ableton. ENCORE en fait 4 variantes ; l’étoile garde une boucle.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Drag into Ableton",
+  "fr": "Glisse dans Ableton",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Under each loop, drag onto a track as WAV (the audio, an exact number of bars), MIDI (the notes, to replay in Daft Chunk) or KIT (the slices, for a Drum Rack).",
+  "fr": "Sous chaque boucle, glisse sur une piste WAV (l’audio, un nombre exact de mesures), MIDI (les notes, à rejouer dans Daft Chunk) ou KIT (les tranches, pour un Drum Rack).",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Instrument",
+  "fr": "Instrument",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Load Daft Chunk on a MIDI track: the slices play from C1.",
+  "fr": "Charge Daft Chunk sur une piste MIDI : les tranches se jouent à partir de Do1 (C1).",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Hold, let go",
+  "fr": "Tiens, relâche",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Hold a key from C3 up: the rise starts (AUTO RISE sets its length). Let go: that’s the drop, with its impact. Below C3, the same key plays a downlifter.",
+  "fr": "Tiens une touche à partir de Do3 : la montée démarre (AUTO RISE règle sa longueur). Relâche : c’est le drop, avec son impact. Sous Do3, la même touche joue un downlifter.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "One line per pad",
+  "fr": "Une ligne par pad",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Switch SEQ on: every pad (snare, clap, tom, your sample) plays its own line. The light before a name mutes the line; drop an audio file on a line to play it on that pad.",
+  "fr": "Allume SEQ : chaque pad (snare, clap, tom, ton sample) joue sa propre ligne. Le voyant devant le nom coupe la ligne ; glisse un fichier audio sur une ligne pour le jouer sur ce pad.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Load Hands Up on a MIDI track. RENDER turns the rise into a WAV to drag onto an audio track.",
+  "fr": "Charge Hands Up sur une piste MIDI. RENDER fait de la montée un WAV à glisser sur une piste audio.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "STUDIO in four moves",
+  "fr": "STUDIO en quatre gestes",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Top left, switch from EFFECT to STUDIO. GRAB takes the last 1, 2, 4 or 8 bars played (or drop an audio file on the waveform). Click a word (Shift+click to add more), pick RISER, STUTTER, THROW or SWELL, listen with PLAY, then drag DRAG WAV onto a track.",
+  "fr": "En haut à gauche, passe de EFFECT à STUDIO. GRAB prend les 1, 2, 4 ou 8 dernières mesures jouées (ou dépose un fichier audio sur la forme d’onde). Clique un mot (Maj+clic pour en ajouter), choisis RISER, STUTTER, THROW ou SWELL, écoute avec PLAY, puis glisse DRAG WAV sur une piste.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "REC, faster than GRAB",
+  "fr": "REC, plus rapide que GRAB",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Click REC: recording starts at the next bar line while the DAW plays. Click STOP whenever you want: what was recorded becomes the take (whole bars, 8 at most). Keep the plugin window open.",
+  "fr": "Clique REC : l’enregistrement part à la prochaine barre de mesure, pendant que le DAW joue. Clique STOP quand tu veux : ce qui est enregistré devient la prise (en mesures entières, 8 au plus). La fenêtre du plugin doit rester ouverte.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Where to drop the WAV",
+  "fr": "Où poser le WAV",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The file starts on a bar line and its DROP lands on a bar line: drop it on a bar and it falls right. THROW keeps the word in its place in the bar. EXPORT FX ONLY gives the same file without the original sound, to lay under the original track.",
+  "fr": "Le fichier commence sur une barre de mesure et son DROP tombe sur une barre : pose-le sur une barre, il tombe juste. THROW garde le mot à sa place dans la mesure. EXPORT FX ONLY donne le même fichier sans le son d’origine, à poser sous la piste d’origine.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "STUDIO page = effect muted",
+  "fr": "Page STUDIO = effet coupé",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "While the STUDIO page is chosen, the EFFECT page’s swells stop playing, even with the window closed: you hear your track as it is for GRAB, REC and PLAY. Go back to EFFECT to get them back.",
+  "fr": "Tant que la page STUDIO est choisie, les souffles de la page EFFECT ne jouent plus, même fenêtre fermée : tu entends ta piste telle quelle pour GRAB, REC et PLAY. Repasse sur EFFECT pour les retrouver.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Effect",
+  "fr": "Effet",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Styles",
+  "fr": "Styles",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Latency",
+  "fr": "Latence",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Signature",
+  "fr": "Signature",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Includes",
+  "fr": "Contient",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Signed and verified by Apple",
+  "fr": "Signé et vérifié par Apple",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Load it on a MIDI track (instruments).",
+  "fr": "À charger sur une piste MIDI (instruments).",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "On a solo vocal track (stem, a cappella), not a full mix. Set the key and scale first.",
+  "fr": "Sur une piste de voix seule (stem, a cappella), pas un morceau complet. Règle d’abord le ton et la gamme.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Highlights",
+  "fr": "Points forts",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Presets",
+  "fr": "Presets",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "In pictures",
+  "fr": "En images",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Requirements",
+  "fr": "Configuration requise",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Formats",
+  "fr": "Formats",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Size",
+  "fr": "Taille",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The Windows build is coming soon.",
+  "fr": "La version Windows arrive bientôt.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Installation guide",
+  "fr": "Guide d’installation",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "All plugins",
+  "fr": "Tous les plugins",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Get the plugin by email",
+  "fr": "Reçois le plugin par email",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "We send the download link right away. Free, no account needed.",
+  "fr": "On t’envoie le lien de téléchargement tout de suite. Gratuit, sans compte à créer.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "you@example.com",
+  "fr": "toi@exemple.com",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Your system",
+  "fr": "Ton système",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "While you’re here, also send me:",
+  "fr": "J’en profite pour prendre aussi :",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "I want to hear about new plugins and LALZIN releases (optional, one-click unsubscribe).",
+  "fr": "Je veux recevoir les nouveaux plugins et les sorties de LALZIN (facultatif, désinscription en un clic).",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Privacy policy",
+  "fr": "Politique de confidentialité",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Your email is only used to send the links. Nothing else without your consent. See the",
+  "fr": "Ton email sert à t’envoyer les liens. Rien d’autre sans ton accord. Voir la",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Send me the link",
+  "fr": "Recevoir le lien",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Sending…",
+  "fr": "Envoi…",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Invalid email.",
+  "fr": "Email invalide.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Pick your system.",
+  "fr": "Choisis ton système.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Sending failed. Please try again in a moment.",
+  "fr": "Échec de l’envoi. Réessaie dans un instant.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Email delivery is not operational yet. Please try again later.",
+  "fr": "L’envoi d’emails n’est pas encore opérationnel. Réessaie plus tard.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Too many requests. Please try again later.",
+  "fr": "Trop de demandes. Réessaie plus tard.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Anti-bot check failed. Please reload the page.",
+  "fr": "Vérification anti-robot échouée. Recharge la page.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Check your inbox",
+  "fr": "Regarde ta boîte mail",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The download link is on its way. It stays valid for 7 days. Have a look in your spam folder too.",
+  "fr": "Le lien de téléchargement vient de partir. Il est valable 7 jours. Pense à regarder dans les spams.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "I got nothing",
+  "fr": "Je n’ai rien reçu",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Sent again! Check your inbox.",
+  "fr": "C’est reparti ! Vérifie ta boîte mail.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Please wait {s} s",
+  "fr": "Patiente encore {s} s",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The plugins are free and will stay free. If you want to give something back, the easiest is to follow me: that’s where new ones get announced.",
+  "fr": "Les plugins sont gratuits et le resteront. Si tu veux rendre la pareille, le plus simple c’est de me suivre : c’est là que j’annonce les nouveaux.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Follow on Instagram",
+  "fr": "Suivre sur Instagram",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The plugins are free",
+  "fr": "Les plugins sont gratuits",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "If this one earns its place, a small tip helps me make more. Entirely optional, and it changes nothing about your download.",
+  "fr": "Si celui-là te sert, un petit don aide à en sortir d’autres. C’est libre, et ça ne change rien à ton téléchargement.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Any amount",
+  "fr": "Montant libre",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Thank you.",
+  "fr": "Merci.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "How to install it",
+  "fr": "Comment l’installer",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Installing the plugins",
+  "fr": "Installer les plugins",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Two minutes, and the knob is in your DAW.",
+  "fr": "Deux minutes, et le knob est dans ton DAW.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "macOS",
+  "fr": "macOS",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Open the downloaded .pkg file and follow the installer: it is signed and verified by Apple, with no warning to bypass.",
+  "fr": "Ouvre le fichier .pkg téléchargé et suis l’installation : il est signé et vérifié par Apple, aucun avertissement à contourner.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Windows",
+  "fr": "Windows",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Run the downloaded .exe file.",
+  "fr": "Lance le fichier .exe téléchargé.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "If SmartScreen warns you: “More info” > “Run anyway”.",
+  "fr": "Si SmartScreen affiche un avertissement : « Informations complémentaires » > « Exécuter quand même ».",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "In your DAW (Ableton Live example)",
+  "fr": "Dans ton DAW (exemple Ableton Live)",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Settings > Plug-Ins > Rescan.",
+  "fr": "Réglages > Plug-Ins > Rescan.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The effects show up under VST3 / Audio Units > LALZIN.",
+  "fr": "Les effets apparaissent dans VST3 / Audio Units > LALZIN.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Pew Pew, Slapper and Daft Chunk are instruments: load them on a MIDI track, not an audio track.",
+  "fr": "Pew Pew, Slapper et Daft Chunk sont des instruments : charge-les sur une piste MIDI, pas sur une piste audio.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Good to know",
+  "fr": "Bon à savoir",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Backwash starts in LIVE mode (zero latency): it listens to the first bar before producing its swell.",
+  "fr": "Backwash démarre en mode LIVE (zéro latence) : il écoute la première mesure avant de produire son souffle.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Sing It Back goes on a solo vocal track (stem, a cappella): set the key and scale first, then raise CROWD.",
+  "fr": "Sing It Back se pose sur une piste de voix seule (stem, a cappella) : règle d’abord le ton et la gamme, puis monte CROWD.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The plugin checks once a day whether a new version exists.",
+  "fr": "Le plugin vérifie une fois par jour s’il existe une nouvelle version.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "If so, an update badge appears next to “made by LALZIN”; one click opens the plugin page.",
+  "fr": "Si oui, un badge MAJ apparaît à côté de « made by LALZIN » ; un clic ouvre la page du plugin.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Install the new version over the old one, nothing to uninstall.",
+  "fr": "Installe la nouvelle version par-dessus l’ancienne, rien à désinstaller.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Right-click “made by LALZIN” to turn this check off.",
+  "fr": "Clic droit sur « made by LALZIN » pour désactiver cette vérification.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Something wrong? Write to me:",
+  "fr": "Un souci ? Écris-moi :",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "This link has expired",
+  "fr": "Ce lien a expiré",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Links stay valid for 7 days. Ask for a new one, it’s instant.",
+  "fr": "Les liens sont valables 7 jours. Redemande-en un, c’est immédiat.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Page not found",
+  "fr": "Page introuvable",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "This page does not exist, or no longer does. The groove, however, is still here.",
+  "fr": "Cette page n’existe pas, ou plus. Le groove, lui, est toujours là.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Back to home",
+  "fr": "Retour à l’accueil",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "All the links",
+  "fr": "Tous les liens",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Last updated",
+  "fr": "Dernière mise à jour",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "This site collects the bare minimum: here is exactly what, why, and how to get rid of it.",
+  "fr": "Ce site collecte le minimum : voici exactement quoi, pourquoi, et comment t’en débarrasser.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Data controller",
+  "fr": "Responsable du traitement",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "{editeur}, publisher of this site (see the legal notice). For any question about your data, write to {email}.",
+  "fr": "{editeur}, éditeur de ce site (voir les mentions légales). Pour toute question sur tes données, écris à {email}.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "What is collected",
+  "fr": "Ce qui est collecté",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "When you request a plugin: your email address, the system you picked (macOS or Windows), the plugins requested, the site language, your newsletter choice, a fingerprint of your IP address (hashed, not reversible) and your browser. The contact form simply opens your email app: the site stores nothing.",
+  "fr": "Quand tu demandes un plugin : ton adresse email, le système choisi (macOS ou Windows), les plugins demandés, la langue du site, ton choix concernant la newsletter, une empreinte de ton adresse IP (hachée, non réversible) et ton navigateur. Le formulaire de contact ouvre simplement ta messagerie : rien n’est enregistré par le site.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "What it is used for, and on what basis",
+  "fr": "À quoi ça sert, et sur quelle base",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Nothing beyond the following.",
+  "fr": "Rien d’autre que ce qui suit.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Sending your download links: the service you ask for (performance of your request).",
+  "fr": "Envoyer tes liens de téléchargement : c’est le service que tu demandes (exécution de ta demande).",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Counting downloads per plugin and per system, and limiting abuse (bots, bulk sign-ups): legitimate interest in running and protecting the service.",
+  "fr": "Compter les téléchargements par plugin et par système, et limiter les abus (robots, envois en masse) : intérêt légitime à faire fonctionner et protéger le service.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Newsletter: only if you ticked the box (consent, which you can withdraw at any time).",
+  "fr": "Newsletter : uniquement si tu as coché la case (consentement, retirable à tout moment).",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Emails",
+  "fr": "Emails",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The email with your links is transactional: you get it because you asked for it. No promotional email is ever sent without the newsletter box ticked, and every newsletter carries an unsubscribe link.",
+  "fr": "L’email qui contient tes liens est transactionnel : tu le reçois parce que tu l’as demandé. Aucun email promotionnel ne part sans la case newsletter cochée, et chaque newsletter contient un lien de désinscription.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Update checks",
+  "fr": "Vérification des mises à jour",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Once a day, the installed plugin asks the site whether a newer version exists. That request carries your IP address, plus the plugin name and version in the technical User-Agent header (GrooveKnobs/<plugin>/<version>). Nothing else is sent, nothing is tied to your email, and this stays in the server logs. The check can be turned off inside the plugin, by right-clicking “made by LALZIN”.",
+  "fr": "Une fois par jour, le plugin installé demande au site s’il existe une version plus récente. Cette requête transmet ton adresse IP, ainsi que le nom et la version du plugin dans l’en-tête technique du navigateur (User-Agent : GrooveKnobs/<plugin>/<version>). Rien d’autre n’est envoyé, rien n’est associé à ton email, et ces informations restent dans les journaux du serveur. La vérification se désactive dans le plugin, par un clic droit sur « made by LALZIN ».",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Mini-games",
+  "fr": "Mini-jeux",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The leaderboard stores the nickname you choose, your score, the number of levels, how long your run took and a hashed fingerprint of your IP address (anti-cheat). If you make the Top 10, you can leave your email: it is only used to contact you if you win the release-day gift, it is never shown or shared, and it is deleted at the latest 3 months after the game’s release.",
+  "fr": "Le tableau des scores enregistre le pseudo que tu choisis, ton score, ton nombre de niveaux, la durée de ta partie et une empreinte hachée de ton adresse IP (anti-triche). Si tu es dans le Top 10, tu peux laisser ton email : il sert uniquement à te contacter si tu gagnes le cadeau du jour de sortie, n’est jamais affiché ni transmis, et il est supprimé au plus tard 3 mois après la sortie du jeu.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "cookies",
+  "fr": "cookies",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Cookies and browser storage",
+  "fr": "Cookies et stockage dans ton navigateur",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "No advertising cookies, no audience measurement, no tracking. The site only uses what it needs to work or to remember your settings, which requires no consent under French and EU rules: that is why there is no banner.",
+  "fr": "Aucun cookie publicitaire, aucune mesure d’audience, aucun pistage. Le site n’utilise que ce qui est nécessaire à son fonctionnement ou à tes réglages, ce qui ne demande pas de consentement (article 82 de la loi Informatique et Libertés) : c’est pour ça qu’il n’y a pas de bandeau.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Chosen language, “new track” popup already closed: browser local storage, until you clear it.",
+  "fr": "Langue choisie, popup « nouveau titre » déjà fermée : stockage local du navigateur, jusqu’à ce que tu le vides.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Language on your first visit: suggested from the country of your IP address (provided by Vercel) and your browser language. Neither the address nor the country is stored; the guessed language stays in the tab’s storage until you close it.",
+  "fr": "Langue à la première visite : proposée d’après le pays de ton adresse IP (fourni par Vercel) et la langue de ton navigateur. Ni l’adresse ni le pays ne sont enregistrés ; la langue déduite reste dans le stockage de l’onglet jusqu’à sa fermeture.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Mini-game: progress, sound setting, tutorial already seen, nickname and best scores in local storage; an access cookie while the game is in early access.",
+  "fr": "Mini-jeu : progression, réglage du son, tutoriel déjà vu, pseudo et meilleurs scores, en stockage local ; un cookie d’accès quand le jeu est en accès anticipé.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Download form: Cloudflare Turnstile checks that you are not a bot. It is not used for advertising or tracking.",
+  "fr": "Formulaire de téléchargement : Cloudflare Turnstile vérifie que tu n’es pas un robot. Il ne sert ni à la publicité ni au suivi.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Music video: nothing is loaded from YouTube until you press play. Playback then goes through youtube-nocookie.com, the YouTube mode that sets no cookie before playback.",
+  "fr": "Clip vidéo : rien n’est chargé depuis YouTube tant que tu n’appuies pas sur lecture. La lecture passe ensuite par youtube-nocookie.com, le mode de YouTube qui ne dépose pas de cookie avant la lecture.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Site administration: a session cookie, for the publisher only.",
+  "fr": "Administration du site : un cookie de session, réservé à l’éditeur.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "How long it is kept",
+  "fr": "Durée de conservation",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Requests and download statistics are kept for 24 months, then deleted. The host’s technical logs are kept for a few days.",
+  "fr": "Les demandes et les statistiques de téléchargement sont conservées 24 mois, puis supprimées. Les journaux techniques de l’hébergeur sont conservés quelques jours.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Processors and transfers outside the EU",
+  "fr": "Sous-traitants et transferts hors de l’Union européenne",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Resend (sending emails), Supabase (database), Cloudflare (anti-bot protection and file storage) and Vercel (website hosting). Some are based in the United States: these transfers rely on the EU-US Data Privacy Framework or the European Commission’s standard contractual clauses. Your data is never sold or rented.",
+  "fr": "Resend (envoi des emails), Supabase (base de données), Cloudflare (protection anti-robot et stockage des fichiers) et Vercel (hébergement du site). Certains sont établis aux États-Unis : ces transferts sont encadrés par le Data Privacy Framework entre l’UE et les États-Unis ou par les clauses contractuelles types de la Commission européenne. Tes données ne sont jamais vendues ni louées.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Your rights",
+  "fr": "Tes droits",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "You can ask for access to your data, its correction, deletion or portability, restrict or object to its processing, and withdraw your newsletter consent, at any time, by email. Answer within 30 days. If you believe your rights are not respected, you can lodge a complaint with the CNIL, the French data protection authority (cnil.fr).",
+  "fr": "Tu peux demander l’accès à tes données, leur correction, leur suppression, leur portabilité, la limitation de leur traitement ou t’y opposer, et retirer ton consentement à la newsletter, à tout moment, par email. Réponse sous 30 jours. Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la CNIL (cnil.fr).",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Contact:",
+  "fr": "Contact :",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Legal notice",
+  "fr": "Mentions légales",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Privacy",
+  "fr": "Confidentialité",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Cookies",
+  "fr": "Cookies",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Who publishes this site, who hosts it, and the rules that apply.",
+  "fr": "Qui édite ce site, qui l’héberge, et les règles qui s’y appliquent.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Publisher",
+  "fr": "Éditeur",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Name",
+  "fr": "Nom",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Artist name",
+  "fr": "Nom d’artiste",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Status",
+  "fr": "Statut",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Address",
+  "fr": "Adresse",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "SIRET (French business ID)",
+  "fr": "SIRET",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Phone",
+  "fr": "Téléphone",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Email",
+  "fr": "Email",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Publication director",
+  "fr": "Directeur de la publication",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Hosting",
+  "fr": "Hébergement",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The site is hosted by:",
+  "fr": "Le site est hébergé par :",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Intellectual property",
+  "fr": "Propriété intellectuelle",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The music, artwork, logos, mascots, texts and code of this site belong to LALZIN unless stated otherwise. Any reproduction or reuse without written permission is prohibited. The names and logos of the platforms mentioned (Spotify, Apple Music, YouTube, Instagram…) belong to their owners.",
+  "fr": "La musique, les visuels, les logos, les mascottes, les textes et le code de ce site appartiennent à LALZIN, sauf mention contraire. Toute reproduction ou réutilisation sans autorisation écrite est interdite. Les marques et logos des plateformes citées (Spotify, Apple Music, YouTube, Instagram…) appartiennent à leurs propriétaires.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Groove Knobs plugins",
+  "fr": "Plugins Groove Knobs",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The plugins are free and distributed under a freeware licence, included with every installer.",
+  "fr": "Les plugins sont gratuits et distribués sous licence freeware, jointe à chaque installateur.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "You can install and use them on all your computers, for personal or commercial use (production, live, broadcast). The music you make with them is yours, with no royalty or credit required.",
+  "fr": "Tu peux les installer et les utiliser sur tous tes ordinateurs, pour un usage personnel ou commercial (production, live, diffusion). La musique que tu crées avec t’appartient, sans redevance ni crédit obligatoire.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "You may not sell, rent, bundle them into another product or redistribute them outside this site without written permission.",
+  "fr": "Tu ne peux pas les vendre, les louer, les intégrer à un autre produit ou les redistribuer en dehors de ce site sans autorisation écrite.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "They are provided “as is”, without warranty. Back up your projects.",
+  "fr": "Ils sont fournis « en l’état », sans garantie. Pense à sauvegarder tes projets.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "External links",
+  "fr": "Liens externes",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "The site links to third-party platforms (streaming, social networks, shop). Their content and terms are their publishers’ responsibility. Merch is bought on the online shop, which has its own terms of sale.",
+  "fr": "Le site renvoie vers des plateformes tierces (streaming, réseaux sociaux, boutique). Leur contenu et leurs conditions relèvent de leurs éditeurs. Les achats de merch se font sur la boutique en ligne, qui a ses propres conditions de vente.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Personal data and cookies",
+  "fr": "Données personnelles et cookies",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "See the privacy policy: what is collected, why, for how long, and how to exercise your rights.",
+  "fr": "Voir la politique de confidentialité : ce qui est collecté, pourquoi, combien de temps, et comment exercer tes droits.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Governing law",
+  "fr": "Droit applicable",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "This notice is governed by French law.",
+  "fr": "Ces mentions sont soumises au droit français.",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "New track",
+  "fr": "Nouveau titre",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Out now",
+  "fr": "Disponible maintenant",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Pre-save",
+  "fr": "Pré-enregistrer",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Later",
+  "fr": "Plus tard",
+  "where": "lib/i18n.ts:8"
+ },
+ {
+  "en": "Sole trader (French micro-entreprise)",
+  "fr": "Entrepreneur individuel (micro-entreprise)",
+  "where": "lib/legal.ts:20"
+ },
+ {
+  "en": "Centre, untouched",
+  "fr": "Centre, son intact",
+  "where": "lib/plugins.ts:192"
+ },
+ {
+  "en": "Low-pass at 50 %",
+  "fr": "Passe-bas à 50 %",
+  "where": "lib/plugins.ts:193"
+ },
+ {
+  "en": "High-pass at 50 %",
+  "fr": "Passe-haut à 50 %",
+  "where": "lib/plugins.ts:194"
+ },
+ {
+  "en": "Ducking curve",
+  "fr": "Courbe de ducking",
+  "where": "lib/plugins.ts:195"
+ },
+ {
+  "en": "Every setting explained",
+  "fr": "Chaque réglage expliqué",
+  "where": "lib/plugins.ts:196"
+ },
+ {
+  "en": "Kick Lock Send, on the kick",
+  "fr": "Kick Lock Send, sur le kick",
+  "where": "lib/plugins.ts:197"
+ },
+ {
+  "en": "LIVE mode",
+  "fr": "Mode LIVE",
+  "where": "lib/plugins.ts:198"
+ },
+ {
+  "en": "PHASE off: plain sidechain",
+  "fr": "PHASE éteint : sidechain simple",
+  "where": "lib/plugins.ts:200"
+ },
+ {
+  "en": "One-knob plugins for funky house and disco. Free.",
+  "fr": "Des plugins à un seul knob pour la funky house et la disco. Gratuits.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "The French Touch filter, in one knob",
+  "fr": "Le filtre French Touch, en un seul knob",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "A bipolar knob: dead centre is untouched, left is the low-pass, right is the high-pass. Every preset has two personalities (resonant growl, kick-triggered pump, phaser, room). Filtered disco, funky house, build-ups and drops.",
+  "fr": "Un knob bipolaire : au centre le son reste intact, à gauche le passe-bas, à droite le passe-haut. Chaque preset a deux personnalités (growl de résonance, pump déclenché par le kick, phaser, room). Disco filtrée, funky house, montées et drops.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Bipolar LP / HP knob, transparent centre",
+  "fr": "Knob bipolaire LP / HP, centre transparent",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "16 two-sided presets",
+  "fr": "16 presets à deux côtés",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Kick-locked pump, growl, phaser",
+  "fr": "Pump calé sur le kick, growl, phaser",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Animated mascot that reacts to the sound",
+  "fr": "Mascotte animée qui réagit au son",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "A 70s string-machine triple chorus, in one knob",
+  "fr": "Le chorus triple des string machines 70s, en un knob",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "One voice at 0 %, a trio at 100 %: three string-machine voices, a wide stereo image that keeps the centre in phase. Disco strings, pads, Rhodes, clavinet, rhythm guitars. VINTAGE (BBD colour) and WIDE chips.",
+  "fr": "À 0 % une seule voix, à 100 % un trio : trois voix modulées façon string machine, une stéréo large qui garde le centre en phase. Nappes de cordes disco, pads, Rhodes, clavinet, guitares rythmiques. Chips VINTAGE (couleur BBD) et WIDE.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "3-voice chorus, mono-safe centre",
+  "fr": "Chorus 3 voix, centre mono intact",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "15 presets (gate, phaser, tremolo, Leslie, flanger, tape…)",
+  "fr": "15 presets (gate, phaser, trémolo, Leslie, flanger, bande…)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "VINTAGE and WIDE",
+  "fr": "VINTAGE et WIDE",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "\"⋯\": 12 controls (rate, depth, vibrato, tone, feedback, space, tremolo, phaser…)",
+  "fr": "« ⋯ » : 12 réglages (vitesse, profondeur, vibrato, tone, feedback, réverbe, trémolo, phaser…)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Velvet and his clones on screen",
+  "fr": "Velvet et ses clones à l'écran",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Tempo-synced reverse reverb, in one knob",
+  "fr": "La reverb inversée calée sur le tempo, en un knob",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "The swell before the hit, without ever bouncing. Put Backwash on a vocal, a snare or a chord: every hit comes in behind its own reverse reverb, rising in time and stopping right on it, live on playback. Add tape echo, a phone filter or shimmer to that swell, and your original sound stays exactly as it was. And when you need a transition, switch to STUDIO: grab the last few bars of your track, click a word, and Backwash turns it into a rise to the drop, a stutter that speeds up or an end of phrase thrown into echoes. The WAV lands right on the beat: drag it into your song and it's in time.",
+  "fr": "Le souffle avant le coup, sans jamais bouncer. Pose Backwash sur une voix, une caisse claire ou un accord : chaque coup arrive précédé de sa propre reverb inversée, qui monte au tempo et s'arrête pile dessus, en pleine lecture. Ajoute un écho de bande, un filtre téléphone ou un shimmer sur ce souffle : ton son d'origine, lui, ne bouge pas. Et quand il te faut une transition, passe sur STUDIO : attrape les dernières mesures de ta piste, clique sur un mot, et Backwash en fait une montée jusqu'au drop, un bégaiement qui s'emballe ou une fin de phrase qui part en échos. Le WAV tombe pile sur le temps : tu le glisses dans ton morceau, c'est calé.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Tempo-synced reverse reverb, live: nothing to bounce, nothing to reverse",
+  "fr": "La reverb inversée au tempo, en direct : rien à bouncer, rien à retourner",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Zero-latency LIVE, and LOCK to freeze the swell over a break",
+  "fr": "LIVE sans latence, et LOCK pour figer le souffle sur un break",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "FX on the swell only: tape echo, phone, drive, lo-fi, shimmer",
+  "fr": "Des FX sur le souffle seulement : écho de bande, téléphone, drive, lo-fi, shimmer",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "STUDIO: grab your last few bars (or record them), click a word, done",
+  "fr": "STUDIO : attrape tes dernières mesures (ou enregistre-les), clique un mot, c'est prêt",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Four transitions: a rise to the drop, a stutter that speeds up, end-of-phrase echoes, a swell",
+  "fr": "Quatre transitions : montée jusqu'au drop, stutter qui accélère, échos de fin de phrase, souffle",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "The WAV starts on a bar and lands on the downbeat: drag it in, it's in time",
+  "fr": "Le WAV démarre sur une mesure et tombe sur le temps fort : tu glisses, c'est calé",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "33 presets, 20 of them for the studio",
+  "fr": "33 presets, dont 20 pour le studio",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "EFFECT: the swell before every hit, with the live FX at the bottom",
+  "fr": "EFFECT : le souffle avant chaque coup, et les FX en direct en bas",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Tape Dub: tape echo, drive and lo-fi on the swell",
+  "fr": "Tape Dub : écho de bande, drive et lo-fi sur le souffle",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Heaven Rise: a rising shimmer reverb",
+  "fr": "Heaven Rise : une reverb shimmer qui monte",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "STUDIO, RISER: the chosen word's reverse reverb rises to the DROP",
+  "fr": "STUDIO, RISER : la reverb inversée du mot choisi monte jusqu'au DROP",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "STUTTER: the word repeated on the grid, faster and faster",
+  "fr": "STUTTER : le mot répété sur la grille, de plus en plus vite",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "THROW: the end of the phrase thrown into tempo echoes",
+  "fr": "THROW : la fin de phrase part en échos au tempo",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "SWELL: the EFFECT page's sound rendered on a word",
+  "fr": "SWELL : le son de la page EFFECT rendu sur un mot",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "REC: records from the next bar, STOP whenever you want",
+  "fr": "REC : enregistre depuis la prochaine mesure, STOP quand tu veux",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "EXPORT FX ONLY: the same WAV without the original sound",
+  "fr": "EXPORT FX ONLY : le même WAV sans le son d'origine",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "The disco pew, as a one-knob instrument",
+  "fr": "Le pew disco, en instrument à un knob",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "A MIDI instrument: every note plays an electronic tom that sweeps, from a plain tom (0 %) to the wildest pew (100 %). The late-70s disco lazer, played from a keyboard or a drum rack. ROOM, tempo-synced ECHO (triplets included), VOL, UP / LONG / ROLL chips, SOLO (one pew at a time) or MULTI mode, and \"⋯\" for everything else: waveform, pitch, length, noise, wobble, echo, roll.",
+  "fr": "Un instrument MIDI : chaque note joue un tom électronique qui glisse, du tom plat (0 %) au pew le plus fou (100 %). Le « disco lazer » de la fin des années 70, joué au clavier ou dans un drum rack. ROOM, ECHO calé sur le tempo (triolets compris), VOL, chips UP / LONG / ROLL, MODE SOLO (un pew à la fois) ou MULTI, et « ⋯ » pour tout le reste : la forme d'onde, la hauteur, la durée, le bruit, le wobble, l'écho, le roulement.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "VSTi / AU instrument, zero latency",
+  "fr": "Instrument VSTi / AU, latence nulle",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "18 presets, led by Laser Pew (Simmons, 8-bit, UFO, Dub Siren…)",
+  "fr": "18 presets, Laser Pew en tête (Simmons, 8-bit, UFO, Dub Siren…)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "ROOM, synced ECHO, VOL, SOLO / MULTI",
+  "fr": "ROOM, ECHO synchro, VOL, SOLO / MULTI",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "\"⋯\": WAVE (sine, triangle, square, FM, metal) and 16 controls, pitch bend and mod wheel",
+  "fr": "« ⋯ » : WAVE (sinus, triangle, carré, FM, métal) et 16 réglages, pitch bend et molette",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Tomi hits his drum on every note",
+  "fr": "Tomi frappe son tambour à chaque note",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "A crowd singing along with your voice, in one knob",
+  "fr": "Une foule qui chante avec ta voix, en un knob",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Push the knob and up to twelve voices pick yours up. They hold your key and scale, in unison, in harmony or an octave down, each with its own slight timing, vibrato and colour, the way a room of friends lands on a chorus. Seven moods, from club to gospel, stadium to kids' choir. RESPONSE throws your phrase back half a bar or a bar later, call and response style. Goes on a solo vocal, stem or a cappella.",
+  "fr": "Tu montes le knob et jusqu'à douze voix reprennent la tienne. Elles tiennent ton ton et ta gamme, à l'unisson, en harmonie ou une octave plus bas, chacune avec son léger décalage, son vibrato et sa couleur, comme une bande de potes qui tombe sur le refrain. Sept ambiances, du club au gospel, du stade à la chorale d'enfants. RÉPONSE te renvoie ta phrase une demi-mesure ou une mesure plus tard, en call and response. À poser sur une voix seule, stem ou a cappella.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Up to 12 in-scale voices, tone preserved",
+  "fr": "Jusqu'à 12 voix dans la gamme, timbre gardé",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "7 crowd styles + RESPONSE (call & response)",
+  "fr": "7 styles de foule + RÉPONSE (call & response)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Key, scale, SNAP, harmony, crowd reverb, VOL",
+  "fr": "Ton, gamme, SNAP, harmonie, reverb de la foule, VOL",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Sugar and her crowd sing on screen",
+  "fr": "Sugar et sa foule chantent à l'écran",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "The sidechain that locks the sub on every kick",
+  "fr": "Le sidechain qui cale le sub sur chaque kick",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "On the bass track: sidechain ducking (draw the curve on the scope, LFOTool style) and LOCK, which turns the phase of the bass's low end so it adds up with the kick instead of cancelling. In PRECISE there is no note detection: Kick Lock compares the kick with the incoming sub over the whole collision and picks the best rotation (legato, glides, saws, deep notes). The kick comes from Kick Lock Send (included) on the kick's track: no routing, LINK 0 to 10; with PHASE off it is a plain sidechain for any track. MONO BELOW makes the low end mono with no phase shift.",
+  "fr": "Sur la piste de basse : le ducking de sidechain (courbe à dessiner sur l'oscilloscope, comme LFOTool) et LOCK, qui tourne la phase du bas de la basse pour qu'il s'additionne au kick au lieu de s'annuler. En PRECISE, aucune détection de note : Kick Lock compare le kick au sub qui arrive, sur toute la collision, et choisit la meilleure rotation (legato, glissés, saw, notes graves). Le kick arrive par Kick Lock Send (fourni) posé sur la piste du kick : aucun routage, LINK 0 à 10 ; PHASE éteint, c'est un sidechain simple pour n'importe quelle piste. MONO BELOW met le bas en mono sans déphasage.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Sub and kick in phase over the whole collision (PRECISE, ~50 ms, no note detection)",
+  "fr": "Sub et kick en phase sur toute la collision (PRECISE, ~50 ms, sans détection de note)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Editable ducking curve on the scope",
+  "fr": "Courbe de ducking éditable sur l'oscilloscope",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Kick Lock Send: the kick without routing + a transient shaper",
+  "fr": "Kick Lock Send : le kick sans routage + transient shaper",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "PHASE off: a plain sidechain; MONO BELOW with no phase shift",
+  "fr": "PHASE off : sidechain simple ; MONO BELOW sans déphasage",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "PRECISE (default) ~50 ms, adjustable from 35 to 340 ms, compensated by the DAW; LIVE 32 ms to play",
+  "fr": "PRECISE (par défaut) ~50 ms, réglable de 35 à 340 ms, compensée par le DAW ; LIVE 32 ms pour jouer",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "PRECISE (default): the correction made on each kick, bass and kick on the scope",
+  "fr": "PRECISE (par défaut) : la correction faite à chaque kick, la basse et le kick sur l'oscilloscope",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "LIVE (32 ms, to play): the sub's phase on the kick",
+  "fr": "LIVE (32 ms, pour jouer) : la phase du sub au kick",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "PHASE off: a plain sidechain on any track, the whole signal on screen",
+  "fr": "PHASE éteint : un sidechain simple sur n'importe quelle piste, tout le signal à l'écran",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "MONO BELOW: the low end in mono, no phase shift",
+  "fr": "MONO BELOW : le bas de la basse en mono, sans déphasage",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Draw the ducking curve on the scope",
+  "fr": "La courbe de ducking se dessine sur l'oscilloscope",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Every setting explains itself on screen",
+  "fr": "Chaque réglage s'explique à l'écran",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Kick Lock Send, on the kick's track: no routing",
+  "fr": "Kick Lock Send, sur la piste du kick : aucun routage",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "The funk bass, in one knob",
+  "fr": "La basse funk, en un knob",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "A MIDI instrument: a funk / disco bass played by a string model (no samples), with the fingers, in slap (the thumb snaps the string on the frets) or in pop, then through an amp. One knob, FUNK, from a round bass to an aggressive slap. ENGINE: the string or three synth basses, ANALOG (resonant mono-synth), FM (the 80s FM bass) and PULSE (the boogie polysynth bass). MONO with slides and ghost notes, or POLY.",
+  "fr": "Un instrument MIDI : une basse funk / disco jouée par un modèle de corde (pas de samples), au doigt, en slap (le pouce fait claquer la corde sur les frettes) ou en pop, puis passée dans un ampli. Un knob, FUNK, de la basse ronde au slap agressif. ENGINE : la corde (STRING) ou trois basses synthé, ANALOG (mono-synthé à filtre résonant), FM (la basse FM des années 80) et PULSE (la basse boogie de polysynthé). MONO avec glissés et ghost notes, ou POLY.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Modelled string: fingers, slap, pop, ghost notes, slides",
+  "fr": "Corde modélisée : doigt, slap, pop, ghost notes, glissés",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "4 engines: STRING, ANALOG, FM, PULSE",
+  "fr": "4 moteurs : STRING, ANALOG, FM, PULSE",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "24 presets, all at the same loudness",
+  "fr": "24 presets, tous au même volume",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "ATTACK, MUTE, DRIVE, TONE, VOL, MONO / POLY",
+  "fr": "ATTACK, MUTE, DRIVE, TONE, VOL, MONO / POLY",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "STRING: the modelled bass (Thumb Party)",
+  "fr": "STRING : la basse modélisée (Thumb Party)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "ANALOG: the resonant mono-synth bass (Mothership)",
+  "fr": "ANALOG : la basse mono-synthé à filtre résonant (Mothership)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "FM: the 80s FM bass (Solid FM)",
+  "fr": "FM : la basse FM des années 80 (Solid FM)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "PULSE: the boogie polysynth bass (Roller Disco)",
+  "fr": "PULSE : la basse boogie de polysynthé (Roller Disco)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Lo-fi grain, in one knob",
+  "fr": "Le grain lo-fi, en un knob",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "A one-knob effect, GRAIN, adding lo-fi grain step by step: natural vinyl crackle, tape (wow, flutter, hiss, dropouts), saturation (six types: tube, transformer, speaker, tape, fold, hard clip, with FOCUS), AM radio, bitcrush. Every effect has its own knob in the \"⋯\" panel (AUTO: it follows GRAIN until you move it), NOISE sets the noise level, MIX, VOL. GRAIN at 0: the sound untouched.",
+  "fr": "Un effet à un knob, GRAIN, qui ajoute peu à peu le grain lo-fi : craquements de vinyle naturels, cassette (wow, flutter, souffle, coupures), saturation (six types : lampe, transformateur, haut-parleur, bande, repliement, écrêtage, avec FOCUS), radio AM, bitcrush. Chaque effet a son knob dans le panneau « ⋯ » (AUTO : il suit GRAIN tant qu'on ne le touche pas), NOISE règle le niveau des bruits, MIX, VOL. GRAIN à 0 : le son intact.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "VST3 / AU effect, GRAIN at 0 = untouched",
+  "fr": "Effet VST3 / AU, GRAIN à 0 = le son intact",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Vinyl, tape, radio, bitcrush, dropouts",
+  "fr": "Vinyle, cassette, radio, bitcrush, coupures",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Saturation: 6 RC-20-style types, with FOCUS",
+  "fr": "Saturation : 6 types façon RC-20, avec FOCUS",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Every effect adjustable (AUTO follows GRAIN), NOISE, MIX",
+  "fr": "Chaque effet réglable (AUTO suit GRAIN), NOISE, MIX",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "12 presets at the input's loudness",
+  "fr": "12 presets au volume de l'entrée",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "GRAIN and Hiss the cassette (Vinyl Sunday)",
+  "fr": "GRAIN, Hiss la cassette (Vinyl Sunday)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "\"⋯\": every effect, sorted by kind, AUTO to follow GRAIN",
+  "fr": "« ⋯ » : chaque effet, rangé par type, AUTO pour suivre GRAIN",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "AM Radio Ghost: the drifting AM radio",
+  "fr": "AM Radio Ghost : la radio AM qui dérive",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Broken Sampler: the bitcrush (Hiss gets a pixelated double)",
+  "fr": "Broken Sampler : le bitcrush (Hiss a un double pixellisé)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "The sound goes round your head",
+  "fr": "Le son tourne autour de ta tête",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "A circular panner: the sound goes round your head, seen from above, on a shape: circle, oval, triangle, square, figure eight, star, or your own freehand drawing. The motion is locked to the tempo (8 bars to 1/32, dotted, triplet) or in Hz. A head model (interaural delay, head shadow, front / back cues, distance, Doppler) for speakers or headphones (binaural); 3D pushes front / back and distance. GROOVE rests on every beat, RETRIGGER restarts on a MIDI note or a transient. MIX at 0: the sound untouched.",
+  "fr": "Un panoramique circulaire : le son tourne autour de ta tête, vue de dessus, sur une forme : rond, ovale, triangle, carré, huit, étoile, ou ton propre dessin à main levée. Le mouvement est calé sur le tempo (8 mesures à 1/32, pointé, triolet) ou en Hz. Un modèle de tête (retard entre les oreilles, ombre de la tête, indices avant / arrière, distance, Doppler) pour les enceintes ou le casque (binaural) ; 3D pousse l'avant / l'arrière et la distance. GROOVE marque une pause sur chaque temps, RELANCE repart d'une note MIDI ou d'une attaque. MIX à 0 : le son intact.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "VST3 / AU effect, zero latency, MIX at 0 = untouched",
+  "fr": "Effet VST3 / AU, latence nulle, MIX à 0 = le son intact",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "6 shapes + freehand drawing, morphing, stretch / turn with the mouse",
+  "fr": "6 formes + dessin libre, morphing, étirer / tourner à la souris",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Tempo-locked or in Hz, GROOVE, MIDI / transient RETRIGGER",
+  "fr": "Calé sur le tempo ou en Hz, GROOVE, RELANCE MIDI / attaque",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Head model: speakers or headphones (binaural), 3D",
+  "fr": "Modèle de tête : enceintes ou casque (binaural), 3D",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Kiko the b-boy, from above and from the front",
+  "fr": "Kiko, le b-boy, vu de dessus et de face",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "7 presets",
+  "fr": "7 presets",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Kiko from above, the sound going round (Merry-Go-Round)",
+  "fr": "Kiko vu de dessus, le son qui tourne autour (Merry-Go-Round)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Figure Eight: a figure eight round both ears",
+  "fr": "Figure Eight : un huit autour des deux oreilles",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "CUSTOM: your own shape, drawn with the pencil",
+  "fr": "CUSTOM : ta propre forme, dessinée au crayon",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Behind You: a deep oval, 3D all the way",
+  "fr": "Behind You : un ovale profond, 3D à fond",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "The reverb that makes room for your music",
+  "fr": "La réverbe qui fait de la place à ta musique",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "A dense, smooth algorithmic reverb in one knob: SPACE goes from dry (0 %, no reverb at all) to wet (100 %, the reverb alone, as loud as the original). Seven rooms (Studio, Club, Ballroom, Plate, Mirror, Space, Gate), early reflections and tail set apart (size, cross, modulation, lows and highs lasting longer or shorter), FREEZE. And CLEAR, which no other reverb has: the tail steps back by itself, band by band, wherever your music plays, and blooms in the gaps, so a bass note does not cut the cymbals' tail. One click on CUSTOM brings the preset's room back.",
+  "fr": "Une réverbe algorithmique dense et douce, en un knob : SPACE va du sec (0 %, aucune réverbe) au mouillé (100 %, la réverbe seule, au niveau du son d'origine). Sept salles (Studio, Club, Ballroom, Plate, Mirror, Space, Gate), des premières réflexions et une queue réglables séparément (taille, croisement, modulation, grave et aigu qui durent plus ou moins), FREEZE. Et CLEAR, qu'aucune autre réverbe n'a : la queue s'efface toute seule, bande par bande, là où ta musique joue, et fleurit dans les silences : une note de basse ne coupe pas la queue des cymbales. CUSTOM d'un clic pour revenir à la salle du preset.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "VST3 / AU effect, zero latency, SPACE from 0 % (dry) to 100 % (wet)",
+  "fr": "Effet VST3 / AU, latence nulle, SPACE de 0 % (sec) à 100 % (mouillé)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "7 rooms, early and late apart, FREEZE",
+  "fr": "7 salles, early et late séparés, FREEZE",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "CLEAR: the tail makes room for the music, band by band",
+  "fr": "CLEAR : la queue laisse la place à la musique, bande par bande",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Wet as loud as dry, a tail dense from its first ms",
+  "fr": "Le wet au niveau du dry, queue dense dès les premières ms",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Mira the disco ball, dancing and sparkling",
+  "fr": "Mira, la boule disco, qui danse et scintille",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "22 presets",
+  "fr": "22 presets",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Mira and SPACE, the dry / wet in one knob (Disco Ballroom)",
+  "fr": "Mira et SPACE, le dry / wet en un knob (Disco Ballroom)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "ROOM: MAIN, the decay curves, MODE and CLEAR",
+  "fr": "ROOM : MAIN, la courbe de décroissance, MODE et CLEAR",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Mirror Ball: the shimmering metallic room",
+  "fr": "Mirror Ball : la salle métallique qui scintille",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "LATE: size, modulation, lows / highs, FREEZE (Cathedral)",
+  "fr": "LATE : taille, modulation, grave / aigu, FREEZE (Cathedral)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "The sample chopper that makes your loops",
+  "fr": "Le découpeur de samples qui crée tes boucles",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Drop a sample (WAV, AIFF, FLAC, MP3): Daft Chunk finds its tempo, its downbeat, its key and its hits, and chops it into slices (on the transients, on a 1/4, 1/8, 1/16 grid, or both). Each slice plays in MIDI like an MPC pad, with its own envelope, pitch, low-pass / high-pass filter and reverse. LOOP CREATOR invents loops in six styles (Filter Touch, Disco Loop, Vocal Chop, Stutter House, Reverse Party, Pitch Party), from the original order (ORDER) to a wild chop (WILD), locked to Ableton's tempo. Keep the best of 8, fix them step by step, and drag them into Ableton as WAV, MIDI or a kit. Effects: SWEEP (the filter opening over 4, 8 or 16 bars), PHASER, FLANGER, PUMP, CRUSH.",
+  "fr": "Glisse un sample (WAV, AIFF, FLAC, MP3) : Daft Chunk trouve son tempo, son premier temps, sa tonalité et ses attaques, et le découpe en tranches (sur les transitoires, en grille 1/4, 1/8, 1/16, ou les deux). Chaque tranche se joue en MIDI comme un pad de MPC, avec son enveloppe, son pitch, son filtre passe-bas / passe-haut et sa marche arrière. LOOP CREATOR invente des boucles dans six styles (Filter Touch, Disco Loop, Vocal Chop, Stutter House, Reverse Party, Pitch Party), de l'ordre d'origine (ORDER) à la découpe sauvage (WILD), calées sur le tempo d'Ableton. Garde les meilleures parmi 8, corrige-les pas à pas, et glisse-les dans Ableton en WAV, en MIDI ou en kit. Effets : SWEEP (le filtre qui s'ouvre sur 4, 8 ou 16 mesures), PHASER, FLANGER, PUMP, CRUSH.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "VST3 / AU instrument, the slices played in MIDI from C1",
+  "fr": "Instrument VST3 / AU, les tranches jouées en MIDI à partir de Do1",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Tempo, downbeat, key and hits found by itself; slicing on the transients or on a grid",
+  "fr": "Tempo, premier temps, tonalité et attaques trouvés tout seuls ; découpe sur les transitoires ou en grille",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "LOOP CREATOR: 6 styles, from ORDER to WILD, at Ableton's tempo (TEMPO keeps the pitch)",
+  "fr": "LOOP CREATOR : 6 styles, de ORDER à WILD, au tempo d'Ableton (TEMPO sans changer la hauteur)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "8 loops, a step sequencer, ENCORE for variants, undo / redo",
+  "fr": "8 boucles, séquenceur pas à pas, ENCORE pour des variantes, annuler / rétablir",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Drag into Ableton as WAV, MIDI or KIT; MIDI CAPTURE",
+  "fr": "Glisser vers Ableton en WAV, MIDI ou KIT ; MIDI CAPTURE",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "SWEEP, PHASER, FLANGER, PUMP, CRUSH effects; 10 presets; Chunky the robot",
+  "fr": "Effets SWEEP, PHASER, FLANGER, PUMP, CRUSH ; 10 presets ; Chunky, le robot",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "LOOP CREATOR: the loops and the sequencer (SEQUENCE)",
+  "fr": "LOOP CREATOR : les boucles et le séquenceur (SEQUENCE)",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "SLICE: a slice's pitch, filter, start / end and reverse",
+  "fr": "SLICE : le pitch, le filtre, le début / la fin et la marche arrière d'une tranche",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "FX: PHASER, FLANGER, PUMP, CRUSH and SWEEP, locked to the bars",
+  "fr": "FX : PHASER, FLANGER, PUMP, CRUSH et SWEEP, calés sur les mesures",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "SOUND: the envelope, pitch, filter, CHOKE or POLY",
+  "fr": "SOUND : l'enveloppe, le pitch, le filtre, COUPE ou POLY",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "The build-up that gets the hands up",
+  "fr": "La montée qui fait lever les mains",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Hold a key: HANDS UP builds your rise. A snare roll speeding up from quarters to 32nds, a riser climbing an octave from the note you play, a noise sweep, a filter, a pitch and a reverb following the tension, then the impact on the drop. Let go: that's the drop; below C3, it's a downlifter. Four pads (snare, clap, tom, your own sample) and a four-line sequencer: every pad its own rhythm, over four chained patterns. Ten riser sounds, seven curves per effect, a START for each, every element's level in MIX, and a WAV render to drag into Ableton.",
+  "fr": "Tiens une touche : HANDS UP construit ta montée. Un roulement de caisse claire qui accélère de la noire à la triple croche, un riser qui grimpe d'une octave depuis la note jouée, un souffle, un filtre, un pitch et une réverbe qui suivent la tension, puis l'impact au drop. Relâche, c'est le drop ; sous Do3, c'est un downlifter. Quatre pads (caisse claire, clap, tom, ton sample) et un séquenceur à quatre lignes : chaque pad a son propre rythme, sur quatre motifs qui s'enchaînent. Dix sons de riser, sept courbes par effet, un départ (START) pour chacun, le volume de chaque élément dans MIX, et le rendu en WAV à glisser dans Ableton.",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "VST3 / AU instrument: a key held = a rise, released = the drop, below C3 = a downlifter",
+  "fr": "Instrument VST3 / AU : une touche tenue = une montée, relâchée = le drop, sous Do3 = un downlifter",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "AUTO RISE from 1 to 16 bars, a RAMP roll from quarters to 32nds, GAP and an impact on the drop",
+  "fr": "AUTO RISE de 1 à 16 mesures, roulement RAMP de la noire à la triple croche, GAP et impact au drop",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "4-line sequencer: snare, clap, tom and sample, each its own rhythm; GENERATE in 6 styles",
+  "fr": "Séquenceur à 4 lignes : snare, clap, tom et sample, chacun son rythme ; GENERATE en 6 styles",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Riser in 10 sounds (Supersaw, Hoover, Chord, Laser…) on the note played or a fixed note",
+  "fr": "Riser en 10 sons (Supersaw, Hoover, Chord, Laser…) sur la note jouée ou une note fixe",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Filter, pitch, reverb, noise and riser: a curve and a START for each; MIX for every level",
+  "fr": "Filtre, pitch, réverbe, souffle et riser : courbe et START pour chacun ; MIX pour chaque volume",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Your own sounds (MY SOUNDS), WAV and MIDI render to drag out; 42 presets; Hype the rocket",
+  "fr": "Tes propres sons (MY SOUNDS), rendu WAV et MIDI à glisser ; 42 presets ; Hype, la fusée",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "Mid-build: the roll, the countdown, the sequencer's 4 lines",
+  "fr": "En pleine montée : le roulement, le compte à rebours, les 4 lignes du séquenceur",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "FX: filter, pitch, reverb, noise and riser, with their START and curve",
+  "fr": "FX : filtre, pitch, réverbe, souffle et riser, avec leur START et leur courbe",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "MIX: the level of the 4 pads, the riser, the noise and the impact",
+  "fr": "MIX : le volume des 4 pads, du riser, du souffle et de l'impact",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "ROLL: RAMP, FIXED or FREE, the velocity rising",
+  "fr": "ROLL : RAMP, FIXED ou FREE, la vélocité qui monte",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "PADS: each pad's pitch, tone, pan and level",
+  "fr": "PADS : le pitch, la couleur, le panoramique et le volume de chaque pad",
+  "where": "lib/plugins.json"
+ },
+ {
+  "en": "RENDER: the rise as a WAV, to drag into Ableton",
+  "fr": "RENDER : la montée en WAV, à glisser dans Ableton",
+  "where": "lib/plugins.json"
+ }
+]

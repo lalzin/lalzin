@@ -8,6 +8,7 @@ import { useContent } from '@/components/providers/ContentProvider';
 import { hasImage, imageSize, pluginImage, type Plugin } from '@/lib/plugins';
 import { useCalm, usePageVisible } from '../hooks';
 import { Prop, type Kind } from './props';
+import { byLang } from '@/lib/locales';
 
 /** La police des titres des plugins (groove_core/assets, licence OFL jointe). */
 const lilita = localFont({ src: '../../../../app/fonts/LilitaOne-Regular.ttf', display: 'swap' });
@@ -57,7 +58,7 @@ const TXT = {
 
 export default function PluginPoster({ plugin }: { plugin: Plugin }) {
   const { lang, t } = useContent();
-  const tx = TXT[lang] ?? TXT.fr;
+  const tx = byLang(TXT, lang);
   const calm = useCalm();
   const visible = usePageVisible();
   const { accent, accent2, background } = plugin.colors;

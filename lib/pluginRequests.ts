@@ -11,7 +11,7 @@
  *  instance différente.
  * ════════════════════════════════════════════════════════════════════
  */
-import type { Lang } from './content';
+import type { BaseLang as Lang } from './locales';
 import type { OS } from './plugins';
 import { supabaseServer } from './supabase';
 

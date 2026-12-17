@@ -13,6 +13,7 @@
 import data from './plugins.json';
 import states from './pluginStates.json';
 import type { L } from './content';
+import type { Lang } from './locales';
 
 /* --------------------------------------------------------------- TYPES */
 export type OS = 'macos' | 'windows';
@@ -246,11 +247,12 @@ export const availableOS = (plugin: Plugin): OS[] =>
   (['macos', 'windows'] as OS[]).filter((os) => isOSAvailable(plugin, os));
 
 /** Taille lisible : 36,2 Mo / 36.2 MB. */
-export function formatBytes(bytes: number | null, lang: 'fr' | 'en'): string {
+export function formatBytes(bytes: number | null, lang: Lang): string {
   if (!bytes) return '';
   const mb = bytes / 1_000_000;
   const n = mb.toFixed(1);
-  return lang === 'fr' ? `${n.replace('.', ',')} Mo` : `${n} MB`;
+  if (lang === 'fr') return `${n.replace('.', ',')} Mo`;
+  return lang === 'en' ? `${n} MB` : `${n.replace('.', ',')} MB`;
 }
 
 export const OS_LABEL: Record<OS, string> = {

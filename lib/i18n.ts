@@ -3,7 +3,7 @@
  * Le contenu « data » (sorties, liens…) vit dans content.ts ;
  * ici, uniquement l'habillage textuel, traduit FR / EN.
  */
-import type { Lang } from './content';
+import type { BaseLang } from './locales';
 
 export const ui = {
   fr: {
@@ -354,6 +354,7 @@ export const ui = {
           body: 'Aucun cookie publicitaire, aucune mesure d’audience, aucun pistage. Le site n’utilise que ce qui est nécessaire à son fonctionnement ou à tes réglages, ce qui ne demande pas de consentement (article 82 de la loi Informatique et Libertés) : c’est pour ça qu’il n’y a pas de bandeau.',
           items: [
             'Langue choisie, popup « nouveau titre » déjà fermée : stockage local du navigateur, jusqu’à ce que tu le vides.',
+            'Langue à la première visite : proposée d’après le pays de ton adresse IP (fourni par Vercel) et la langue de ton navigateur. Ni l’adresse ni le pays ne sont enregistrés ; la langue déduite reste dans le stockage de l’onglet jusqu’à sa fermeture.',
             'Mini-jeu : progression, réglage du son, tutoriel déjà vu, pseudo et meilleurs scores, en stockage local ; un cookie d’accès quand le jeu est en accès anticipé.',
             'Formulaire de téléchargement : Cloudflare Turnstile vérifie que tu n’es pas un robot. Il ne sert ni à la publicité ni au suivi.',
             'Clip vidéo : rien n’est chargé depuis YouTube tant que tu n’appuies pas sur lecture. La lecture passe ensuite par youtube-nocookie.com, le mode de YouTube qui ne dépose pas de cookie avant la lecture.',
@@ -777,6 +778,7 @@ export const ui = {
           body: 'No advertising cookies, no audience measurement, no tracking. The site only uses what it needs to work or to remember your settings, which requires no consent under French and EU rules: that is why there is no banner.',
           items: [
             'Chosen language, “new track” popup already closed: browser local storage, until you clear it.',
+            'Language on your first visit: suggested from the country of your IP address (provided by Vercel) and your browser language. Neither the address nor the country is stored; the guessed language stays in the tab’s storage until you close it.',
             'Mini-game: progress, sound setting, tutorial already seen, nickname and best scores in local storage; an access cookie while the game is in early access.',
             'Download form: Cloudflare Turnstile checks that you are not a bot. It is not used for advertising or tracking.',
             'Music video: nothing is loaded from YouTube until you press play. Playback then goes through youtube-nocookie.com, the YouTube mode that sets no cookie before playback.',
@@ -855,4 +857,4 @@ export const ui = {
   },
 } as const;
 
-export type UI = (typeof ui)[Lang];
+export type UI = (typeof ui)[BaseLang];

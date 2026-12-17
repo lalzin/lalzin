@@ -16,7 +16,7 @@ import {
   Section,
   Text,
 } from '@react-email/components';
-import type { Lang } from '@/lib/content';
+import type { BaseLang as Lang } from '@/lib/locales';
 import { OS_LABEL, type OS, type Plugin } from '@/lib/plugins';
 
 export type DownloadEmailProps = {

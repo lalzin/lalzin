@@ -9,7 +9,7 @@
 import { Resend } from 'resend';
 import { render } from '@react-email/components';
 import DownloadEmail, { downloadEmailText, type DownloadEmailProps } from '@/components/email/DownloadEmail';
-import type { Lang } from './content';
+import type { BaseLang as Lang } from './locales';
 
 const API_KEY = process.env.RESEND_API_KEY;
 const AUDIENCE_ID = process.env.RESEND_AUDIENCE_ID;

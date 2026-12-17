@@ -7,6 +7,8 @@ import SectionHeading from '@/components/ui/SectionHeading';
 import Navbar from '@/components/Navbar';
 import Reveal from '@/components/ui/Reveal';
 import { legal } from '@/lib/legal';
+import { LANG_LOCALES } from '@/lib/locales';
+import { pick } from '@/lib/content';
 
 const CARTE = 'rounded-[1.5rem] border border-cream/12 bg-cream/[0.04] p-6';
 
@@ -16,7 +18,7 @@ export default function LegalPage() {
   const tx = ui.legalPage;
   const e = legal.editeur;
   const h = legal.hebergeur;
-  const updated = new Date(legal.misAJour).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+  const updated = new Date(legal.misAJour).toLocaleDateString(LANG_LOCALES[lang], {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -25,7 +27,7 @@ export default function LegalPage() {
   const lignes: [string, React.ReactNode][] = [
     [tx.labels.name, `${e.nom}`],
     [tx.labels.stage, e.nomDeScene],
-    [tx.labels.status, e.statut[lang]],
+    [tx.labels.status, pick(e.statut, lang)],
     [tx.labels.address, e.adresse],
     [tx.labels.siret, e.siret],
     ...(e.telephone

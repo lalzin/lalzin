@@ -11,14 +11,19 @@
  * ════════════════════════════════════════════════════════════════════
  */
 
-export type Lang = 'fr' | 'en';
+import { translate, type Lang } from './locales';
 
-/** Texte localisé FR / EN. */
+export type { Lang } from './locales';
+
+/** Texte localisé FR / EN (les autres langues passent par lib/locales). */
 export type L = { fr: string; en: string };
 
-/** Renvoie la bonne langue (fallback FR). */
-export const pick = (l: L | undefined, lang: Lang): string =>
-  (l && (l[lang] ?? l.fr)) || '';
+/** Renvoie la bonne langue (repli : anglais, puis français). */
+export const pick = (l: L | undefined, lang: Lang): string => {
+  if (!l) return '';
+  if (lang === 'fr') return l.fr || l.en || '';
+  return translate(l.en || l.fr || '', lang);
+};
 
 /* -------------------------------------------------------------- TYPES */
 export type SocialKey =

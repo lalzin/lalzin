@@ -44,8 +44,20 @@ Valeurs par défaut du site. Les champs `L` ont une version `fr` et `en`.
 Liens marqués `TODO` à compléter (réseaux, écoute Hypeddit, `video.youtubeId`).
 Les libellés d'interface (titres de sections, boutons) sont dans `lib/i18n.ts`.
 
-## 🌐 Langue
-Sélecteur **FR / EN** dans la navbar (et sur /links). Le choix est mémorisé.
+## 🌐 Langues
+Six langues : **FR, EN, ES, DE, IT, PT** (menu dans la navbar et sur /links).
+- Le choix du visiteur est mémorisé dans son navigateur et prime toujours.
+- Sinon, à la première visite, la langue est proposée d'après le pays de
+  l'adresse IP (`/api/geo`, en-tête `x-vercel-ip-country` de Vercel) croisé
+  avec les langues du navigateur (Suisse, Belgique, Canada…). Pays non
+  couvert : langue du navigateur, sinon anglais. Rien n'est enregistré.
+- Le texte s'écrit toujours en français et en anglais. ES / DE / IT / PT sont
+  des dictionnaires `lib/locales/<code>.json` indexés sur le texte anglais :
+  un texte modifié (code ou /admin) s'affiche en anglais tant qu'il n'est pas
+  retraduit, jamais avec une traduction périmée.
+- Après une modification de texte : `npm run i18n:extract` (met à jour
+  `lib/locales/source.json`) puis `npm run i18n:check` (liste ce qui manque).
+- Restent en FR / EN : l'admin, les emails, le mini-jeu, les métadonnées SEO.
 
 ## 🖼️ Médias
 - `public/images/artist/` — photos (portrait, live, casual)

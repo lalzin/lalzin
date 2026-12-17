@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useContent } from '@/components/providers/ContentProvider';
 import Turnstile from './Turnstile';
 import { OS_LABEL, availableOS, formatBytes, type OS, type Plugin } from '@/lib/plugins';
+import { baseLang } from '@/lib/locales';
 
 /** Devine l'OS du visiteur (modifiable ensuite). */
 function guessOS(): OS {
@@ -79,7 +80,7 @@ export default function DownloadForm({
           os,
           plugins: [plugin.slug, ...extra],
           newsletter,
-          lang,
+          lang: baseLang(lang),
           turnstileToken: captcha ?? undefined,
           website,
         }),

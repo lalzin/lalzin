@@ -6,6 +6,7 @@ import { useContent } from '@/components/providers/ContentProvider';
 import { UI, formatDay } from '@/lib/minigame/i18n';
 import type { Lang } from '@/lib/minigame/types';
 import { Loader2 } from 'lucide-react';
+import { baseLang } from '@/lib/locales';
 
 /** Accès anticipé : la pochette + un champ mot de passe, rien d'autre du jeu. */
 export default function AccessGate({
@@ -22,7 +23,9 @@ export default function AccessGate({
   displayFont: string;
 }) {
   const router = useRouter();
-  const { lang, setLang } = useContent();
+  const { lang: siteLang, setLang } = useContent();
+  // Le mini-jeu n'existe qu'en français et en anglais.
+  const lang = baseLang(siteLang);
   const t = UI[lang];
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');

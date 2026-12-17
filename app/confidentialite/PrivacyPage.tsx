@@ -7,11 +7,12 @@ import Navbar from '@/components/Navbar';
 import Reveal from '@/components/ui/Reveal';
 import { ArrowLeft } from 'lucide-react';
 import { legal } from '@/lib/legal';
+import { LANG_LOCALES } from '@/lib/locales';
 
 export default function PrivacyPage() {
   const { ui, lang, content } = useContent();
   const tx = ui.privacy;
-  const updated = new Date(legal.misAJour).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+  const updated = new Date(legal.misAJour).toLocaleDateString(LANG_LOCALES[lang], {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

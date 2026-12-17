@@ -22,7 +22,7 @@
  * ════════════════════════════════════════════════════════════════════
  */
 import { unstable_noStore as noStore } from 'next/cache';
-import type { Lang } from './content';
+import type { BaseLang as Lang } from './locales';
 import { SHA256_RE, availableOS, bundlesFile, hasBundles, isOSAvailable, type OS, type Plugin } from './plugins';
 import { signedManifest, type ManifestLine, type SignedManifest } from './connectManifest';
 import { getDownloadables, getPlugins } from './pluginConfig';

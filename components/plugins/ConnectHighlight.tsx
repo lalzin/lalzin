@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { useContent } from '@/components/providers/ContentProvider';
 import { suite } from '@/lib/plugins';
+import { byLang } from '@/lib/locales';
 
 const TX = {
   fr: {
@@ -29,7 +30,7 @@ const TX = {
  */
 export default function ConnectHighlight() {
   const { lang } = useContent();
-  const tx = TX[lang === 'fr' ? 'fr' : 'en'];
+  const tx = byLang(TX, lang);
 
   return (
     <article className="relative overflow-hidden rounded-[1.75rem] border border-cyan-300/25 bg-gradient-to-br from-cyan-300/[0.08] via-cream/[0.03] to-gold/[0.06] sm:flex sm:items-center">

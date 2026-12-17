@@ -4,7 +4,7 @@
  */
 import { defaultContent } from '@/lib/content';
 import { paypalUrl } from '@/lib/publicConfig';
-import type { Lang } from '@/lib/content';
+import type { BaseLang as Lang } from '@/lib/locales';
 import type { DownloadEmailProps } from '@/components/email/DownloadEmail';
 import { availableOS, formatBytes, pluginEmailImage, type OS, type Plugin } from '@/lib/plugins';
 

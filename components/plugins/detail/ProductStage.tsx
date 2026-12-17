@@ -18,6 +18,7 @@ import {
 } from './knobs';
 import { ECRANS, HERO, knobVisible, type Zone } from './screens';
 import { fill, type DetailText } from './text';
+import { tx } from '@/lib/locales';
 
 /** Période de l'aller-retour automatique du knob (au repos). */
 const AUTO_S = 9;
@@ -218,14 +219,14 @@ export default function ProductStage({
                 <>
                   <Bouton
                     r={ecrans.presets.gauche}
-                    nom={lang === 'fr' ? 'Preset précédent' : 'Previous preset'}
+                    nom={tx({ fr: 'Preset précédent', en: 'Previous preset' }, lang)}
                     indice={false}
                     accent={accent}
                     onClick={() => defiler(-1)}
                   />
                   <Bouton
                     r={ecrans.presets.droite}
-                    nom={lang === 'fr' ? 'Preset suivant' : 'Next preset'}
+                    nom={tx({ fr: 'Preset suivant', en: 'Next preset' }, lang)}
                     indice={false}
                     accent={accent}
                     onClick={() => defiler(1)}
@@ -308,13 +309,11 @@ export default function ProductStage({
               <span style={{ color: accent }}>{t(nomEcran)}</span>
               <span aria-hidden> · </span>
               <button type="button" onClick={() => setEcran(HERO)} className="underline underline-offset-4 hover:text-cream">
-                {lang === 'fr' ? 'Retour' : 'Back'}
+                {tx({ fr: 'Retour', en: 'Back' }, lang)}
               </button>
             </>
-          ) : lang === 'fr' ? (
-            'Clique sur les boutons de la fenêtre'
           ) : (
-            'Click the buttons in the window'
+            tx({ fr: 'Clique sur les boutons de la fenêtre', en: 'Click the buttons in the window' }, lang)
           )}
         </p>
       )}

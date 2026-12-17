@@ -13,6 +13,7 @@ import Navbar from '@/components/Navbar';
 import Reveal from '@/components/ui/Reveal';
 import { suite, suiteImage, type Plugin } from '@/lib/plugins';
 import { SlidersHorizontal } from 'lucide-react';
+import { tx as bi } from '@/lib/locales';
 
 /** Largeur d'une carte : deux ou trois par rangée (la grille n'existe qu'à partir de la tablette). */
 const CARTE = 'flex w-full sm:w-[calc(50%_-_0.75rem)] lg:w-[calc(33.333%_-_1rem)]';
@@ -185,7 +186,7 @@ export default function PluginsIndex({
               <>
                 {' · '}
                 <Link href="/plugins/connect" className="text-gold underline-offset-4 hover:underline">
-                  {lang === 'fr' ? 'Connect : installer et mettre à jour en un clic' : 'Connect: install and update in one click'}
+                  {bi({ fr: 'Connect : installer et mettre à jour en un clic', en: 'Connect: install and update in one click' }, lang)}
                 </Link>
               </>
             )}

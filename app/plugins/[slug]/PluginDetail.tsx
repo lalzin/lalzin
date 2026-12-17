@@ -20,6 +20,7 @@ import {
   type OS,
   type Plugin,
 } from '@/lib/plugins';
+import { byLang } from '@/lib/locales';
 
 /** DAW courants qui chargent du VST3 ou de l'AU (texte seul, pas de logos). */
 const DAWS = ['Ableton Live', 'Logic Pro', 'FL Studio', 'Bitwig Studio', 'Cubase', 'Studio One', 'Reaper'];
@@ -54,8 +55,8 @@ export default function PluginDetail({
 }) {
   const { t, ui, lang } = useContent();
   const tx = ui.plugins;
-  const dx = DETAIL_TEXT[lang] ?? DETAIL_TEXT.fr;
-  const features = plugin.features[lang] ?? plugin.features.fr;
+  const dx = byLang(DETAIL_TEXT, lang);
+  const features = byLang(plugin.features, lang);
   // Encadrés propres à un plugin (mode d'emploi, conseils), dans lib/i18n.ts.
   type Encadre = { kind: string; title: string; body: string };
   const encadres = (tx.callouts as Record<string, readonly Encadre[] | undefined>)[plugin.slug] ?? [];
@@ -220,7 +221,7 @@ export default function PluginDetail({
                   {tx.latency} :{' '}
                   {plugin.latency_note
                     ? t(plugin.latency_note)
-                    : `${lang === 'fr' ? String(plugin.latency_ms).replace('.', ',') : plugin.latency_ms} ms`}
+                    : `${lang !== 'en' ? String(plugin.latency_ms).replace('.', ',') : plugin.latency_ms} ms`}
                 </p>
               )}
             </Reveal>
